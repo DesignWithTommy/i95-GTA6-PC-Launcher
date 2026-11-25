@@ -1,0 +1,12 @@
+--- a/crates/victory-shader/src/emit/mod.rs
++++ b/crates/victory-shader/src/emit/mod.rs
+@@ -205,7 +205,8 @@
+ pub fn translation_fingerprint() -> Vec<u8> {
+     let mut out = Vec::new();
+     out.extend_from_slice(env!("VICTORY_SHADER_SOURCE_HASH").as_bytes());
+-    out.push(u8::from(cfg!(feature = "diagnostics")));
++    // Neonbridge: not keyed on the diagnostics feature; its only effect on a translation is
++    // VICTORY_SHADER_LOOP_LIMIT, keyed below by loop_limit(). Diagnostics and release share the cache.
+     out.push(u8::from(cfg!(debug_assertions)));
+     for name in env!("VICTORY_SHADER_SWITCHES").split(',').filter(|n| !n.is_empty()) {
+         out.extend_from_slice(name.as_bytes());
