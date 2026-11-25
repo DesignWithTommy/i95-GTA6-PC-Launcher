@@ -146,7 +146,7 @@ index dfbf2b22..fc7abf98 100644
      f[127] = resource::create_committed3 as *const (); // 0x3f8
      f[133] = resource::create_at_address as *const (); // 0x428
 diff --git a/crates/victory-gpu/src/draw.rs b/crates/victory-gpu/src/draw.rs
-index b1882b57..0905bdf5 100644
+index 61a1da3e..cdeb7ed5 100644
 --- a/crates/victory-gpu/src/draw.rs
 +++ b/crates/victory-gpu/src/draw.rs
 @@ -543,6 +543,10 @@ pub(crate) fn dispatched() -> u64 {
@@ -185,12 +185,12 @@ index b1882b57..0905bdf5 100644
                          if !self.root_srv_table(list, Some(address), param, compute, biased) {
                              return false;
 diff --git a/crates/victory-gpu/src/lib.rs b/crates/victory-gpu/src/lib.rs
-index acaee1ec..33a0c12b 100644
+index c8a4c6e7..7ba4b5c7 100644
 --- a/crates/victory-gpu/src/lib.rs
 +++ b/crates/victory-gpu/src/lib.rs
-@@ -50,6 +50,8 @@ pub mod pipeline;
- #[cfg(windows)]
+@@ -51,6 +51,8 @@ pub mod pipeline;
  mod primitive;
+ mod heap_pass;
  pub mod query;
 +#[cfg(windows)]
 +mod raytrace; // Neonbridge rt patch
