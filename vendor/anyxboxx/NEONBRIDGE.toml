@@ -28,6 +28,7 @@ options = [
 
 [env]   # lancer_victory.ps1:121-163, Neptune's switch set as it sets it
 VICTORY_DATA_DIR = "%LOCALAPPDATA%\\6ixpack\\save"   # Neonbridge: one save/settings folder for the victory family
+VICTORY_RAYTRACING = "0"   # Neonbridge rt patch: answers device slot 0x330 (method 102, the game stopped itself without it); the build hook stays off as in victory-fork
 VICTORY_DISCORD = "0"
 VICTORY_CARD_WINDOWS_MB = "4096"
 VICTORY_BAKE_TEXTURES_MS = "10000"
