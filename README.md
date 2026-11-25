@@ -34,13 +34,13 @@ Lanes, as the tracker reads them: **Picture** (1 mostly dark, 3 lit with faults,
   close to the retail game · about 3 fps · no run length reported
 - **11.** CGBJ  
   unlit · about 4 fps · no run length reported
-- **12.** [victory-amd](https://github.com/myokex/victory-amd)  
+- **12.** 🟢 **[victory-amd](https://github.com/myokex/victory-amd)**  
   walls or lamps missing at times · 2 to 3 fps · 8 minute runs
 - **14.** 🟢 **[Flamingo](https://github.com/realblastex/flamingo)**  
   shadows missing, rooms dark · 7.8 to 14 fps by scene, unconfirmed · a 24 minute play session
-- **21.** 🟢 **[victory-unified](https://github.com/Itsbatt/victory-unified)**  
+- **21.** 🟢 **[victory-unified](https://github.com/Itsbatt/victory-unified)** (archived in the launcher)  
   shade lit by a stand-in light · 2 to 3 fps · about 58 minutes, no crash
-- **23.** 🟢 **[VI-BR-PORT](https://github.com/edsuuu/VI-BR-PORT)**  
+- **23.** 🟢 **[VI-BR-PORT](https://github.com/edsuuu/VI-BR-PORT)** (archived in the launcher)  
   shadows black, some skin black · 4 to 7 fps at 1080p · sessions of an hour
 
 25 projects are in-game (stage 6 of 7) and 12 more show a recognisable picture (stage 5); the full list is on the tracker.
@@ -62,7 +62,10 @@ Tested on our PC: Intel Core i5-14400F (10 cores), NVIDIA GeForce RTX 4060 8 GB 
 6. **[VItoriaBr](https://github.com/uiliannn/VItoriaBr)**: Yes: renders the 3D prison scene in the first mission at 2–3 fps (2,649 draws a frame, diagnostics build); orange flame-like glitches on characters. The best result verified here so far
 7. **[ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort)**: Yes: intro at 30 fps, 3D scenes at 2–3 fps
 8. **[victory-unified](https://github.com/Itsbatt/victory-unified)**: **Testing now** (just added; its author: about 58 min without a crash on an RTX 3070 8 GB)
-9. **[AnyXboxX](https://github.com/LooperSalty/AnyXboxX)**: **Testing now** (just added; its author: about 12 fps in the world on an RTX 4070 SUPER)
+9. **[AnyXboxX](https://github.com/LooperSalty/AnyXboxX)**: Yes: 10 minutes without a crash (Neonbridge answers method 102), reaching gameplay at about 14 fps on average; then the card ran out of memory on its author's 16 GB settings, so lower its `VICTORY_CARD_*` switches on an 8 GB card. Listed 2nd
+10. **[victory-amd](https://github.com/myokex/victory-amd)**: **Testing now** (just added; built for AMD Radeon, its author: 2–4 fps, about 8 minute runs on an RX 7800 XT)
+
+**Archived:** VI-BR-PORT and victory-unified are older leaders, kept in the launcher's **Archived** section below Mix so you can still compare them. Flamingo regressed here and is listed last.
 
 xcl is archived (28th on the race): `git checkout 5a8260eeef4a0308a5048d5d382b10564e58a3cf -- vendor/xcl` brings it back. ztrx-victory (Zettrox/ztrx, upstream now gone) is archived too: `git checkout 2210a25024c0ffedc232661f7b312c06e88c86f2 -- vendor/ztrx-victory` brings it back.
 
