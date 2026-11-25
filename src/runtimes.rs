@@ -913,7 +913,7 @@ fn build_stamp(name: &str, root: &Path, line: &[String], target: Option<&Path>) 
     h.update(git(&["ls-files", "--others", "--exclude-standard", "--", "."])?);
     // Only a patch that is applied (its tree is wired in patch_root) counts.
     if patching() && patch_root(name, root).is_some() && let Ok(p) = fs::read(patch_file(name)) {
-        h.update(b"patch");
+        h.update(b"patch applied");
         h.update(&p);
     }
     h.update(line.join("\x1f").as_bytes());
