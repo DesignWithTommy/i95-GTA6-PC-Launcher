@@ -1455,7 +1455,7 @@ pub fn logging() -> bool {
     std::env::var("NEONBRIDGE_LOG").map_or(true, |v| v.trim() != "0")
 }
 
-fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<f64>, echo: bool) -> Result<(), Box<dyn Error>> {
+fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<f64>, echo: bool, game: bool) -> Result<(), Box<dyn Error>> {
     let sink: Arc<Mutex<Box<dyn Write + Send>>> = Arc::new(Mutex::new(match log {
         Some(p) => {
             if let Some(d) = p.parent() {
@@ -1467,6 +1467,10 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
         None => Box::new(std::io::stderr()),
     }));
     let mut child = hidden(cmd.stdout(Stdio::piped()).stderr(Stdio::piped())).spawn()?;
+    // Auto-press A (Enter) through the start screens for the game, not warms or builds.
+    if game {
+        crate::autopress::start(child.id());
+    }
     let frames = Arc::new(Mutex::new((0u64, false)));
     let pump = |r: Box<dyn std::io::Read + Send>| {
         let (sink, frames, tag) = (sink.clone(), frames.clone(), name.to_owned());
@@ -2044,7 +2048,7 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     if matches!(task, Task::Run) && let Some(m) = choice.mix {
         crate::mix::remember_good(m);
     }
-    let result = supervised(name, cmd, log.as_deref(), timeout, echo);
+    let result = supervised(name, cmd, log.as_deref(), timeout, echo, matches!(task, Task::Run));
     let mut why = None;
     if matches!(task, Task::Run) && let Some(l) = &log {
         let _ = fs::copy(l, cache.join("last-run.log"));
