@@ -1038,6 +1038,11 @@ pub fn names() -> Vec<String> {
 
 /// Where a runtime sits in the picker, best first: its toml's `rank = N`.
 /// Neonbridge's own build has no toml and is 10. None: unranked, listed last.
+/// An older leader kept for comparison: listed under "Archived", after the Mix.
+pub fn archived(name: &str) -> bool {
+    load(name).ok().and_then(|(_, s)| s.str("archived").map(|a| a.trim() == "true")).unwrap_or(false)
+}
+
 pub fn rank(name: &str) -> Option<u32> {
     if name == TUXBOX {
         return Some(10);
@@ -1556,7 +1561,7 @@ enum WarmLine {
 /// Shader cache format of each runtime (WIRING.md): runtimes of one format seed each other.
 fn cache_format(name: &str) -> Option<&'static str> {
     match name {
-        "klbf" | "victory" | "vibrport" | "vitoriabr" | "scarlettport" | "unified" | "anyxboxx" => Some("VSH1"),
+        "klbf" | "victory" | "vibrport" | "vitoriabr" | "scarlettport" | "unified" | "anyxboxx" | "amd" => Some("VSH1"),
         "flamingo" | "belobug" => Some("VSH2"),
         _ => None,
     }
@@ -1575,7 +1580,7 @@ fn seed_cache(name: &str, cache: &Path) {
         return;
     }
     let Some(fmt) = cache_format(name) else { return };
-    let mut froms: Vec<(&str, PathBuf)> = ["klbf", "victory", "vibrport", "vitoriabr", "scarlettport", "unified", "anyxboxx", "flamingo", "belobug"]
+    let mut froms: Vec<(&str, PathBuf)> = ["klbf", "victory", "vibrport", "vitoriabr", "scarlettport", "unified", "anyxboxx", "amd", "flamingo", "belobug"]
         .into_iter().filter(|f| *f != name && cache_format(f) == Some(fmt)).map(|f| (f, self::cache(f))).collect();
     // The old shared cache (6ixpack\cache) is VSH1: a key it has loads, a stale one is rejected and compiled.
     if fmt == "VSH1" {

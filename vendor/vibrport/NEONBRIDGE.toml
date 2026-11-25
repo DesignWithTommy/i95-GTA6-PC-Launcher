@@ -2,6 +2,7 @@
 # 8 GB NVIDIA cards with 32-lane waves and a 1080p monitor (tested by its author on an
 # RTX 4060 Ti 8 GB). Build, keys and run are its README.md "Como compilar e rodar".
 name = "vibrport"
+archived = true   # older leader, kept for comparison (listed under Archived)
 rank = 4   # launcher list order (Master): 4th on the gta6-pc-race tracker
 about = "VI-BR-PORT 96135bd (GPL-3.0): does not run on our RTX 4060 yet, even alone (game stops ~20 s in); 8 GB NVIDIA fork; 4-7 fps at 1080p, hour-long sessions (its author's RTX 4060 Ti)"
 upstream = "https://github.com/edsuuu/VI-BR-PORT"

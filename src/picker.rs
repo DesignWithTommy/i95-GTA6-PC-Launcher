@@ -659,7 +659,13 @@ fn rows() -> Vec<Row> {
     // Best first by each toml's rank (as runs come in, the ranks change);
     // unranked last, in name order.
     rows.sort_by_key(|r| (crate::runtimes::rank(&r.name).unwrap_or(u32::MAX), r.name.clone()));
+    // Archived leaders (archived = true) go below the Mix, marked as such.
+    let (mut old, mut rows): (Vec<Row>, Vec<Row>) = rows.into_iter().partition(|r| crate::runtimes::archived(&r.name));
     rows.push(Row { name: MIX.into(), title: "Mix".into(), version: String::new(), licence: String::new(), upstream: String::new(), frames: None, missing: None });
+    for r in &mut old {
+        r.title = format!("Archived \u{00B7} {}", r.title);
+    }
+    rows.append(&mut old);
     rows
 }
 
