@@ -3,7 +3,8 @@
 # (README.md:98-114). Its claim (README.md status table): about 14 fps facing the
 # window and 9-12 fps in the room on an RTX 4070; shadowed areas dark.
 name = "flamingo"
-rank = 9   # launcher list order (Master): moved last, regressed here (crashes on device slot 0x330 since fe12291)
+fork = "victory-fork"
+rank = 10   # launcher list order (Master): moved last, regressed here (crashes on device slot 0x330 since fe12291)
 about = "Flamingo fe12291 (GPL-3.0): claims 9-14 fps in the first scene; verified here: first mission at 5-7 fps, scene black"
 upstream = "https://github.com/realblastex/flamingo"
 build = ["cargo", "build", "--profile", "diag", "-p", "victory", "--locked"]

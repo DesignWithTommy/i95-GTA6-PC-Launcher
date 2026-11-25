@@ -258,6 +258,7 @@ pub struct Pick {
     pub sets: Vec<String>,
 }
 
+#[derive(Clone)]
 struct Row {
     name: String,
     title: String,
@@ -661,6 +662,12 @@ fn rows() -> Vec<Row> {
     rows.sort_by_key(|r| (crate::runtimes::rank(&r.name).unwrap_or(u32::MAX), r.name.clone()));
     // Archived leaders (archived = true) go below the Mix, marked as such.
     let (mut old, mut rows): (Vec<Row>, Vec<Row>) = rows.into_iter().partition(|r| crate::runtimes::archived(&r.name));
+    // Grouped by the project each forks, groups ordered by their best rank.
+    let group = |n: &str| crate::runtimes::fork(n).unwrap_or_else(|| "Own engine".into());
+    let best = |g: &str| rows.iter().filter(|r| group(&r.name) == g).filter_map(|r| crate::runtimes::rank(&r.name)).min().unwrap_or(u32::MAX);
+    let mut keyed: Vec<((u32, String, u32), Row)> = rows.iter().cloned().map(|r| { let g = group(&r.name); ((best(&g), g, crate::runtimes::rank(&r.name).unwrap_or(u32::MAX)), r) }).collect();
+    keyed.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut rows: Vec<Row> = keyed.into_iter().map(|((_, g, _), mut r)| { r.title = format!("{g} \u{00B7} {}", r.title); r }).collect();
     rows.push(Row { name: MIX.into(), title: "Mix".into(), version: String::new(), licence: String::new(), upstream: String::new(), frames: None, missing: None });
     for r in &mut old {
         r.title = format!("Archived \u{00B7} {}", r.title);

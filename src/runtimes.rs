@@ -1039,6 +1039,11 @@ pub fn names() -> Vec<String> {
 /// Where a runtime sits in the picker, best first: its toml's `rank = N`.
 /// Neonbridge's own build has no toml and is 10. None: unranked, listed last.
 /// An older leader kept for comparison: listed under "Archived", after the Mix.
+/// The project a runtime forks (its toml's fork, e.g. "victory-fork"): the picker groups by it.
+pub fn fork(name: &str) -> Option<String> {
+    load(name).ok().and_then(|(_, s)| s.str("fork").map(|f| f.trim().trim_matches('"').to_owned()))
+}
+
 pub fn archived(name: &str) -> bool {
     load(name).ok().and_then(|(_, s)| s.str("archived").map(|a| a.trim() == "true")).unwrap_or(false)
 }

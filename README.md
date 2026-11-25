@@ -65,7 +65,12 @@ Tested on our PC: Intel Core i5-14400F (10 cores), NVIDIA GeForce RTX 4060 8 GB 
 9. **[AnyXboxX](https://github.com/LooperSalty/AnyXboxX)**: Yes: 10 minutes without a crash (Neonbridge answers method 102), reaching gameplay at about 14 fps on average; then the card ran out of memory on its author's 16 GB settings, so lower its `VICTORY_CARD_*` switches on an 8 GB card. Listed 2nd
 10. **[victory-amd](https://github.com/myokex/victory-amd)**: **Testing now** (just added; built for AMD Radeon, its author: 2–4 fps, about 8 minute runs on an RX 7800 XT)
 
-**Archived:** VI-BR-PORT and victory-unified are older leaders, kept in the launcher's **Archived** section below Mix so you can still compare them. Flamingo regressed here and is listed last.
+11. **[VIctory-7900XTX](https://github.com/avatarmanz/VIctory-7900XTX)**: **Testing now** (just added; its author: the world at 30 fps on an RX 7900 XTX, 64 GB RAM recommended)
+12. **[Kelvaroq](https://github.com/fablinoo/kelvaroq)**: **Testing now** (just added; its author: about 10 fps, 36 minutes without a crash on an RTX 5080)
+13. **[Vice-Tay](https://github.com/TaynanGT/Vice-Tay)**: **Testing now** (just added; its author: 30 minutes in the world without a crash on an RTX 4090)
+14. **[Vertex](https://github.com/proneonn/Vertex)**: **Testing now** (just added; its author: no crash in 16 of 18 sessions, longest 25 minutes)
+
+The launcher now holds the race's top 10, grouped by the project each one forks (VIctory, victory-fork, Neptune), best first; Flamingo regressed here and is listed last. **Archived:** victory-amd, victory-unified, VItoriaBr and ScarlettPort are outside the top 10 and kept in the **Archived** section below Mix so you can still compare them.
 
 xcl is archived (28th on the race): `git checkout 5a8260eeef4a0308a5048d5d382b10564e58a3cf -- vendor/xcl` brings it back. ztrx-victory (Zettrox/ztrx, upstream now gone) is archived too: `git checkout 2210a25024c0ffedc232661f7b312c06e88c86f2 -- vendor/ztrx-victory` brings it back.
 
