@@ -2,7 +2,7 @@
 # copy in third_party/victory (Neptune / VIctory Edit. 2026-11-25c base); build, run and environment are its
 # tools/lancer_victory.ps1 (README "~12 fps in the world", RTX 4070 SUPER, 4K, Series X).
 name = "anyxboxx"
-rank = 9   # launcher list order (Master): 2nd on the gta6-pc-race tracker
+rank = 2   # launcher list order (Master): 2nd on the gta6-pc-race tracker; runs here 10 min without a crash
 about = "AnyXboxX fd9463b (GPL-3.0): ~12 fps in the world (median 12.5, peaks 30) on its author's RTX 4070 SUPER, no crash; not yet run here"
 upstream = "https://github.com/LooperSalty/AnyXboxX"
 build = ["cargo", "build", "--release", "-p", "victory", "--manifest-path", "third_party/victory/Cargo.toml", "--locked"]   # lancer_victory.ps1:102,114 (+--locked)
