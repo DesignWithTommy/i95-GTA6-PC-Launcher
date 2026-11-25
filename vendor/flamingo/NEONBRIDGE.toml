@@ -31,7 +31,7 @@ options = [
 preset_visible = ["VICTORY_AMBIENT_STUB=1", "VICTORY_SHADOWMASK_STUB=1"]
 
 [env]
-VICTORY_RAYTRACING = "0"   # Neonbridge rt patch off, as in the leader
+VICTORY_RAYTRACING = "0"   # Neonbridge rt patch: answers device slot 0x330 (method 102; the game stopped itself without it); the build hook stays off
 VICTORY_DATA_DIR = "%LOCALAPPDATA%\\6ixpack\\save"   # Neonbridge: one save/settings folder for the victory family (storage/settings identical across trees)
 VICTORY_NO_WATCHDOG = "1"   # README.md:104-113, its run settings
 VICTORY_PIPELINE_WAIT_MS = "24"
