@@ -911,7 +911,8 @@ fn build_stamp(name: &str, root: &Path, line: &[String], target: Option<&Path>) 
     h.update(git(&["rev-parse", "HEAD:./"])?);
     h.update(git(&["diff", "HEAD", "--binary", "--", "."])?);
     h.update(git(&["ls-files", "--others", "--exclude-standard", "--", "."])?);
-    if patching() && let Ok(p) = fs::read(patch_file(name)) {
+    // Only a patch that is applied (its tree is wired in patch_root) counts.
+    if patching() && patch_root(name, root).is_some() && let Ok(p) = fs::read(patch_file(name)) {
         h.update(b"patch");
         h.update(&p);
     }
