@@ -8,71 +8,24 @@ Neonbridge is a Windows app that runs every project trying to bring the Xbox Ser
 
 ## Standings
 
-Read from the [GTA VI PC race tracker](https://github.com/vuyp/gta6-pc-race) ([live page](https://vuyp.github.io/gta6-pc-race/)), which ranks every open-source project by its own public claims. **Nothing is playable yet**: the tracker's playable bar is 20 fps and 30 minutes without a crash. 🟢 = in Neonbridge (pick it in the launcher).
+The race's top 10 from the [GTA VI PC race tracker](https://github.com/vuyp/gta6-pc-race) ([live page](https://vuyp.github.io/gta6-pc-race/)), all in Neonbridge. **Nothing is playable yet** (the tracker's bar: 20 fps and 30 minutes without a crash). The launcher lists them grouped by the project each forks, best first.
 
-Lanes, as the tracker reads them: **Picture** (1 mostly dark, 3 lit with faults, 5 the console's picture), **Speed** (fps reported in play), **Stability** (longest session without a crash).
+"Here" = our PC: i5-14400F, RTX 4060 8 GB, 16 GB RAM, Windows 11. Most authors test on faster cards, so expect less here.
 
-- **1.** 🟢 **[victory-fork](https://github.com/fxceless/victory-fork)**  
-  shadows black · 4.5 and 7.6 fps, averages of two play sessions · 30 minutes, in a pull request
-- **2.** 🟢 **[AnyXboxX](https://github.com/LooperSalty/AnyXboxX)**  
-  even stand-in light indoors, some parts missing · about 12 fps median on its new base · 45 minutes, relayed, on its earlier base
-- **3.** 🟢 **[klbf-lab](https://github.com/PastiiJay/klbf-lab)**  
-  lit, with tints and faint lines · 5 to 9 fps by scene · 77 minutes, ended by choice
-- **4.** 🟢 **[VIctory-Belobug-AMD](https://github.com/Belobug/VIctory-Belobug-AMD)**  
-  lit and whole, stand-in light follows the sky · 5 to 8 fps, less while driving · a 15 minute drive
-- **5.** [ztrx](https://github.com/Zettrox/ztrx) (repository gone)  
-  shadows black · 1 to 3 fps · over 90 minutes
-- **6.** 🟢 **[VItoriaBr](https://github.com/uiliannn/VItoriaBr)**  
-  lit with a shaded stand-in light · 3.5 to 6 fps · no run length reported
-- **7.** [victory-perf](https://github.com/vitutu1/victory-perf) (repository gone)  
-  shade lit by stand-ins · 4.5 to 14 fps by scene, unconfirmed · no run length reported
-- **8.** 🟢 **[ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort)**  
-  shadows dark · about 4 fps · no run length reported
-- **9.** omonkey  
-  lit, major effects missing · about 5 fps · no run length reported
-- **10.** suri  
-  close to the retail game · about 3 fps · no run length reported
-- **11.** CGBJ  
-  unlit · about 4 fps · no run length reported
-- **12.** 🟢 **[victory-amd](https://github.com/myokex/victory-amd)**  
-  walls or lamps missing at times · 2 to 3 fps · 8 minute runs
-- **14.** 🟢 **[Flamingo](https://github.com/realblastex/flamingo)**  
-  shadows missing, rooms dark · 7.8 to 14 fps by scene, unconfirmed · a 24 minute play session
-- **21.** 🟢 **[victory-unified](https://github.com/Itsbatt/victory-unified)** (archived in the launcher)  
-  shade lit by a stand-in light · 2 to 3 fps · about 58 minutes, no crash
-- **23.** 🟢 **[VI-BR-PORT](https://github.com/edsuuu/VI-BR-PORT)** (archived in the launcher)  
-  shadows black, some skin black · 4 to 7 fps at 1080p · sessions of an hour
+| Race | Runtime | Forks | Its author reports | Here |
+|---:|---|---|---|---|
+| 1 | [AnyXboxX](https://github.com/LooperSalty/AnyXboxX) | Neptune | ~12 fps in the world, RTX 4070 SUPER | ✅ 10 min, no crash, ~14 fps; then out of card memory on 8 GB |
+| 2 | [VIctory-7900XTX](https://github.com/avatarmanz/VIctory-7900XTX) | VIctory | 30 fps in the world, RX 7900 XTX | Testing |
+| 3 | [Kelvaroq](https://github.com/fablinoo/kelvaroq) | victory-fork | ~10 fps, 36 min no crash, RTX 5080 | Testing |
+| 4 | [KLBF Lab](https://github.com/PastiiJay/klbf-lab) | victory-fork | 5–9 fps, 77 min | Testing |
+| 5 | [Flamingo](https://github.com/realblastex/flamingo) | victory-fork | 7.8–14 fps, 24 min | ⚠️ was 5–7 fps in the first mission; crashes since fe12291, listed last |
+| 6 | [victory-fork](https://github.com/fxceless/victory-fork) | VIctory | 4.5–7.6 fps, 30 min | ✅ intro 30 fps, 3D scene ~1 fps |
+| 7 | [Vice-Tay](https://github.com/TaynanGT/Vice-Tay) | VIctory | 30 min in the world, RTX 4090 | Testing |
+| 8 | [VI-BR-PORT](https://github.com/edsuuu/VI-BR-PORT) | victory-fork | 4–7 fps, hour-long, RTX 4060 Ti | ❌ game stops ~20 s in (method 102); Neonbridge patch testing |
+| 9 | [VIctory-Belobug-AMD](https://github.com/Belobug/VIctory-Belobug-AMD) | VIctory | 5–8 fps, 15 min drive | ❌ |
+| 10 | [Vertex](https://github.com/proneonn/Vertex) | VIctory | 16 of 18 sessions no crash, 25 min | Testing |
 
-25 projects are in-game (stage 6 of 7) and 12 more show a recognisable picture (stage 5); the full list is on the tracker.
-
-### Verified here
-
-Tested on our PC: Intel Core i5-14400F (10 cores), NVIDIA GeForce RTX 4060 8 GB (driver 616.92), 16 GB RAM, Windows 11. Most authors test on faster cards (RTX 4070 to 5090, RX 9070 XT), so expect lower frame rates here than theirs. The launcher lists the runtimes in this order.
-
-1. **[KLBF Lab](https://github.com/PastiiJay/klbf-lab)**: No (not yet tested on NVIDIA by its author)
-2. **[Flamingo](https://github.com/realblastex/flamingo)**: Yes: boots through the first-boot settings into the first mission ("Go with the prison guard", player in control) at 5–7 fps; the 3D scene renders black (dark lighting, upstream) and menu text is missing glyphs
-3. **[VIctory-fxceless](https://github.com/fxceless/victory-fork)**: Yes: intro at 30 fps, then the 3D prison scene in the first mission at about 1 fps (2,681 draws a frame), washed out with grey flicker
-4. **[VI-BR-PORT](https://github.com/edsuuu/VI-BR-PORT)**: **Does not work on our PC yet**, with or without Neonbridge: run alone exactly as its README says, the game still stops itself about 20 s in, every time (it asks for graphics-device method 102, which VI-BR-PORT does not have). Its author tests on an RTX 4060 Ti; ours is an RTX 4060
-   - The launcher's crash reason (latest run):
-     - **The game stopped itself:** breakpoint `0x80000003` at `victory-image.dll+0x56abfa5`, i.e. its own check failed.
-     - **Just before:** it called graphics-device method 102 (`slot 0x330`, from the game's code at `+0x75962`), which the runtime does not implement.
-     - The game then tried to upload its crash report; the runtime blocked it (no network).
-     - Upstream has no fix yet (no fork implements method 102).
-5. **[VIctory-Belobug-AMD](https://github.com/Belobug/VIctory-Belobug-AMD)**: No
-6. **[VItoriaBr](https://github.com/uiliannn/VItoriaBr)**: Yes: renders the 3D prison scene in the first mission at 2–3 fps (2,649 draws a frame, diagnostics build); orange flame-like glitches on characters. The best result verified here so far
-7. **[ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort)**: Yes: intro at 30 fps, 3D scenes at 2–3 fps
-8. **[victory-unified](https://github.com/Itsbatt/victory-unified)**: **Testing now** (just added; its author: about 58 min without a crash on an RTX 3070 8 GB)
-9. **[AnyXboxX](https://github.com/LooperSalty/AnyXboxX)**: Yes: 10 minutes without a crash (Neonbridge answers method 102), reaching gameplay at about 14 fps on average; then the card ran out of memory on its author's 16 GB settings, so lower its `VICTORY_CARD_*` switches on an 8 GB card. Listed 2nd
-10. **[victory-amd](https://github.com/myokex/victory-amd)**: **Testing now** (just added; built for AMD Radeon, its author: 2–4 fps, about 8 minute runs on an RX 7800 XT)
-
-11. **[VIctory-7900XTX](https://github.com/avatarmanz/VIctory-7900XTX)**: **Testing now** (just added; its author: the world at 30 fps on an RX 7900 XTX, 64 GB RAM recommended)
-12. **[Kelvaroq](https://github.com/fablinoo/kelvaroq)**: **Testing now** (just added; its author: about 10 fps, 36 minutes without a crash on an RTX 5080)
-13. **[Vice-Tay](https://github.com/TaynanGT/Vice-Tay)**: **Testing now** (just added; its author: 30 minutes in the world without a crash on an RTX 4090)
-14. **[Vertex](https://github.com/proneonn/Vertex)**: **Testing now** (just added; its author: no crash in 16 of 18 sessions, longest 25 minutes)
-
-The launcher now holds the race's top 10, grouped by the project each one forks (VIctory, victory-fork, Neptune), best first; Flamingo regressed here and is listed last. **Archived:** victory-amd, victory-unified, VItoriaBr and ScarlettPort are outside the top 10 and kept in the **Archived** section below Mix so you can still compare them.
-
-xcl is archived (28th on the race): `git checkout 5a8260eeef4a0308a5048d5d382b10564e58a3cf -- vendor/xcl` brings it back. ztrx-victory (Zettrox/ztrx, upstream now gone) is archived too: `git checkout 2210a25024c0ffedc232661f7b312c06e88c86f2 -- vendor/ztrx-victory` brings it back.
+**Archived** (in the launcher under Archived, below Mix): [victory-amd](https://github.com/myokex/victory-amd), [victory-unified](https://github.com/Itsbatt/victory-unified), [VItoriaBr](https://github.com/uiliannn/VItoriaBr) (✅ 3D prison scene at 2–3 fps, best verified here) and [ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort) (✅ 3D at 2–3 fps). xcl and ztrx-victory are out of the tree: `git checkout 5a8260ee -- vendor/xcl` or `git checkout 2210a250 -- vendor/ztrx-victory` brings them back.
 
 ## Get started
 
@@ -130,8 +83,7 @@ The shader translator, shader cache reader and pipeline builder (`victory-shader
 Hand this to your AI agent (Claude Code, Codex and the like), or run it yourself in a terminal in the Neonbridge folder:
 
 ```powershell
-.
-eonbridge.exe --feed-only
+.\neonbridge.exe --feed-only
 ```
 
 1. It prints `Tailscale sign-in needed: open <link>`. Open that link, sign in to your own free Tailscale account and approve the PC (once; nothing to install).
