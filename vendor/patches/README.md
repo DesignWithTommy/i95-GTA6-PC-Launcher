@@ -13,7 +13,7 @@ One patch per tree: each applies only to its own tree.
 | `rt-scarlettport.patch` | `vendor/scarlettport/runtime/victory` | Ray tracing, below |
 | `rt-vibrport.patch` | `vendor/vibrport` | Ray tracing, below (rt-victory.patch as is) |
 | `rt-unified.patch` | `vendor/unified` | Ray tracing, below (rt-victory.patch as is) |
-| `rt-anyxboxx.patch` | `vendor/anyxboxx/third_party/victory` | Ray tracing, below (hunks fitted), and shader cache key without the diagnostics bit: diagnostics and release builds share one cache (the feature's only effect on a translation, the loop limit, stays keyed) |
+| `rt-anyxboxx.patch` | `vendor/anyxboxx/third_party/victory` | Ray tracing, below (hunks fitted; victory-shader untouched so the shader cache key never changes) |
 
 Ray tracing (the same change in every tree, hunks fitted to each):
 - victory-gpu device slot 0x330 (GetRaytracingAccelerationStructurePrebuildInfo)
