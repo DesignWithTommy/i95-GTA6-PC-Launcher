@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr fixes ray tracing, Vilocity keeps its tables at 4K</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-ray-tracing-fixes-vilocity-4k-tables</link><guid isPermaLink="false">el1xr-ray-tracing-fixes-vilocity-4k-tables</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>Hydra caches decoded textures on the SSD, memory trims everywhere</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#hydra-ssd-texture-cache-memory-trims</link><guid isPermaLink="false">hydra-ssd-texture-cache-memory-trims</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Runtimes
+
+Hydra decodes BCPack faster (bit-exact) and keeps decoded textures in a bounded 8 GB SSD cache that setup configures for you.
+VIctory-NVIDIA keeps 8 GiB of the title&#x27;s memory window spare at start and gives it back if the 6.5 GB heap is refused.
+RDNA improves memory management and now releases title memory.
+Vibrport trims empty pool blocks when the spare limit tightens, and adds bou</description></item><item><title>El1xr fixes ray tracing, Vilocity keeps its tables at 4K</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-ray-tracing-fixes-vilocity-4k-tables</link><guid isPermaLink="false">el1xr-ray-tracing-fixes-vilocity-4k-tables</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Runtimes
 
