@@ -780,7 +780,8 @@
   "Open water (first boat ride) | about 47 ms (21 fps); the GPU sets it there",
   "shaders. They are off (VICTORYBVHBUILDER=1 turns them on: about 3 fps and a broken picture today). An",
   "Frame rate: the launcher no longer caps at 30 fps by default (-Fps 1000); -Fps 30 restores the title's",
-  "own rate. The layer's CPU work still keeps most scenes near 30, so 60 fps remains the goal."
+  "own rate. The layer's CPU work still keeps most scenes near 30, so 60 fps remains the goal.",
+  "target\\dist\\victory.exe; minutes to build, and another fork measured 22.65 -> 23.70 fps with that pair."
  ],
  "soldier16": [
   "…foreground focus cleanly via AllowSetForegroundWindow + window-thread WMSHOWWINDOW on auto-restart (preventing NVIDIA's 20 FPS background cap without cross-thread Win32 SendMessage deadlocks).",
@@ -920,10 +921,10 @@
   "Not playable yet. The game boots, runs its menus at a steady 30 fps,",
   "1 | Boot and first-boot screens (accessibility, language, settings, legal) | ✅ works, 30 fps | ██████████",
   "8 | Playable frame rate (30 fps) | 🟡 33 fps at the median through the opening, 28-29 fps at 5,000 draws a frame and 25 fps at 9,000 in the open world (Ryzen 9 9950X3D, RTX 5080, as a Series S, medians over twelve minutes each); not 30 where",
-  "Frame rate while playing (typical) | 2.4 fps, 423 ms a frame",
-  "Best while playing | 2.7 fps",
-  "Last frame | 2.3 fps, 430 ms, 2843 draws, 619 dropped without a pipeline",
-  "the launcher, clothes and faces drawn with another texture's colours, the 4-7 fps drops",
+  "Frame rate while playing (typical) | 19.6 fps, 51 ms a frame",
+  "Best while playing | 29.6 fps",
+  "Last frame | 15.8 fps, 63 ms, 8540 draws, 320 dropped without a pipeline",
+  "texture's colours, the 4-7 fps drops explained and shown on the overlay, and what the picture",
   "too (from VIctory-NVIDIA, credited): on a six-core i5-12400F it measured 8.6 against 9.6 fps",
   "credit) measured 39.4 to 47.0 fps with it on an RTX 4090; textures can show a frame or more",
   "card held: no black spots in either at this scene, and no grey blotches with it on (21 fps",
