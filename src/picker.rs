@@ -11,6 +11,22 @@
 //! folder dialog), Advanced... and Play. Advanced is a window of its own:
 //! the run's options. The game row resolves a folder, an exe or
 //! MicrosoftGame.Config, as OpenScarlett's launcher target row (MIT) does.
+//!
+//! Spec (black box; the code is checked against it and the usage test samples it):
+//! - Shown rows: every runtime that passes "Show:" and whose name, fork or card
+//!   holds every typed word, case-insensitive. The picked runtime stays picked
+//!   while shown, else the first shown row is picked; none shown, none picked.
+//! - A printable key adds to the search (24 at most, no leading space);
+//!   Backspace drops the last; Esc clears. Each change re-applies the rows.
+//! - Up/Down move the pick one row (Down with none picked picks the first);
+//!   a click picks a row; the picked row is scrolled into view.
+//! - Play (button or Enter) acts only with a runtime picked that can run: it
+//!   starts it, or asks for the game folder when none is chosen. The button is
+//!   pink exactly when Play would start a run.
+//! - Closing keeps the picks; with none picked, the earlier runtime is kept.
+//! - The footer never overlaps: the game path and Output shorten first.
+//! - Details: Based on, Commit and its age, Licence, Stars, Ranking (#n of
+//!   the ranked runtimes), Last run.
 
 use std::{
     cell::{Cell, RefCell},
@@ -619,6 +635,9 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
         let vis = rect(r.left, r.top.max(ROWS_TOP), r.right, r.bottom.min(foot));
         s.targets.push((vis, Hit::Row(i)));
     }
+    if s.rows.is_empty() {
+        text(dc, "No runtime matches", rect(24, ROWS_TOP + 12, LEFT - 24, ROWS_TOP + 40), SUB, f.body, DT_LEFT | DT_VCENTER);
+    }
     if let Some((track, thumb)) = list_bar(s) {
         fill_rect(dc, track, PANEL);
         let hot = s.thumb_grab.is_some();
@@ -636,7 +655,7 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
                 ("Commit", if row.updated == "-" { row.upstream.clone() } else { format!("{}  \u{00B7}  {}", row.upstream, ago(&row.updated)) }),
                 ("Licence", row.licence.clone()),
                 ("Stars", row.stars.clone()),
-                ("Ranking", crate::runtimes::rank(&row.name).map_or("Unranked".into(), |r| format!("#{r} of {}", s.all.len()))),
+                ("Ranking", crate::runtimes::rank(&row.name).map_or("Unranked".into(), |r| format!("#{r} of {}", s.all.iter().filter(|x| x.title.starts_with('#')).count()))),
                 ("Last run", match (row.frames, crate::runtimes::last_run_fps(&row.name)) {
                     (None, _) => "Not run yet".into(),
                     (Some(0), _) => "Started, no frames".into(),
@@ -733,41 +752,12 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
         frame(dc, x, y, sx);
     }
 
-    // Footer: the game, Advanced... and Play.
+    // Footer: Play, Advanced... and Storage... on the right first; the game and
+    // Output on the left shorten so they never run under them.
     fill_rect(dc, rect(0, foot, w, foot + 1), BORDER);
     let mid = foot + FOOTER / 2;
-    let mut gx = 24;
-    match &s.game {
-        Some(g) => {
-            let label = game_label(g);
-            text(dc, &label, rect(gx, mid - 12, gx + 300, mid + 12), TEXT, f.strong, DT_LEFT | DT_VCENTER);
-            gx += width_of(dc, &label, f.strong) + 12;
-            let path = format!("\u{00B7}  {}", shortened(g));
-            text(dc, &path, rect(gx, mid - 12, gx + 320, mid + 12), SUB, f.body, DT_LEFT | DT_VCENTER);
-            gx += width_of(dc, &path, f.body) + 16;
-        }
-        None => {
-            let label = "No game found";
-            text(dc, label, rect(gx, mid - 12, gx + 300, mid + 12), SUB, f.strong, DT_LEFT | DT_VCENTER);
-            gx += width_of(dc, label, f.strong) + 16;
-        }
-    }
-    let change = if s.game.is_some() { "Change" } else { "Choose folder\u{2026}" };
-    let cw = width_of(dc, change, f.body);
-    let cr = rect(gx, mid - 12, gx + cw, mid + 12);
-    text(dc, change, cr, if s.hover == Hit::Change { TEXT } else { SUB }, f.body, DT_LEFT | DT_VCENTER);
-    fill_rect(dc, rect(cr.left, mid + 9, cr.right, mid + 10), if s.hover == Hit::Change { TEXT } else { FAINT });
-    s.targets.push((cr, Hit::Change));
-    // Output: where i95 saves and installs (builds, shader caches, saves, logs).
-    let out = format!("Output: {}", shortened(&crate::runtimes::pack_dir()));
-    let ox = cr.right + 24;
-    let or = rect(ox, mid - 12, ox + width_of(dc, &out, f.body), mid + 12);
-    text(dc, &out, or, if s.hover == Hit::Output { TEXT } else { SUB }, f.body, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
-    fill_rect(dc, rect(or.left, mid + 9, or.right, mid + 10), if s.hover == Hit::Output { TEXT } else { FAINT });
-    s.targets.push((or, Hit::Output));
-
     let play = rect(w - 24 - 128, mid - 20, w - 24, mid + 20);
-    let ready = s.game.is_some() && s.rows.get(s.sel).is_none_or(|r| r.missing.is_none());
+    let ready = s.game.is_some() && s.rows.get(s.sel).is_some_and(|r| r.missing.is_none());
     let hot = s.hover == Hit::Play && ready;
     let fill = if !ready { BUTTON } else if hot { PINK_HOT } else { PINK };
     rounded(dc, play, fill, fill, 6, BACKGROUND);
@@ -783,6 +773,39 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
     let sr = rect(ar.left - 24 - sw, mid - 12, ar.left - 24, mid + 12);
     text(dc, st, sr, if s.hover == Hit::Storage { TEXT } else { SUB }, f.body, DT_LEFT | DT_VCENTER);
     s.targets.push((sr, Hit::Storage));
+
+    let limit = sr.left - 24;
+    let mut gx = 24;
+    let (label, colour) = match &s.game {
+        Some(g) => (game_label(g), TEXT),
+        None => ("No game found".to_owned(), SUB),
+    };
+    let lw = width_of(dc, &label, f.strong).min(240);
+    text(dc, &label, rect(gx, mid - 12, gx + lw, mid + 12), colour, f.strong, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
+    gx += lw + 12;
+    let change = if s.game.is_some() { "Change" } else { "Choose folder\u{2026}" };
+    let cw = width_of(dc, change, f.body);
+    let out = format!("Output: {}", shortened(&crate::runtimes::pack_dir()));
+    let ow = width_of(dc, &out, f.body);
+    if let Some(g) = &s.game {
+        // The path takes what Change and Output leave (Output keeps 120 px at least).
+        let path = format!("\u{00B7}  {}", shortened(g));
+        let pw = width_of(dc, &path, f.body).min(limit - gx - 16 - cw - 24 - ow.min(120)).max(0);
+        text(dc, &path, rect(gx, mid - 12, gx + pw, mid + 12), SUB, f.body, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
+        gx += pw + 16;
+    }
+    let cr = rect(gx, mid - 12, gx + cw, mid + 12);
+    text(dc, change, cr, if s.hover == Hit::Change { TEXT } else { SUB }, f.body, DT_LEFT | DT_VCENTER);
+    fill_rect(dc, rect(cr.left, mid + 9, cr.right, mid + 10), if s.hover == Hit::Change { TEXT } else { FAINT });
+    s.targets.push((cr, Hit::Change));
+    // Output: where i95 saves and installs (builds, shader caches, saves, logs).
+    let ox = cr.right + 24;
+    let or = rect(ox, mid - 12, (ox + ow).min(limit), mid + 12);
+    if or.right > or.left {
+        text(dc, &out, or, if s.hover == Hit::Output { TEXT } else { SUB }, f.body, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
+        fill_rect(dc, rect(or.left, mid + 9, or.right, mid + 10), if s.hover == Hit::Output { TEXT } else { FAINT });
+        s.targets.push((or, Hit::Output));
+    }
 }
 
 /// The list's scroll bar (track, thumb) when the rows overflow.
@@ -1000,7 +1023,11 @@ fn select(hwnd: HWND, i: usize) {
 /// Saves the picks (runtime, preset, options, Diagnostics) to last_pick.txt:
 /// at Play and when the picker is closed, so a choice is kept either way.
 fn remember_picks() -> (Option<String>, Vec<String>) {
-    let (sel_name, preset) = with_state(|s| (s.rows.get(s.sel).map(|r| r.name.clone()).unwrap_or_default(), (s.preset > 0).then(|| s.presets.get(s.preset).cloned()).flatten())).unwrap_or_default();
+    let (sel_name, preset) = with_state(|s| match s.rows.get(s.sel) {
+        Some(r) => (r.name.clone(), (s.preset > 0).then(|| s.presets.get(s.preset).cloned()).flatten()),
+        // None picked (a search that shows nothing): the earlier runtime stays.
+        None => (remembered().into_iter().find(|(k, _)| k == "runtime").map(|(_, v)| v).unwrap_or_default(), None),
+    }).unwrap_or_default();
     let sets: Vec<String> = UI.with(|u| u.borrow().as_ref().map(|ui| edit_text(ui.options).lines().map(str::trim).filter(|l| l.contains('=')).map(str::to_owned).collect()).unwrap_or_default());
     let mut memory = format!("runtime={sel_name}\n");
     if let Some(p) = &preset {
@@ -1146,7 +1173,7 @@ fn click(hwnd: HWND, h: Hit) {
         Hit::Advanced => show_advanced(),
         Hit::Storage => storage_window(hwnd),
         Hit::Play => {
-            if with_state(|s| s.rows.get(s.sel).is_some_and(|r| r.missing.is_some())) != Some(true) {
+            if with_state(|s| s.rows.get(s.sel).is_some_and(|r| r.missing.is_none())) == Some(true) {
                 play(hwnd);
             }
         }
@@ -1294,7 +1321,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
             let sel = with_state(|s| s.sel).unwrap_or(0);
             match wparam as u16 {
                 VK_UP if sel > 0 => select(hwnd, sel - 1),
-                VK_DOWN => select(hwnd, sel + 1),
+                VK_DOWN => select(hwnd, if sel == usize::MAX { 0 } else { sel + 1 }),
                 VK_RETURN => click(hwnd, Hit::Play),
                 _ => {}
             }
