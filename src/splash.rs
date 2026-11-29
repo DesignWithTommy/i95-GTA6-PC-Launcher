@@ -669,10 +669,9 @@ fn splash_art() -> isize {
     }
     // Read and built here, not with LoadImageW(LR_LOADFROMFILE): in the launcher
     // process that call failed with "file not found" on a file that was there.
-    // splash.bmp at the i95 root (beside vendor/; assets/splash.bmp in the repo), else
-    // splash.bmp in the output folder.
-    let root = crate::runtimes::vendor().parent().and_then(|r| [r.join("splash.bmp"), r.join("assets").join("splash.bmp")].into_iter().find(|p| p.is_file()));
-    let path = root.or_else(|| Some(crate::runtimes::pack_dir().join("splash.bmp")));
+    // Only the user's own splash.bmp in the output folder: i95 ships no art (a
+    // splash.bmp left beside an older install's exe is ignored).
+    let path = Some(crate::runtimes::pack_dir().join("splash.bmp")).filter(|p| p.is_file());
     let h = match path.as_ref().map(std::fs::read) {
         Some(Ok(bytes)) => bmp_bitmap(&bytes).unwrap_or_else(|| {
             println!("[splash] start-screen art not loaded: not a 24- or 32-bit BMP");
@@ -683,7 +682,7 @@ fn splash_art() -> isize {
             0
         }
         None => {
-            println!("[splash] start-screen art not loaded: no LOCALAPPDATA");
+            println!("[splash] no start-screen art (no splash.bmp in the output folder)");
             0
         }
     };
