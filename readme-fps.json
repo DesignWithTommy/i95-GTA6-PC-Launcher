@@ -280,6 +280,7 @@
   "speed up to 60 rendered frames a second: the same loop of an idle",
   "animation took 7.43 s at 36.9 frames a second, 7.33 s at 30, and 6.07 s at",
   "36.8 without the setting (measured on the build of the morning, at 37). --fps 30 is the title's own rate. (Frames made",
+  "a room brings late frames with rushed ones behind them. Add --fps 28 (or",
   "The game keeps its speed above 30 frames a second, up to 60 rendered.",
   "the base that first held 30 frames a second: list calls translated on"
  ],
@@ -528,9 +529,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 22.9 fps, 44 ms a frame",
-  "Best while playing | 24.7 fps",
-  "Last frame | 23.6 fps, 43 ms, 4231 draws, 152 dropped without a pipeline"
+  "Frame rate while playing (typical) | 13.7 fps, 73 ms a frame",
+  "Best while playing | 25.0 fps",
+  "Last frame | 22.4 fps, 45 ms, 2916 draws, 265 dropped without a pipeline"
  ],
  "vinividivici": [
   "> Current status: experimental. It reaches the game world and the player controls the character, at 6.2 to 6.7 frames a second in the first room on our machine (scripted sessions), with dips while a zone loads. See [Status](#status) for wha",
