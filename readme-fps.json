@@ -233,10 +233,6 @@
   "…al [FidelityFX SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK)) upscales it to 1920×1080: that is the ~7 fps setting. Without --console series-s the title renders at its native resolution (~5 fps here)."
  ],
  "kport": [
-  "Native 1080p rendering | Downloadable preview: 22.29 FPS in one complete 70-second walk",
-  "Near-30 FPS at internal 720p | Unreleased candidate: 29.50 FPS over 70 seconds; stutter remains",
-  "Stable 30 FPS, complete story compatibility and correct graphics throughout the game are not yet verified. Facial patches, colored skin tiles, lighting errors and pale/white water remain. The fast profiles replace part of the original indir",
-  "The download remains v0.1.0-preview.1, runtime 225d1586. The newer 29.50 FPS validation candidate is not included in that release.",
   "The candidate had no frame above 150 ms in its measured window. This does not establish stable 30 FPS. Camera, lighting and NPC state differ visibly from the fresh control, so a reproducible causal gain is not yet verified. All seven views ",
   "1. Correct faces and native textures/shaders, preserving startup and rendering quality; stabilize 30 FPS at 720p.",
   "2. Preserve that quality and stabilize 30 FPS at native 1080p.",
@@ -393,7 +389,7 @@
   "Speed (in-world) | 🟢 Wave 6 CPU overhaul (baseline 6–12.9 fps) | Measured before Wave 6 (3ea0d32 + Wave 5 + M.2 NVMe pagefile): 6.1 fps (164.1 ms, 5,086 draws) in heavy prison cell, 7 fps (143.5 ms) outdoors, 11–12.9 fps (77–89 ms) in cutsc"
  ],
  "slaktarn": [
-  "of real rendering (20 to 22 fps, frame generation not counted). Scene cuts still drop to a few",
+  "of real rendering (20 to 22 fps, frame generation not counted). A later run the same evening, with",
   "fps for a second or more. The goal is a steady 30 real fps without ray tracing first, then with",
   "characters stretched to a point, textures picked by index left with old or empty bytes, a 3 fps"
  ],
