@@ -43,7 +43,7 @@ h2{font-size:1.7rem;letter-spacing:-.02em;margin:0 0 8px}
 .head,.rt summary{display:grid;grid-template-columns:44px 1.1fr 110px 60px 2.4fr;gap:14px;align-items:center;padding:12px 16px}
 .head{color:var(--dim);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
 .rt{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
-.rt summary{cursor:pointer;list-style:none}.rt summary::-webkit-details-marker{display:none}
+.rt summary{cursor:pointer;list-style:none;border-radius:12px}.rt summary::-webkit-details-marker{display:none}
 .rt:hover{border-color:#34344a}.rt[open]{border-color:var(--acc)}
 .rank{font-weight:800;color:var(--dim);font-variant-numeric:tabular-nums}
 .rt:nth-of-type(-n+3) .rank{color:var(--acc2)}
@@ -70,7 +70,16 @@ h3{font-size:1.2rem;margin:34px 0 10px}
 .flow div{background:#1b1b26;border-radius:10px;padding:12px;font-size:.9rem}.flow div b{display:block;color:var(--acc2)}
 .tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.tree .f b .fork{display:block;font-weight:600}.tree .f ul{margin:.5em 0 0;padding-left:18px;color:var(--dim);font-size:.9rem}
 ol.lessons li{margin:.5em 0}ol.lessons{color:var(--dim)}ol.lessons b{color:var(--txt)}
-@media(max-width:720px){.tree{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;max-width:720px;margin:0 auto 30px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stats div{background:var(--card);padding:14px 10px}.stats b{display:block;font-size:1.45rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.stats span{color:var(--dim);font-size:.82rem}
+.head{position:sticky;top:56px;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:8px}
+.rt summary{transition:background .15s}.rt summary:hover{background:#181822;border-radius:12px}
+.rt[open] summary{border-bottom:1px solid var(--line)}
+.none{color:var(--dim);text-align:center;padding:30px 0}
+nav .links a.on{color:var(--txt)}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:6px}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media(max-width:720px){.tree{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}nav .links{overflow-x:auto;gap:14px}nav .links::-webkit-scrollbar{display:none}}
 @media(max-width:720px){.head{display:none}.rt summary{grid-template-columns:34px 1fr 50px}.gpu,.rep{display:none}.more{padding-left:16px}}
 </style>
 <!--seo:start-->
@@ -93,11 +102,12 @@ ol.lessons li{margin:.5em 0}ol.lessons{color:var(--dim)}ol.lessons b{color:var(-
 <!--seo:end-->
 </head>
 <body>
-<nav><div class="wrap"><a class="logo" href="#"><span>i95</span></a><div class="links"><a href="#standings">Standings</a><a href="#analysis">How they differ</a><a href="#start">Get started</a><a href="news.html">News</a><a href="#faq">FAQ</a><a href="https://github.com/DesignWithTommy/i95-GTA6-PC-Launcher" rel="noopener">GitHub <b id="stars" hidden></b></a></div></div></nav>
+<nav><div class="wrap"><a class="logo" href="#"><span>i95</span></a><div class="links"><a href="#standings">Standings</a><a href="#analysis">How they differ</a><a href="news.html">News</a><a href="#faq">FAQ</a><a href="https://github.com/DesignWithTommy/i95-GTA6-PC-Launcher" rel="noopener">GitHub <b id="stars" hidden></b></a></div></div></nav>
 
 <header><div class="wrap">
 <h1>Every GTA VI PC runtime.<br><em>One launcher.</em></h1>
 <p class="lead">i95 builds each Xbox Series runtime from its source on your own PC, ranks them, and starts the one you pick with its author's settings. It installs the build tools for you. No game files, no prebuilt exes.</p>
+<div class="stats"><div><b id="n-rt">100</b><span>runtimes ranked</span></div><div><b id="n-20">-</b><span>report 20+ fps</span></div><div><b>Hourly</b><span>moves to upstream heads</span></div><div><b>0</b><span>prebuilt exes</span></div></div>
 <div class="cta">
 <a class="btn main" href="https://github.com/DesignWithTommy/i95-GTA6-PC-Launcher/releases/latest"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l4.2-4.2 1.4 1.4L12 17l-5.6-5.6 1.4-1.4 4.2 4.2V3zM5 19h14v2H5z"/></svg>Download for Windows</a>
 <a class="btn" href="#standings">See the standings</a>
@@ -110,6 +120,7 @@ ol.lessons li{margin:.5em 0}ol.lessons{color:var(--dim)}ol.lessons b{color:var(-
 <p class="sub"><span id="count">100</span> runtimes, ranked with <a href="https://portwatch-vi.xyz/" rel="noopener">PortWatch VI</a>'s scoring formula and refreshed every hour. Click one for its author's full report and our results on an RTX 4060 (i5-14400F, 16 GB).</p>
 <div class="tools"><input id="q" type="search" placeholder="Search runtimes" aria-label="Search runtimes"><button class="chip on" data-g="all">All</button><button class="chip" data-g="nvidia">NVIDIA</button><button class="chip" data-g="amd">AMD</button><button class="chip" data-g="any">Any GPU</button><button class="chip" data-g="tested">Tested here</button></div>
 <div class="head"><span>#</span><span>Runtime</span><span>GPU</span><span>Score</span><span>Its author reports</span></div>
+<p id="none" class="none" hidden>No runtime matches. <button class="chip" id="reset">Show all</button></p>
 <div id="list">
 <!--standings:start-->
 <details class="rt tested" data-gpu="nvidia" data-tags="THREADS INPLACE RAMFIT SLOTS" data-name="vice-tay"><summary><span class="rank">1</span><span class="name">Vice-Tay</span><span class="gpu">NVIDIA</span><span class="score">73</span><span class="rep">The tracker's leader and playable by its own report: a 21.1 fps median over a 30-minute…</span></summary><div class="more"><p class="tags"><span class="tag" title="Translation and submission split across threads. Hides CPU latency without cutting the work.">More threads</span><span class="tag" title="The GPU reads the game&#x27;s memory directly instead of a copy. The biggest gains, paid for in page faults and PCIe reads.">Zero-copy</span><span class="tag" title="Trimmed and capped memory shadows; most runtimes still use 23 to 30 GB and page on 16 GB.">Fits 16 GB RAM</span><span class="tag" title="Bigger dynamic descriptor heaps, so NVIDIA cards stop silently dropping draws.">Descriptor slots</span></p><p class="fork">Line: cool_fox</p><p>The tracker's leader and playable by its own report: a 21.1 fps median over a 30-minute session played by hand, Series S profile, RTX 4090</p><p class="ours"><b>On our RTX 4060:</b> ✅ The <code>4060</code> preset: 38 min in 3D at 10.3 fps on average (30 in quiet rooms, under 1 in busy scenes), then out of graphics memory. Rough picture. Plain Series S: 3 to 4 fps (paged to disk); <code>8gb</code>: 5 fps; Series X (its default) crashes in the first cutscene on 8 GB</p><p class="fork">Based on VIctory</p><a class="src" href="https://github.com/TaynanGT/Vice-Tay" rel="noopener">Source on GitHub &rarr;</a></div></details>
@@ -269,17 +280,6 @@ ol.lessons li{margin:.5em 0}ol.lessons{color:var(--dim)}ol.lessons b{color:var(-
 </ol>
 </div></section>
 
-<section id="start"><div class="wrap">
-<h2>Get started</h2>
-<p class="sub">Three steps. The first start of a runtime builds it and prepares its shaders; later starts are quick.</p>
-<div class="grid">
-<div class="f"><b>1. Run i95</b><p>Unzip the <a href="https://github.com/DesignWithTommy/i95-GTA6-PC-Launcher/releases/latest">latest release</a> and start <code>i95.exe</code>. Choose an output folder and your game folder.</p></div>
-<div class="f"><b>2. Let it install the tools</b><p>If a runtime needs Rust, VS Build Tools, .NET or Python, press <b>Install…</b> and i95 fetches them with winget after one prompt.</p></div>
-<div class="f"><b>3. Pick and play</b><p>Choose a runtime and a preset, then Play. On an 8 GB card use its <code>8gb</code> or <code>series_s</code> preset.</p></div>
-<div class="f"><b>Stays current</b><p>Runtimes move to their authors' newest commits within the hour, without a new release. <b>Storage…</b> shows what each build takes on disk and clears old ones, never your saves.</p></div>
-</div>
-</div></section>
-
 <section id="faq" class="faq"><div class="wrap">
 <h2>FAQ</h2>
 <details><summary>Can I play GTA 6 on PC?</summary><p>Not properly yet. The best runtimes reach the open world and their authors report 20 to 33 fps on fast cards, but graphics are still missing and nobody outside the projects has confirmed a playable session.</p></details>
@@ -299,9 +299,15 @@ ol.lessons li{margin:.5em 0}ol.lessons{color:var(--dim)}ol.lessons b{color:var(-
 <script>
 (function(){var q=document.getElementById("q"),g="all",rows=[].slice.call(document.querySelectorAll(".rt"));
 var s="";
-function f(){var t=q.value.trim().toLowerCase();rows.forEach(function(r){var ok=(!t||r.dataset.name.indexOf(t)>=0)&&(g=="all"||(g=="tested"?r.classList.contains("tested"):r.dataset.gpu==g))&&(!s||(" "+r.dataset.tags+" ").indexOf(" "+s+" ")>=0);r.style.display=ok?"":"none"})}
+function f(){var t=q.value.trim().toLowerCase(),n=0;rows.forEach(function(r){var ok=(!t||r.dataset.name.indexOf(t)>=0)&&(g=="all"||(g=="tested"?r.classList.contains("tested"):r.dataset.gpu==g))&&(!s||(" "+r.dataset.tags+" ").indexOf(" "+s+" ")>=0);r.style.display=ok?"":"none";if(ok)n++});document.getElementById("none").hidden=n>0}
 document.querySelectorAll(".strat").forEach(function(b){b.onclick=function(){var on=b.classList.contains("on");document.querySelectorAll(".strat").forEach(function(x){x.classList.remove("on")});s=on?"":b.dataset.t;if(!on)b.classList.add("on");f();if(s)document.getElementById("standings").scrollIntoView({behavior:"smooth"})}});
-q.addEventListener("input",f);document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){document.querySelectorAll(".chip").forEach(function(x){x.classList.remove("on")});c.classList.add("on");g=c.dataset.g;f()}});
+q.addEventListener("input",f);
+function chip(v){document.querySelectorAll(".tools .chip").forEach(function(x){x.classList.toggle("on",x.dataset.g==v)});g=v}
+document.getElementById("reset").onclick=function(){q.value="";s="";chip("all");document.querySelectorAll(".strat").forEach(function(x){x.classList.remove("on")});f()};
+document.addEventListener("keydown",function(e){if(e.key=="/"&&document.activeElement!=q){e.preventDefault();q.focus();q.scrollIntoView({block:"center"})}else if(e.key=="Escape"&&document.activeElement==q){q.value="";f();q.blur()}});
+document.getElementById("n-rt").textContent=rows.length;
+[].forEach.call(document.querySelectorAll('script[type="application/ld+json"]'),function(e){try{var d=JSON.parse(e.textContent);if(d["@type"]=="ItemList")document.getElementById("n-20").textContent=d.itemListElement.length}catch(x){}});
+var nav=[].slice.call(document.querySelectorAll('nav .links a[href^="#"]'));if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)nav.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")=="#"+x.target.id)})})},{rootMargin:"-40% 0px -55% 0px"});nav.forEach(function(a){var el=document.querySelector(a.getAttribute("href"));if(el)io.observe(el)})}document.querySelectorAll(".tools .chip").forEach(function(c){c.onclick=function(){chip(c.dataset.g);f()}});
 fetch("https://api.github.com/repos/DesignWithTommy/i95-GTA6-PC-Launcher").then(function(r){return r.json()}).then(function(d){if(d.stargazers_count>=0){var e=document.getElementById("stars");e.textContent="★ "+d.stargazers_count;e.hidden=false}}).catch(function(){})})();
 </script>
 </body>

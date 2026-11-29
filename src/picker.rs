@@ -60,6 +60,7 @@ const TEXT: COLORREF = rgb(232, 232, 234);
 const SUB: COLORREF = rgb(139, 141, 148);
 const FAINT: COLORREF = rgb(92, 94, 101);
 const PINK: COLORREF = rgb(255, 46, 151);
+const PINK_HOT: COLORREF = rgb(255, 92, 175);
 const CYAN: COLORREF = rgb(0, 229, 255);
 const GREEN: COLORREF = rgb(63, 185, 80);
 
@@ -198,8 +199,11 @@ unsafe fn release(obj: Raw) {
     }
 }
 
+const GAME_TITLE: &str = "Choose the game folder (it holds MicrosoftGame.Config)";
+const OUTPUT_TITLE: &str = "Choose i95's output folder (builds, caches, saves; tens of GB)";
+
 /// The Explorer-style folder picker, opening in `start`.
-fn pick_folder(owner: HWND, start: Option<&Path>) -> Option<PathBuf> {
+fn pick_folder(owner: HWND, start: Option<&Path>, title: &str) -> Option<PathBuf> {
     unsafe {
         let mut dialog: Raw = null_mut();
         if CoCreateInstance(&CLSID_FILE_OPEN_DIALOG, null_mut(), CLSCTX_INPROC_SERVER, &IID_IFILE_OPEN_DIALOG, &mut dialog) < 0 || dialog.is_null() {
@@ -211,7 +215,7 @@ fn pick_folder(owner: HWND, start: Option<&Path>) -> Option<PathBuf> {
         let mut options = 0u32;
         get_options(dialog, &mut options);
         set_options(dialog, options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
-        let title = wide("Choose the game folder (it holds MicrosoftGame.Config)");
+        let title = wide(title);
         let set_title: unsafe extern "system" fn(Raw, *const u16) -> i32 = std::mem::transmute(vtable(dialog, 17));
         set_title(dialog, title.as_ptr());
         if let Some(start) = start {
@@ -286,6 +290,28 @@ fn filters(all: &[Row]) -> Vec<String> {
     f
 }
 
+/// The typed search: every word in the name, fork or card.
+fn found(r: &Row, q: &str) -> bool {
+    let hay = format!("{} {} {} {}", r.title, r.name, r.fork, r.gpu).to_lowercase();
+    q.to_lowercase().split_whitespace().all(|w| hay.contains(w))
+}
+
+/// Re-applies the filter and search, keeping the picked runtime when it is still shown.
+fn refilter(hwnd: HWND) {
+    let pick = with_state(|s| {
+        let fl = filters(&s.all);
+        let keep = s.rows.get(s.sel).map(|r| r.name.clone());
+        s.rows = s.all.iter().filter(|r| shown(r, &fl[s.filter]) && found(r, &s.search)).cloned().collect();
+        s.scroll = 0;
+        s.sel = usize::MAX;
+        keep.and_then(|k| s.rows.iter().position(|r| r.name == k)).unwrap_or(0)
+    });
+    if let Some(i) = pick {
+        select(hwnd, i);
+    }
+    unsafe { InvalidateRect(hwnd, null(), 0) };
+}
+
 fn shown(r: &Row, filter: &str) -> bool {
     let g = r.gpu.to_ascii_lowercase();
     // The first number before "GB" in its card: 4, 6-8, 8, 8-12 GB count as 8 GB cards.
@@ -320,6 +346,8 @@ struct State {
     /// Every runtime; rows is the part the filter shows.
     all: Vec<Row>,
     filter: usize,
+    /// Typed into the list (type to search; Backspace, Esc clears).
+    search: String,
     sel: usize,
     hover: Hit,
     presets: Vec<String>,
@@ -545,9 +573,12 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
     let foot = h - FOOTER;
     fill_rect(dc, rect(0, HEADER + 1, LEFT, foot), PANEL);
     fill_rect(dc, rect(LEFT, HEADER + 1, LEFT + 1, foot), BORDER);
-    text(dc, &format!("Runtimes ({})", s.rows.len()), rect(24, HEADER + 12, LEFT, HEADER + 36), SUB, f.small, DT_LEFT | DT_VCENTER);
+    let field = rect(16, HEADER + 8, 150, HEADER + 34);
+    rounded(dc, field, PANEL, if s.search.is_empty() { BORDER } else { PINK }, 6, BACKGROUND);
+    let (q, qc) = if s.search.is_empty() { (format!("\u{2315}  Search {}", s.all.len()), FAINT) } else { (format!("{}\u{2502}  {}", s.search, s.rows.len()), TEXT) };
+    text(dc, &q, rect(field.left + 10, field.top, field.right - 8, field.bottom), qc, f.small, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
     let fl = filters(&s.all);
-    let fr = rect(130, HEADER + 10, LEFT - 16, HEADER + 38);   // right of "Runtimes (52)", never over it
+    let fr = rect(156, HEADER + 8, LEFT - 16, HEADER + 34);   // right of "Runtimes (52)", never over it
     if s.hover == Hit::Filter {
         fill_rect(dc, fr, ROW_HOT);
     }
@@ -601,18 +632,17 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
         text(dc, &row.title, rect(x, HEADER + 24, w - 32, HEADER + 64), TEXT, f.title, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
         let lines: Vec<(&str, String)> = {
             vec![
-                ("Version", row.version.clone()),
+                ("Based on", row.fork.clone()),
+                ("Commit", if row.updated == "-" { row.upstream.clone() } else { format!("{}  \u{00B7}  {}", row.upstream, ago(&row.updated)) }),
                 ("Licence", row.licence.clone()),
-                ("Upstream", row.upstream.clone()),
-                ("Updated", row.updated.clone()),
                 ("Stars", row.stars.clone()),
-                ("Last run", match row.frames {
-                    None => "Not run yet".into(),
-                    Some(0) => "Started, no frames presented".into(),
-                    Some(n) => format!("{n} frames presented"),
+                ("Ranking", crate::runtimes::rank(&row.name).map_or("Unranked".into(), |r| format!("#{r} of {}", s.all.len()))),
+                ("Last run", match (row.frames, crate::runtimes::last_run_fps(&row.name)) {
+                    (None, _) => "Not run yet".into(),
+                    (Some(0), _) => "Started, no frames".into(),
+                    (Some(_), Some(fps)) => fps,
+                    (Some(n), None) => format!("{n} frames"),
                 }),
-                ("Frame rate", crate::runtimes::last_run_fps(&row.name).unwrap_or_else(|| "-".into())),
-                ("Leaderboard", crate::runtimes::rank(&row.name).map_or("-".into(), |r| format!("#{r} in i95's ranking (PortWatch VI's scoring formula)"))),
             ]
         };
         // The preset rows' height, measured first: when the details and presets would
@@ -662,7 +692,6 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
                 rounded(dc, b, if hot { BUTTON_HOT } else { BUTTON }, if hot { CYAN } else { BUTTON }, 6, BACKGROUND);
                 text(dc, label, b, TEXT, f.body, DT_CENTER | DT_VCENTER);
                 s.targets.push((b, Hit::Install));
-                text(dc, "Opens the official download page in your browser", rect(b.right + 16, y, w - 32, y + 32), SUB, f.small, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
                 y += 40;
             }
         }
@@ -740,8 +769,9 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
     let play = rect(w - 24 - 128, mid - 20, w - 24, mid + 20);
     let ready = s.game.is_some() && s.rows.get(s.sel).is_none_or(|r| r.missing.is_none());
     let hot = s.hover == Hit::Play && ready;
-    rounded(dc, play, if hot { BUTTON_HOT } else { BUTTON }, if hot { PINK } else { BUTTON }, 6, BACKGROUND);
-    text(dc, "Play", play, if ready { TEXT } else { FAINT }, f.strong, DT_CENTER | DT_VCENTER);
+    let fill = if !ready { BUTTON } else if hot { PINK_HOT } else { PINK };
+    rounded(dc, play, fill, fill, 6, BACKGROUND);
+    text(dc, "Play", play, if ready { rgb(255, 255, 255) } else { FAINT }, f.strong, DT_CENTER | DT_VCENTER);
     s.targets.push((play, Hit::Play));
     let adv = "Advanced\u{2026}";
     let aw = width_of(dc, adv, f.body);
@@ -838,7 +868,9 @@ fn rows() -> Vec<Row> {
     keyed.sort_by_key(|k| (!pinned(&k.1.name), k.0.2, k.0.1.clone()));
     let mut rows: Vec<Row> = keyed.into_iter().map(|((_, g, rk), mut r)| {
         // Name first, the fork on the second line beside the commit: easier to scan.
-        if g != r.title { r.version = format!("{g} fork \u{00B7} {}", r.version); }
+        let base = if g == "Own engine" || g == r.title { "Own engine".to_owned() } else if g.to_lowercase().ends_with("fork") { g.clone() } else { format!("{g} fork") };
+        let card = r.gpu.trim();
+        r.version = if card.is_empty() || card.eq_ignore_ascii_case("any") { base } else { format!("{base} \u{00B7} {card}") };
         r.title = if pinned(&r.name) { format!("Ours: {}", r.title) } else if rk == u32::MAX { r.title.clone() } else { format!("#{rk}  {}", r.title) };
         r }).collect();
     for r in &mut old {
@@ -1017,7 +1049,7 @@ fn play(hwnd: HWND) {
 
 fn change_game(hwnd: HWND) {
     let start = with_state(|s| s.game.clone()).flatten().or_else(|| std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("Downloads")));
-    if let Some(p) = pick_folder(hwnd, start.as_deref()) {
+    if let Some(p) = pick_folder(hwnd, start.as_deref(), GAME_TITLE) {
         match game_folder(&p.display().to_string()) {
             Some(g) => {
                 with_state(|s| s.game = Some(g));
@@ -1032,7 +1064,7 @@ fn change_game(hwnd: HWND) {
 /// the next run on. What is already saved stays in the old folder.
 fn change_output(hwnd: HWND) {
     let now = crate::runtimes::pack_dir();
-    if let Some(p) = pick_folder(hwnd, Some(&now)) {
+    if let Some(p) = pick_folder(hwnd, Some(&now), OUTPUT_TITLE) {
         if p == now {
             return;
         }
@@ -1055,16 +1087,15 @@ fn first_run(hwnd: HWND) -> bool {
         let _ = fs::write(&done, "1");
         return true;
     }
-    message(hwnd, "Welcome to i95. First choose the output folder: builds, shader caches, saves, logs and crash reports go there (it needs tens of GB free). Then choose the game's package folder.", MB_ICONINFORMATION);
     let start = crate::runtimes::pack_dir();
-    let Some(out) = pick_folder(hwnd, Some(&start)) else { return false };
+    let Some(out) = pick_folder(hwnd, Some(&start), OUTPUT_TITLE) else { return false };
     if let Err(e) = crate::runtimes::set_pack(Some(&out)) {
         message(hwnd, &format!("Can't use {}: {e}", out.display()), MB_ICONWARNING);
         return false;
     }
     loop {
         let start = with_state(|s| s.game.clone()).flatten().or_else(|| std::env::var_os("USERPROFILE").map(|h| PathBuf::from(h).join("Downloads")));
-        let Some(p) = pick_folder(hwnd, start.as_deref()) else { return false };
+        let Some(p) = pick_folder(hwnd, start.as_deref(), GAME_TITLE) else { return false };
         match game_folder(&p.display().to_string()) {
             Some(g) => {
                 with_state(|s| s.game = Some(g));
@@ -1090,7 +1121,7 @@ fn cycle_filter(hwnd: HWND, step: isize) {
                 break;
             }
         }
-        s.rows = s.all.iter().filter(|r| shown(r, &fl[s.filter])).cloned().collect();
+        s.rows = s.all.iter().filter(|r| shown(r, &fl[s.filter]) && found(r, &s.search)).cloned().collect();
         s.scroll = 0;
         let i = keep.and_then(|k| s.rows.iter().position(|r| r.name == k));
         s.sel = usize::MAX;
@@ -1266,6 +1297,22 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
                 VK_DOWN => select(hwnd, sel + 1),
                 VK_RETURN => click(hwnd, Hit::Play),
                 _ => {}
+            }
+            0
+        }
+        WM_CHAR => {
+            let c = char::from_u32(wparam as u32).unwrap_or('\0');
+            let changed = with_state(|s| match c {
+                '\u{8}' => s.search.pop().is_some(),
+                '\u{1b}' => !std::mem::take(&mut s.search).is_empty(),
+                c if !c.is_control() && s.search.chars().count() < 24 && !(c == ' ' && s.search.is_empty()) => {
+                    s.search.push(c);
+                    true
+                }
+                _ => false,
+            });
+            if changed == Some(true) {
+                refilter(hwnd);
             }
             0
         }
@@ -1666,7 +1713,6 @@ unsafe extern "system" fn advanced_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lp
             fill_rect(dc, c, BACKGROUND);
             fonts(|f| {
                 text(dc, "Options", rect(24, 16, 300, 40), TEXT, f.strong, DT_LEFT | DT_VCENTER);
-                text(dc, "Switches for this run: KEY=VALUE, one per line. Options list shows what the runtime reads.", rect(24, 40, ADV_WIDTH - 24, 60), SUB, f.small, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
             });
             // 1 px frames round the borderless edits.
             UI.with(|u| {
@@ -1761,7 +1807,7 @@ fn create_advanced(owner: HWND, memory: &[(String, String)]) {
 
     button(hwnd, "Options list", (24, 56, 120, 32), ID_OPTS_HELP);
 
-    label(hwnd, "Options for this run: KEY=VALUE, one per line", (24, options_y - 6, 400, 20));
+    label(hwnd, "Options for this run", (24, options_y - 6, 400, 20));
     let options = edit(hwnd, WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, (24, options_y + 24, ADV_WIDTH - 48, 96), ID_OPTIONS);
     let opts: Vec<String> = memory.iter().filter(|(k, _)| k == "opt").map(|(_, v)| v.clone()).collect();
     let w = wide(&opts.join("\r\n"));
@@ -1790,7 +1836,7 @@ pub fn pick() -> Option<Pick> {
     // The last pick, else NEONBRIDGE_RUNTIME, else the top-ranked runtime.
     let want = get("runtime").map(|r| crate::runtimes::alias(&r)).or_else(|| std::env::var("NEONBRIDGE_RUNTIME").ok().filter(|v| !v.trim().is_empty()).map(|v| crate::runtimes::name(Some(&v)))).unwrap_or_else(|| rows[0].name.clone());
     let sel = rows.iter().position(|r| r.name == want).unwrap_or(0);
-    STATE.with(|s| *s.borrow_mut() = Some(State { all: rows.clone(), filter: 0, rows, sel, hover: Hit::None, presets: Vec::new(), preset: 0, game: detect_game(), targets: Vec::new(), scroll: 0, row_h: ROW, view_h: 0, thumb_grab: None }));
+    STATE.with(|s| *s.borrow_mut() = Some(State { all: rows.clone(), filter: 0, search: String::new(), rows, sel, hover: Hit::None, presets: Vec::new(), preset: 0, game: detect_game(), targets: Vec::new(), scroll: 0, row_h: ROW, view_h: 0, thumb_grab: None }));
 
     let class = wide("NeonbridgePicker");
     let title = wide("i95");
@@ -1862,5 +1908,25 @@ pub fn app_icon() -> windows_sys::Win32::UI::WindowsAndMessaging::HICON {
             windows_sys::Win32::System::LibraryLoader::GetModuleHandleW(std::ptr::null()),
             1 as windows_sys::core::PCWSTR,
         )
+    }
+}
+
+/// "2026-11-27 17:56" as "2 days ago" (UTC days).
+fn ago(when: &str) -> String {
+    let n: Vec<i64> = when.get(..10).unwrap_or("").split('-').filter_map(|x| x.parse().ok()).collect();
+    let [y, m, d] = n[..] else { return when.to_owned() };
+    // Days since 1970-01-01 (Howard Hinnant's days_from_civil).
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + (153 * ((m + 9) % 12) + 2) / 5 + d - 1;
+    let then = era * 146_097 + doe - 719_468;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_secs() as i64 / 86_400);
+    match now - then {
+        i64::MIN..=0 => "today".into(),
+        1 => "yesterday".into(),
+        k @ 2..=44 => format!("{k} days ago"),
+        k @ 45..=364 => format!("{} months ago", (k + 15) / 30),
+        k => format!("{} years ago", k / 365).replace("1 years", "1 year"),
     }
 }
