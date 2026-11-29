@@ -299,7 +299,7 @@ html{scroll-behavior:smooth;scroll-padding-top:64px}
 <script>
 (function(){var q=document.getElementById("q"),g="all",rows=[].slice.call(document.querySelectorAll(".rt"));
 var s="";
-function f(){var t=q.value.trim().toLowerCase(),n=0;rows.forEach(function(r){var ok=(!t||r.dataset.name.indexOf(t)>=0)&&(g=="all"||(g=="tested"?r.classList.contains("tested"):r.dataset.gpu==g))&&(!s||(" "+r.dataset.tags+" ").indexOf(" "+s+" ")>=0);r.style.display=ok?"":"none";if(ok)n++});document.getElementById("none").hidden=n>0}
+function f(){var t=q.value.trim().toLowerCase(),n=0;rows.forEach(function(r){var hay=r.dataset.name+" "+r.dataset.gpu+" "+r.querySelector(".name").textContent.toLowerCase(),ok=t.split(/\s+/).every(function(w){return hay.indexOf(w)>=0})&&(g=="all"||(g=="tested"?r.classList.contains("tested"):r.dataset.gpu==g))&&(!s||(" "+r.dataset.tags+" ").indexOf(" "+s+" ")>=0);r.style.display=ok?"":"none";if(ok)n++});document.getElementById("none").hidden=n>0}
 document.querySelectorAll(".strat").forEach(function(b){b.onclick=function(){var on=b.classList.contains("on");document.querySelectorAll(".strat").forEach(function(x){x.classList.remove("on")});s=on?"":b.dataset.t;if(!on)b.classList.add("on");f();if(s)document.getElementById("standings").scrollIntoView({behavior:"smooth"})}});
 q.addEventListener("input",f);
 function chip(v){document.querySelectorAll(".tools .chip").forEach(function(x){x.classList.toggle("on",x.dataset.g==v)});g=v}
