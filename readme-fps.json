@@ -263,7 +263,7 @@
   "VICTORYFRAMEINTERVALMS | off | experimental: the title's own 30 fps setting patched to a higher rate"
  ],
  "klbf": [
-  "A pre-release tested by you, the community: we don't test pre-releases ourselves, you do, and every stable becomes stable thanks to your reports. This one is a candidate for the next stable: shaders kept from one version to the next (only w",
+  "A pre-release tested by you, the community: we don't test pre-releases ourselves, you do, and every stable becomes stable thanks to your reports. This one is a candidate for the next stable (v26.11.12 fixes the v26.11.11 launcher error \"Pat",
   "40 FPS with FG",
   "Console S (default) | Profile S, the title's own upscaler, AMD FSR x2 frame generation, 16:9 output at your screen's height | most PCs: the 40 FPS above",
   "Console S by default: the 40 FPS preset on a new install; Console X and Low spec one click away.",
