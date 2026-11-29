@@ -4,7 +4,7 @@
 - news.html: its own description and social cards, Blog data with every post, an RSS link.
 - feed.xml: RSS of the News posts.  sitemap.xml: every page, with the day it last changed.
 """
-import html, json, pathlib, re, subprocess
+import datetime, email.utils, html, json, pathlib, re, subprocess
 
 root = pathlib.Path(__file__).resolve().parent.parent
 site = "https://designwithtommy.github.io/i95-GTA6-PC-Launcher/"
@@ -83,7 +83,7 @@ ix.write_text(h, encoding="utf-8", newline="\n")
 # news.html
 nw = docs / "news.html"
 b = nw.read_text(encoding="utf-8")
-posts = re.findall(r'<article class="post" id="([^"]+)">.*?<time>([^<]*)</time>.*?<h2>([^<]+)</h2>(.*?)</article>', b, re.S)
+posts = re.findall(r'<article class="post" id="([^"]+)">.*?<time datetime="([^"]*)">[^<]*</time>.*?<h2>([^<]+)</h2>(.*?)</article>', b, re.S)
 ntitle = "GTA 6 PC news: what every GTA VI PC port shipped | i95"
 ndesc = ("Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, "
          "new runtimes, read from every author's commits.")
@@ -103,7 +103,7 @@ b = head_set(b, [
     f'<link rel="alternate" type="application/rss+xml" title="i95 News" href="{site}feed.xml">',
     ld({"@context": "https://schema.org", "@type": "Blog", "name": "i95 News", "url": f"{site}news.html",
         "blogPost": [{"@type": "BlogPosting", "headline": text(t), "url": f"{site}news.html#{i}",
-                      "author": {"@type": "Organization", "name": "i95"}, "image": img,
+                      "author": {"@type": "Organization", "name": "i95"}, "image": img, "datePublished": w,
                       "description": text(body)[:200]} for i, w, t, body in posts]}),
 ])
 nw.write_text(b, encoding="utf-8", newline="\n")
@@ -111,6 +111,7 @@ nw.write_text(b, encoding="utf-8", newline="\n")
 # feed.xml
 items = "".join(
     f"<item><title>{html.escape(text(t))}</title><link>{site}news.html#{i}</link><guid isPermaLink=\"false\">{i}</guid>"
+    f"<pubDate>{email.utils.format_datetime(datetime.datetime.fromisoformat(w).replace(hour=12, tzinfo=datetime.timezone.utc))}</pubDate>"
     f"<description>{html.escape(text(body)[:400])}</description></item>" for i, w, t, body in posts)
 (docs / "feed.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>i95 News</title>'
