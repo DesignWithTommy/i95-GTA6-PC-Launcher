@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>Vilocity starts on Windows 10, Tap-in ships r35, and Hydra gets mouse and keyboard</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</link><guid isPermaLink="false">vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</guid><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>Vilocity fixes rainbow faces, VIctory-RDNA adds Enhanced Barriers, and i95 0.4.17 fixes 14 launcher bugs</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#vilocity-fixes-rainbow-faces-victory-rdna-adds-enhanced-barr</link><guid isPermaLink="false">vilocity-fixes-rainbow-faces-victory-rdna-adds-enhanced-barr</guid><description>i95
+
+Picture and crashes
+
+Vilocity fixed faces in rainbow blocks and clothes in other textures&#x27; colours. Copies the game makes into its streamed texture levels now reach the memory it samples them from.
+victory-amd4k stage 35 fixes a crash when closing the pause menu. Stage 36 scales its lane work down on CPUs with six cores or fewer.
+XCL registers unwind info for its stub and guard thunks, so exc</description></item><item><title>Vilocity starts on Windows 10, Tap-in ships r35, and Hydra gets mouse and keyboard</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</link><guid isPermaLink="false">vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</guid><description>i95
 
 Fixes that matter
 
