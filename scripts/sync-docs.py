@@ -139,8 +139,29 @@ if nw.exists():
         return re.sub(r"[^a-z0-9]+", "-", html.unescape(t).lower()).strip("-")[:60]
 
     b = re.sub(r'<article class="post">(.*?<h2>([^<]+)</h2>)', lambda m: f'<article class="post" id="{slug(m.group(2))}">{m.group(1)}', b, flags=re.S)
-    toc = "".join(f'<li><a href="#{i}"><time>{w}</time><span>{t}</span></a></li>'
-                  for i, w, t in re.findall(r'<article class="post" id="([^"]+)">.*?<time>([^<]*)</time>.*?<h2>([^<]+)</h2>', b, flags=re.S))
+
+    # A post's date is the day git first saw its title (today for a post not
+    # committed yet), never typed by hand: hand-typed labels ran ahead of the calendar.
+    import datetime, subprocess
+    MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+    def posted(title):
+        o = subprocess.run(["git", "log", "--reverse", "--format=%cs", "-S", f"<h2>{title}</h2>", "--", "docs/news.html"],
+                           cwd=root, capture_output=True, text=True).stdout.split()
+        return datetime.date.fromisoformat(o[0]) if o else datetime.date.today()
+
+    def label(d):
+        last = (d.replace(day=28) + datetime.timedelta(days=4)).replace(day=1) - datetime.timedelta(days=1)
+        part = "Start of" if d.day <= 10 else "Mid" if d.day <= 20 else "End of" if d.day > last.day - 3 else "Late"
+        return f"{part} {MONTHS[d.month - 1]} {d.year}"
+
+    def redate(m):
+        d = posted(m.group(3))
+        return f'{m.group(1)}<time datetime="{d.isoformat()}">{label(d)}</time>{m.group(2)}<h2>{m.group(3)}</h2>'
+
+    b = re.sub(r'(<article class="post" id="[^"]+">\s*<p class="meta">)<time[^>]*>[^<]*</time>(.*?)<h2>([^<]+)</h2>', redate, b, flags=re.S)
+    toc = "".join(f'<li><a href="#{i}"><time datetime="{d}">{w}</time><span>{t}</span></a></li>'
+                  for i, d, w, t in re.findall(r'<article class="post" id="([^"]+)">.*?<time datetime="([^"]*)">([^<]*)</time>.*?<h2>([^<]+)</h2>', b, flags=re.S))
     b = re.sub(r"<!--toc:start-->.*?<!--toc:end-->", lambda m: f'<!--toc:start--><ul class="toc">{toc}</ul><!--toc:end-->', b, count=1, flags=re.S)
     nw.write_text(b, encoding="utf-8", newline="\n")
 print(f"sync-docs: {len(add)} credits added, {len(rows)} runtimes on the site")

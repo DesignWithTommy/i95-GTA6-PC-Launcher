@@ -9,6 +9,7 @@ import base64, json, pathlib, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 root = pathlib.Path(__file__).resolve().parent.parent
+sys.stdout.reconfigure(encoding="utf-8")  # README lines carry arrows and dashes
 state = root / "readme-fps.json"
 FPS = re.compile(r"\b\d{1,3}(?:[.,]\d+)?\s*(?:-|–|to)?\s*(?:\d{1,3}(?:[.,]\d+)?\s*)?fps\b", re.I)
 
@@ -28,8 +29,13 @@ def fps_lines(repo):
     for line in text.splitlines():
         if FPS.search(line):
             line = re.sub(r"\s+", " ", re.sub(r"<[^>]+>|[*_`]", "", line)).strip(" |-")
+            # Long lines keep the part around the first frame rate, not just their opening.
+            m = FPS.search(line)
+            if m and len(line) > 240:
+                start = max(0, m.start() - 120)
+                line = ("…" if start else "") + line[start:start + 240]
             if line and line not in out:
-                out.append(line[:240])
+                out.append(line[:241])
     return out
 
 
