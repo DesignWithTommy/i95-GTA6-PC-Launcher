@@ -421,10 +421,7 @@
   "Boat of the first mission, driving (about 4,000 draws a frame) | 27.2 fps, 36.8 ms | 31.6 fps, 31.7 ms (p90 39.0)"
  ],
  "vilocity": [
-  "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 27.7 fps, 36 ms a frame",
-  "Best while playing | 31.7 fps",
-  "Last frame | 31.7 fps, 32 ms, 1882 draws, 219 dropped without a pipeline"
+  "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy"
  ],
  "vinividivici": [
   "Frame rate in the world | 6.2 to 6.7 fps (median frame 141 to 155 ms) in the first room over the scripted sessions measured, with switches on that are off by default; the code of main as it is now measured 6.59 fps (median frame 144 ms), an",
