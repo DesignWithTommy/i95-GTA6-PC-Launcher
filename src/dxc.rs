@@ -25,9 +25,6 @@ const DXC_STACK: usize = 64 << 20;
 /// to the end and hold their memory, so the prewarm counts them as jobs.
 static ABANDONED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
-pub fn abandoned() -> usize {
-    ABANDONED.load(std::sync::atomic::Ordering::Acquire)
-}
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()

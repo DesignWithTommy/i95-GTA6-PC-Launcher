@@ -778,7 +778,7 @@ fn auto_setup(name: &str, root: &Path, spec: &Spec, game: &Path) {
 
 /// (name, about, presets) of tuxbox and every vendor/<name>/I95.toml.
 fn rows() -> Vec<(String, String, Vec<String>)> {
-    let mut rows = vec![(TUXBOX.to_owned(), "i95's own build: the TuxBox providers with i95's fixes (vendor/i95-own), staged into the game folder".to_owned(), Vec::new())];
+    let mut rows = Vec::new();
     if let Ok(dir) = fs::read_dir(vendor()) {
         for e in dir.flatten() {
             let n = e.file_name().to_string_lossy().into_owned();
