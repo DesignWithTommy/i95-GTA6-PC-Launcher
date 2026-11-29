@@ -421,9 +421,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 18.0 fps, 56 ms a frame",
-  "Best while playing | 21.9 fps",
-  "Last frame | 20.0 fps, 50 ms, 4517 draws, 238 dropped without a pipeline"
+  "Frame rate while playing (typical) | 22.9 fps, 44 ms a frame",
+  "Best while playing | 24.7 fps",
+  "Last frame | 23.6 fps, 43 ms, 4231 draws, 152 dropped without a pipeline"
  ],
  "vinividivici": [
   "Frame rate in the world | 6.2 to 6.7 fps (median frame 141 to 155 ms) in the first room over the scripted sessions measured, with switches on that are off by default; the code of main as it is now measured 6.59 fps (median frame 144 ms), an",
