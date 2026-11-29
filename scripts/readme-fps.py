@@ -11,7 +11,11 @@ from concurrent.futures import ThreadPoolExecutor
 root = pathlib.Path(__file__).resolve().parent.parent
 sys.stdout.reconfigure(encoding="utf-8")  # README lines carry arrows and dashes
 state = root / "readme-fps.json"
-FPS = re.compile(r"\b\d{1,3}(?:[.,]\d+)?\s*(?:-|–|to)?\s*(?:\d{1,3}(?:[.,]\d+)?\s*)?fps\b", re.I)
+NUM = r"\d{1,3}(?:[.,]\d+)?(?:\s*(?:-|–|→|to)\s*\d{1,3}(?:[.,]\d+)?)?"
+# "20 fps", "21.7–22.8 base FPS", "20.0 rendered a second", "FPS **19.8**", "fps `16–17`".
+FPS = re.compile(rf"\b{NUM}\W{{0,3}}(?:(?:rendered|base|native|average|median|mean|presented|real)\W{{1,3}}){{0,2}}(?:fps|frames? (?:a|per) second|a second)\b"
+                 rf"|\b(?:fps|frame rate)\W{{0,6}}{NUM}\b(?!\s*(?:ms|%|gb|mb|x\b))", re.I)
+HEAD = re.compile(r"fps|frame rate", re.I)  # a table header naming a frame-rate column
 
 
 def upstream(d):
@@ -23,14 +27,23 @@ def upstream(d):
 def fps_lines(repo):
     o = subprocess.run(["gh", "api", f"repos/{repo}/readme", "-q", ".content"], capture_output=True, text=True)
     if o.returncode:
+        print(f"readme-fps: {repo} README not read, kept its last lines", file=sys.stderr)
         return None
     text = base64.b64decode(o.stdout).decode("utf-8", "replace")
     out = []
+    head = False  # inside a table whose header names a frame-rate column
     for line in text.splitlines():
-        if FPS.search(line):
+        if not line.lstrip().startswith("|"):
+            head = False
+        elif re.fullmatch(r"[\s|:-]+", line):
+            continue
+        elif not head and HEAD.search(line) and not re.search(r"\d", line):
+            head = True
+            continue
+        if FPS.search(line) or (head and re.search(r"\d", line)):
             line = re.sub(r"\s+", " ", re.sub(r"<[^>]+>|[*_`]", "", line)).strip(" |-")
             # Long lines keep the part around the first frame rate, not just their opening.
-            m = FPS.search(line)
+            m = FPS.search(line) or re.search(r"\d", line)
             if m and len(line) > 240:
                 start = max(0, m.start() - 120)
                 line = ("…" if start else "") + line[start:start + 240]
