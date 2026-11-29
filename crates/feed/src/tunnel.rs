@@ -12,7 +12,7 @@ use std::process::{Command, Stdio};
 
 /// tools/<name> next to the launcher or up to three folders above it (a
 /// cargo build's target/release), else in the working directory's tools/.
-/// NEONBRIDGE_TSPROXY / NEONBRIDGE_CLOUDFLARED name the file directly.
+/// I95_TSPROXY / I95_CLOUDFLARED name the file directly.
 fn tool(name: &str, var: &str) -> Option<PathBuf> {
     if let Some(p) = std::env::var_os(var).map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(p);
@@ -26,7 +26,7 @@ fn tool(name: &str, var: &str) -> Option<PathBuf> {
 pub(crate) fn start(s: &crate::Settings) {
     let (port, host, link) = (s.port, s.host.clone(), s.link.clone());
     std::thread::Builder::new().name("feed link".into()).spawn(move || match link.as_str() {
-        "none" | "off" | "0" => crate::say("NEONBRIDGE_FEED_LINK=none: the feed stays on this PC"),
+        "none" | "off" | "0" => crate::say("I95_FEED_LINK=none: the feed stays on this PC"),
         "cloudflared" => cloudflared(port),
         _ => {
             if !tailscale(port, &host) {
@@ -38,7 +38,7 @@ pub(crate) fn start(s: &crate::Settings) {
 
 /// Runs tsproxy until it ends. False when it never came up (fall back).
 fn tailscale(port: u16, host: &str) -> bool {
-    let Some(exe) = tool("tsproxy.exe", "NEONBRIDGE_TSPROXY") else {
+    let Some(exe) = tool("tsproxy.exe", "I95_TSPROXY") else {
         crate::say("tools/tsproxy.exe not found (copy RuneLink's build there); trying cloudflared");
         return false;
     };
@@ -90,7 +90,7 @@ fn tailscale(port: u16, host: &str) -> bool {
 }
 
 fn cloudflared(port: u16) {
-    let Some(exe) = tool("cloudflared.exe", "NEONBRIDGE_CLOUDFLARED") else {
+    let Some(exe) = tool("cloudflared.exe", "I95_CLOUDFLARED") else {
         crate::say("no tools/cloudflared.exe either: the feed stays on this PC");
         return;
     };

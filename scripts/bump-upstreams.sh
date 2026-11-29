@@ -5,7 +5,7 @@
 set -u
 changed=()
 for d in vendor/*/; do
-  n=$(basename "$d"); t="$d/NEONBRIDGE.toml"
+  n=$(basename "$d"); t="$d/I95.toml"
   [ -f "$t" ] && [ -f "$d/UPSTREAM" ] || continue
   repo=$(sed -n 's#^upstream *= *"https://github.com/\([^/"]*/[^/"]*\)/*".*#\1#p' "$t" | head -1); repo=${repo%.git}   # trailing / or .git dropped, as fetch.rs repo() does
   [ -n "$repo" ] || continue
@@ -20,9 +20,9 @@ done
 # A failed rebuild fails the script: the UPSTREAM files above would be out of step with catalog.txt.
 python - <<'P' || { echo "catalog.txt rebuild failed; UPSTREAM files changed but catalog.txt was not rewritten" >&2; exit 1; }
 import pathlib
-out = ["# i95 runtime catalog: `=== <name> <upstream commit>` then that runtime's NEONBRIDGE.toml. Made by i95 --catalog."]
+out = ["# i95 runtime catalog: `=== <name> <upstream commit>` then that runtime's I95.toml. Made by i95 --catalog."]
 for d in sorted(pathlib.Path("vendor").iterdir()):
-    t, u = d / "NEONBRIDGE.toml", d / "UPSTREAM"
+    t, u = d / "I95.toml", d / "UPSTREAM"
     if not (t.is_file() and u.is_file()):
         continue
     lines = u.read_text().splitlines()
@@ -37,7 +37,7 @@ T=$(mktemp -d); if gh api repos/4lwayz/portwatch-vi/contents/data/tracker.json -
 python -I scripts/sync-docs.py >&2
 # Flag runtimes the README table does not link (matched on the toml's upstream URL, case-insensitive).
 for d in vendor/*/; do
-  u=$(grep -m1 '^upstream' "$d/NEONBRIDGE.toml" 2>/dev/null | grep -o 'https://github.com/[^"]*'); u=${u%/}; u=${u%.git}
+  u=$(grep -m1 '^upstream' "$d/I95.toml" 2>/dev/null | grep -o 'https://github.com/[^"]*'); u=${u%/}; u=${u%.git}
   [ -n "$u" ] && ! grep -qiF "($u)" STANDINGS.md && echo "README missing: $(basename "$d") $u" >&2
 done
 cat "${TMPDIR:-/tmp}/bumped.txt"

@@ -1,4 +1,4 @@
-//! `neonbridge replay-shaders <capture dir> [--xshader <exe>] [--against <capture dir>]`:
+//! `i95 replay-shaders <capture dir> [--xshader <exe>] [--against <capture dir>]`:
 //! translate every shader a captured frame bound (TUXBOX_CAPTURE_FRAME's
 //! pipelines.jsonl), offline, with xshader and dxc, and diff the outcomes
 //! against the previous replay of that capture (or `--against` another).
@@ -9,8 +9,8 @@
 //! (runtime\refused). Results go to <capture>/replay/: <key>.hlsl and
 //! replay.jsonl with one line per shader (outcome, reason, HLSL digest, the
 //! frame's ran/dropped counts of the pipelines using it). The previous
-//! replay.jsonl is kept as replay.prev.jsonl. NEONBRIDGE_REPLAY_DXC=0 stops
-//! after xshader; NEONBRIDGE_REPLAY_JOBS sets the worker count.
+//! replay.jsonl is kept as replay.prev.jsonl. I95_REPLAY_DXC=0 stops
+//! after xshader; I95_REPLAY_JOBS sets the worker count.
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::error::Error;
@@ -159,7 +159,7 @@ fn read_previous(path: &Path) -> BTreeMap<String, (String, String)> {
 }
 
 pub fn run_cli(args: &[OsString], default_xshader: impl FnOnce() -> Result<PathBuf, Box<dyn Error>>) -> Result<(), Box<dyn Error>> {
-    let usage = "usage: neonbridge replay-shaders <capture dir> [--xshader <exe>] [--against <capture dir>]";
+    let usage = "usage: i95 replay-shaders <capture dir> [--xshader <exe>] [--against <capture dir>]";
     let (mut capture, mut xshader, mut against) = (None, None, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -197,8 +197,8 @@ pub fn run_cli(args: &[OsString], default_xshader: impl FnOnce() -> Result<PathB
         Some(p) => p,
         None => default_xshader()?,
     };
-    let dxc = if std::env::var("NEONBRIDGE_REPLAY_DXC").as_deref() == Ok("0") { None } else {
-        Some(crate::shaders::find_dxc().ok_or("no Windows SDK dxc.exe with dxil.dll (or set DXC, or NEONBRIDGE_REPLAY_DXC=0)")?)
+    let dxc = if std::env::var("I95_REPLAY_DXC").as_deref() == Ok("0") { None } else {
+        Some(crate::shaders::find_dxc().ok_or("no Windows SDK dxc.exe with dxil.dll (or set DXC, or I95_REPLAY_DXC=0)")?)
     };
     let cache_root = crate::shaders::cache_root();
     let out = capture.join("replay");
@@ -218,7 +218,7 @@ pub fn run_cli(args: &[OsString], default_xshader: impl FnOnce() -> Result<PathB
     println!("[replay] {} shaders from {}; xshader {}{}", uses.len(), capture.display(), xshader.display(),
         dxc.as_ref().map_or(" (no dxc)".into(), |d| format!(", dxc {}", d.display())));
     let started = Instant::now();
-    let jobs = std::env::var("NEONBRIDGE_REPLAY_JOBS").ok().and_then(|v| v.parse().ok())
+    let jobs = std::env::var("I95_REPLAY_JOBS").ok().and_then(|v| v.parse().ok())
         .unwrap_or_else(|| thread::available_parallelism().map_or(4, |n| n.get())).max(1);
     let queue = Mutex::new(uses.into_iter().collect::<Vec<_>>());
     let results = Mutex::new(Vec::new());

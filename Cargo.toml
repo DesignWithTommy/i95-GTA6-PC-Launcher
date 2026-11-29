@@ -1,5 +1,5 @@
 [package]
-name = "neonbridge"
+name = "i95-launcher"
 version = "0.4.18"
 edition = "2024"
 license = "GPL-3.0-or-later"
@@ -16,7 +16,7 @@ exclude = ["vendor"]
 opt-level = 3
 
 [dependencies]
-neonbridge-feed = { path = "crates/feed" }
+i95-feed = { path = "crates/feed" }
 sha2 = "0.10"
 # ztrx's translator, vendored unmodified (GPL-3.0-or-later), TB_ZTRX_SHADER.
 victory-shader = { path = "vendor/ztrx/victory-shader" }

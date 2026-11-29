@@ -15,7 +15,7 @@ FPS = re.compile(r"\b\d{1,3}(?:[.,]\d+)?\s*(?:-|–|to)?\s*(?:\d{1,3}(?:[.,]\d+)
 
 
 def upstream(d):
-    t = (d / "NEONBRIDGE.toml").read_text(encoding="utf-8") if (d / "NEONBRIDGE.toml").exists() else ""
+    t = (d / "I95.toml").read_text(encoding="utf-8") if (d / "I95.toml").exists() else ""
     m = re.search(r'^upstream = "https://github\.com/([^/"]+/[^/"#]+)', t, re.M)
     return m.group(1).removesuffix(".git") if m else None
 

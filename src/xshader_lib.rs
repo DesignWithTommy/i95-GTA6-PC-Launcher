@@ -5,7 +5,7 @@
 //! 383176f prewarm took 97.7 s with 2 of 1338 programs through dxc).
 //! The VIctory prewarm translates in-process the same way (apps/victory/src/
 //! translate.rs:340-372, victory_shader::emit). A panic in the translator, or
-//! no DLL, falls back to the xshader process. NEONBRIDGE_XSHADER_INPROC=0 off.
+//! no DLL, falls back to the xshader process. I95_XSHADER_INPROC=0 off.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -18,7 +18,7 @@ type Free = unsafe extern "C" fn(*mut u8, usize);
 pub const DLL: &str = "tuxbox_xshader.dll";
 
 pub fn enabled() -> bool {
-    std::env::var("NEONBRIDGE_XSHADER_INPROC").as_deref() != Ok("0")
+    std::env::var("I95_XSHADER_INPROC").as_deref() != Ok("0")
 }
 
 /// The DLL beside `exe` when it came from the same build (written within

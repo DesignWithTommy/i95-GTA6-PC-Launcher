@@ -95,6 +95,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
+name = "i95-feed"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+ "windows-sys",
+]
+
+[[package]]
+name = "i95-launcher"
+version = "0.4.18"
+dependencies = [
+ "flate2",
+ "i95-feed",
+ "sha2",
+ "victory-shader",
+ "windows",
+ "windows-sys",
+ "winresource",
+]
+
+[[package]]
 name = "indexmap"
 version = "2.14.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -118,27 +139,6 @@ checksum = "b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c"
 dependencies = [
  "adler2",
  "simd-adler32",
-]
-
-[[package]]
-name = "neonbridge"
-version = "0.4.18"
-dependencies = [
- "flate2",
- "neonbridge-feed",
- "sha2",
- "victory-shader",
- "windows",
- "windows-sys",
- "winresource",
-]
-
-[[package]]
-name = "neonbridge-feed"
-version = "0.1.0"
-dependencies = [
- "sha2",
- "windows-sys",
 ]
 
 [[package]]

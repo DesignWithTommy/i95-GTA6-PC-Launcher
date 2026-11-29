@@ -6,7 +6,7 @@
 //! are replaced by TuxBox providers built from a local TuxBox checkout
 //! (`runtime/*`, staticlib crates linked against their `.def` export tables,
 //! the same recipe as TuxBox `build.py`). Providers are staged beside the exe;
-//! any game file they replace is moved to `<game>/_6ixpack_orig/` first and
+//! any game file they replace is moved to `<game>/_i95_orig/` first and
 //! `--restore` puts it back.
 // No console window on a double-click; main() attaches the parent console for CLI use.
 #![windows_subsystem = "windows"]
@@ -48,39 +48,39 @@ use std::{
     time::Instant,
 };
 
-const USAGE: &str = "usage: neonbridge --game <dir> [--tuxbox <TuxBox checkout>] [--exe <name>] [--log <file>]
+const USAGE: &str = "usage: i95 --game <dir> [--tuxbox <TuxBox checkout>] [--exe <name>] [--log <file>]
                       [--build-only | --stage-only | --build-shaders | --prewarm | --pipelines | --restore] [-- <game args>]
   --game       dumped package folder (holds MicrosoftGame.Config and the exe)
-  --runtime    which emulator runs the game: vendor/<name> per its NEONBRIDGE.toml (default scarlettport,
-               or env NEONBRIDGE_RUNTIME); tuxbox is the TuxBox provider path below. --list prints them
+  --runtime    which emulator runs the game: vendor/<name> per its I95.toml (default scarlettport,
+               or env I95_RUNTIME); tuxbox is the TuxBox provider path below. --list prints them
   --list <rt>  that runtime's options, defaults and the values a run would use
   --set K=V    an option for this run (env var, or --flag=VALUE for its run arguments); repeatable
   --preset P   the runtime's preset_P settings (before --set)
   --setup <rt> the runtime's setup steps; download and user-file steps ask first
-  --tuxbox     provider source (default: the vendored vendor/neonbridge-own, or env TUXBOX_ROOT)
-  --rev        build providers and xshader from this commit's vendor/neonbridge-own (git archive
-               snapshot, env NEONBRIDGE_REV), not the working tree
-  providers build into %LOCALAPPDATA%/6ixpack/tuxbox; a release build ships them
+  --tuxbox     provider source (default: the vendored vendor/i95-own, or env TUXBOX_ROOT)
+  --rev        build providers and xshader from this commit's vendor/i95-own (git archive
+               snapshot, env I95_REV), not the working tree
+  providers build into %LOCALAPPDATA%/i95/tuxbox; a release build ships them
   prebuilt in a tuxbox folder beside i95.exe and builds nothing
   replay-shaders <capture dir> [--xshader <exe>] [--against <dir>]  translate a
                TUXBOX_CAPTURE_FRAME capture's shaders offline and diff the outcomes
   --package-release DIR  build everything and lay out a portable release in DIR,
-               zipped as neonbridge-<version>-win-x64.zip beside it
+               zipped as i95-<version>-win-x64.zip beside it
   --package    the same with every runtime: dist/i95 (the launcher, tuxbox,
                each vendor runtime's built exe and toml, README, CREDITS.md,
                LICENSE), zipped as dist/i95-<version>.zip
   --exe        executable name (default: the MicrosoftGame.Config Executable, else the only x64 exe)
-  --log        game log file (default %LOCALAPPDATA%/6ixpack/logs/<exe>_<unix time>.log)
+  --log        game log file (default %LOCALAPPDATA%/i95/logs/<exe>_<unix time>.log)
   --build-only build the providers, touch nothing in the game folder
   --stage-only build and stage the providers beside the exe, do not start it
   --build-shaders translate every shader in shaders.rpf into the cache, do not start the game
   --prewarm    translate the programs earlier runs asked for into the current translator's
                cache and exit: no provider build, no staging, no game (--game optional), so
-               the next run starts warm. NEONBRIDGE_SHADER_THREADS sets the parallelism
+               the next run starts warm. I95_SHADER_THREADS sets the parallelism
   --pipelines  build the pipelines earlier runs created (their journal) into the pipeline
                library in this process, below normal priority, without starting the game
-               (NEONBRIDGE_PIPELINE_THREADS, default half the cores; waits while under
-               TUXBOX_PIPELINE_BUILD_FREE_GB=6 of commit is free); also `neonbridge pipelines`.
+               (I95_PIPELINE_THREADS, default half the cores; waits while under
+               TUXBOX_PIPELINE_BUILD_FREE_GB=6 of commit is free); also `i95 pipelines`.
                Not while the game runs: both write the library
   --restore    remove staged providers and put the original game files back
   --debug      run under cdb (Windows Kits debugger): first-chance exceptions, the
@@ -93,13 +93,13 @@ const USAGE: &str = "usage: neonbridge --game <dir> [--tuxbox <TuxBox checkout>]
   --timeout S  stop the game (and cdb) after S seconds, then print the summary as usual
   --watch-hang SPEC  sample game globals every 100 ms (RVA[:size][=name],...; name* = heartbeat), log changes and 5/15/25 s stalls (five-star)
   --summary LOG  print the end-of-run summary of an existing log (and its cdb part); runs nothing
-  ctl <command>  control the running game over a local pipe (neonbridge ctl help)
-Game feed (NEONBRIDGE_FEED=1): watch the game in a browser on 127.0.0.1:8788 and over
+  ctl <command>  control the running game over a local pipe (i95 ctl help)
+Game feed (I95_FEED=1): watch the game in a browser on 127.0.0.1:8788 and over
   Tailscale (tools/tsproxy.exe, else tools/cloudflared.exe), behind a site password set
-  on this PC; needs ffmpeg. NEONBRIDGE_FEED_PORT, _HOST (Tailscale name, neonbridge),
+  on this PC; needs ffmpeg. I95_FEED_PORT, _HOST (Tailscale name, i95),
   _LINK (tailscale|cloudflared|none), _FPS (30), _WIDTH (1280), _KBPS (4000).
   --feed-only  keep the feed page and its link up without a game; games started with
-               NEONBRIDGE_FEED=1 meanwhile show on it (the page waits for them).
+               I95_FEED=1 meanwhile show on it (the page waits for them).
 Building needs Visual Studio Build Tools (x64 C++), cargo and the x86_64-pc-windows-msvc target;
 a release with a prebuilt tuxbox folder needs neither.";
 
@@ -121,8 +121,8 @@ const PROVIDERS: &[(&str, &str, &str, &[&str], &[&str])] = &[
 /// `rustc --print native-static-libs` for the MSVC target with +crt-static (TuxBox build.py).
 const RUST_STD_LIBS: &[&str] = &["kernel32.lib", "ntdll.lib", "userenv.lib", "ws2_32.lib", "dbghelp.lib", "/defaultlib:libcmt"];
 const TARGET: &str = "x86_64-pc-windows-msvc";
-const BACKUP: &str = "_6ixpack_orig";
-const STAGED: &str = "_6ixpack_staged.txt";
+const BACKUP: &str = "_i95_orig";
+const STAGED: &str = "_i95_staged.txt";
 
 #[derive(PartialEq)]
 enum Mode {
@@ -148,7 +148,7 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
     }
     let (mut game, mut tuxbox, mut exe, mut log, mut mode, mut game_args) = (None, env_path("TUXBOX_ROOT"), None, None, Mode::Run, Vec::new());
     let (mut debug, mut sandbox, mut cdb_extra, mut timeout, mut trace_throws) = (false, false, None, None, false);
-    let mut rev = std::env::var("NEONBRIDGE_REV").ok().map(|r| r.trim().to_owned()).filter(|r| !r.is_empty());
+    let mut rev = std::env::var("I95_REV").ok().map(|r| r.trim().to_owned()).filter(|r| !r.is_empty());
     let mut runtime_arg: Option<String> = None;
     let mut want_report = false;
     // Started from the picker: no console, so the run's log is the only record.
@@ -158,7 +158,7 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
     // console window, so the picker is the first window. Started with
     // arguments from a console, it writes to that console (AttachConsole);
     // redirected output is inherited as before.
-    // NEONBRIDGE_KEEP_CONSOLE=1 opens a console of its own for a bare start.
+    // I95_KEEP_CONSOLE=1 opens a console of its own for a bare start.
     {
         #[link(name = "kernel32")]
         unsafe extern "system" {
@@ -166,7 +166,7 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
             fn AllocConsole() -> i32;
             fn GetStdHandle(which: u32) -> *mut std::ffi::c_void;
         }
-        let keep = std::env::var("NEONBRIDGE_KEEP_CONSOLE").is_ok_and(|v| v.trim() == "1");
+        let keep = std::env::var("I95_KEEP_CONSOLE").is_ok_and(|v| v.trim() == "1");
         // SAFETY: plain kernel32 calls.
         if unsafe { GetStdHandle(-11i32 as u32) }.is_null() {
             let attached = if args.is_empty() { keep && (unsafe { AllocConsole() }) != 0 } else { (unsafe { AttachConsole(u32::MAX) }) != 0 };
@@ -226,14 +226,14 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
                 trace_throws = true;
             }
             // five-star --watch-hang: title globals sampled every 100 ms (hang_watch.rs).
-            Some("--watch-hang") => unsafe { std::env::set_var("NEONBRIDGE_WATCH_HANG", val("--watch-hang")?) },
+            Some("--watch-hang") => unsafe { std::env::set_var("I95_WATCH_HANG", val("--watch-hang")?) },
             Some("--timeout") => timeout = Some(val("--timeout")?.to_string_lossy().parse::<f64>().map_err(|e| format!("--timeout: {e}"))?),
             Some("--summary") => return print_summary(Path::new(&val("--summary")?)),
             // The feed page and its link without a game: games started later with
-            // NEONBRIDGE_FEED=1 publish their frames to it.
+            // I95_FEED=1 publish their frames to it.
             Some("--feed-only") => {
-                neonbridge_feed::start(neonbridge_feed::Settings::from_env());
-                println!("[launch] --feed-only: the feed stays up until this window is closed (Ctrl+C); start games with NEONBRIDGE_FEED=1");
+                i95_feed::start(i95_feed::Settings::from_env());
+                println!("[launch] --feed-only: the feed stays up until this window is closed (Ctrl+C); start games with I95_FEED=1");
                 loop {
                     std::thread::park();
                 }
@@ -284,7 +284,7 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
         None => {}
     }
     // No --game: the one-line picker (folder, exe or MicrosoftGame.Config).
-    if game.is_none() && !want_report && mode != Mode::BuildOnly && mode != Mode::Prewarm && std::env::var("NEONBRIDGE_PICKER").map_or(true, |v| v.trim() != "0") {
+    if game.is_none() && !want_report && mode != Mode::BuildOnly && mode != Mode::Prewarm && std::env::var("I95_PICKER").map_or(true, |v| v.trim() != "0") {
         fetch::self_update();
         fetch::sync_catalog(&runtimes::vendor());
         let Some(p) = picker::pick() else { return Ok(()) };
@@ -299,8 +299,8 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
     if mode == Mode::Restore {
         return restore(&game.ok_or(USAGE)?);
     }
-    // --runtime / NEONBRIDGE_RUNTIME (default scarlettport): vendor/<name> runs
-    // the game per its NEONBRIDGE.toml (runtimes.rs); tuxbox goes on to the
+    // --runtime / I95_RUNTIME (default scarlettport): vendor/<name> runs
+    // the game per its I95.toml (runtimes.rs); tuxbox goes on to the
     // TuxBox providers below.
     let runtime = runtimes::name(runtime_arg.as_deref());
     if want_report {
@@ -309,7 +309,7 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
     // A picker launch has no console: everything the launcher and the
-    // runtime print goes to 6ixpack\logs\<runtime>_<time>.log (copied to the
+    // runtime print goes to i95\logs\<runtime>_<time>.log (copied to the
     // runtime's last-run.log when it ends).
     if gui && log.is_none() && runtime != runtimes::TUXBOX && runtimes::logging() {
         let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
@@ -326,13 +326,13 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
         return runtimes::run(&runtime, task, game.as_deref(), exe.as_deref(), log, timeout, &game_args, runtimes::Choice { preset: preset.as_deref(), sets: &sets });
     }
     // --pipelines: nothing waits on it, so every program is translated before
-    // the build (no NEONBRIDGE_PREWARM_MAX_S cap unless one is set), and the
+    // the build (no I95_PREWARM_MAX_S cap unless one is set), and the
     // d3d12 builder's outcome lines go to this console.
     if mode == Mode::Pipelines {
         // SAFETY: no other thread of ours runs yet.
         unsafe {
-            if std::env::var_os("NEONBRIDGE_PREWARM_MAX_S").is_none() {
-                std::env::set_var("NEONBRIDGE_PREWARM_MAX_S", "0");
+            if std::env::var_os("I95_PREWARM_MAX_S").is_none() {
+                std::env::set_var("I95_PREWARM_MAX_S", "0");
             }
             if std::env::var_os("TUXBOX_LOG").is_none() {
                 std::env::set_var("TUXBOX_LOG", "stderr");
@@ -386,10 +386,10 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
     }
     let out = provider_out();
     // xshader builds beside the runtime, not after it (test159: the two cargo
-    // runs were back to back before the game started). NEONBRIDGE_XSHADER_PARALLEL=0 builds it after.
+    // runs were back to back before the game started). I95_XSHADER_PARALLEL=0 builds it after.
     let mut early_xshader = (mode == Mode::Run && prebuilt.is_none()
         && std::env::var("TUXBOX_RUNTIME_SHADERS").as_deref() != Ok("0")
-        && std::env::var("NEONBRIDGE_XSHADER_PARALLEL").as_deref() != Ok("0"))
+        && std::env::var("I95_XSHADER_PARALLEL").as_deref() != Ok("0"))
         .then(|| {
             let (t, o) = (tuxbox.to_path_buf(), out.clone());
             std::thread::spawn(move || build_xshader(&t, &o).map_err(|e| e.to_string()))
@@ -564,14 +564,14 @@ fn build_pipelines(game: &Path, session: &str) -> Result<(), Box<dyn Error>> {
             std::env::set_var("TUXBOX_LOG", "stderr");
         }
         // The build's time cap (prewarm178c: 0.4 pipelines/s, ~3 days for
-        // the journal): NEONBRIDGE_PREWARM_PSO_MIN minutes (10; 0 none).
+        // the journal): I95_PREWARM_PSO_MIN minutes (10; 0 none).
         if std::env::var_os("TUXBOX_PIPELINE_BUILD_MIN").is_none() {
-            let minutes = std::env::var("NEONBRIDGE_PREWARM_PSO_MIN").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(10);
+            let minutes = std::env::var("I95_PREWARM_PSO_MIN").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(10);
             std::env::set_var("TUXBOX_PIPELINE_BUILD_MIN", minutes.to_string());
         }
         // Heavy builds last, the library saved before each (journal.rs):
-        // NEONBRIDGE_PREWARM_HEAVY_LAST=0 keeps the most-bound order.
-        if std::env::var_os("TUXBOX_PIPELINE_HEAVY_LAST").is_none() && std::env::var("NEONBRIDGE_PREWARM_HEAVY_LAST").is_ok_and(|v| v.trim() == "0") {
+        // I95_PREWARM_HEAVY_LAST=0 keeps the most-bound order.
+        if std::env::var_os("TUXBOX_PIPELINE_HEAVY_LAST").is_none() && std::env::var("I95_PREWARM_HEAVY_LAST").is_ok_and(|v| v.trim() == "0") {
             std::env::set_var("TUXBOX_PIPELINE_HEAVY_LAST", "0");
         }
         SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
@@ -591,7 +591,7 @@ fn build_pipelines(game: &Path, session: &str) -> Result<(), Box<dyn Error>> {
     };
     // SAFETY: the export is `extern "system" fn(u32) -> u32`.
     let build: unsafe extern "system" fn(u32) -> u32 = unsafe { std::mem::transmute(build) };
-    let threads = std::env::var("NEONBRIDGE_PIPELINE_THREADS").ok().and_then(|v| v.trim().parse::<u32>().ok())
+    let threads = std::env::var("I95_PIPELINE_THREADS").ok().and_then(|v| v.trim().parse::<u32>().ok())
         .unwrap_or_else(|| (std::thread::available_parallelism().map_or(2, |n| n.get()) as u32 / 2).max(1));
     println!("[launch] pipelines: building the journal's pipelines on {threads} threads at below-normal priority (Ctrl+C stops; what is made is kept)");
     let made = unsafe { build(threads) };
@@ -653,9 +653,9 @@ fn split_args(s: &str) -> Vec<OsString> {
 /// Port of TuxBox 02dcc15 (Apache-2.0, warn_scarlett_dxc): advisory only.
 /// d3d12_xs compiles rectangle-list pipelines with the dxcompiler.dll and
 /// dxil.dll beside the game (a system copy may still work).
-/// NEONBRIDGE_DXC_CHECK=0 skips it.
+/// I95_DXC_CHECK=0 skips it.
 fn dxc_preflight(game: &Path) {
-    if std::env::var("NEONBRIDGE_DXC_CHECK").as_deref() == Ok("0") {
+    if std::env::var("I95_DXC_CHECK").as_deref() == Ok("0") {
         return;
     }
     let x64_dll = |data: &[u8]| -> bool {
@@ -684,14 +684,14 @@ fn dxc_preflight(game: &Path) {
 /// Pre-flight: Windows commit (RAM plus page file) available for the title.
 /// Translation layers commit about 15 GB at the menu; when commit runs out
 /// allocations fail with error 1455 and the title crashes. Warns below
-/// TUXBOX_MIN_COMMIT_GB (default 20); NEONBRIDGE_COMMIT_CHECK=0 skips it.
+/// TUXBOX_MIN_COMMIT_GB (default 20); I95_COMMIT_CHECK=0 skips it.
 fn commit_preflight() {
     #[repr(C)]
     struct MemoryStatusEx { length: u32, load: u32, total_phys: u64, avail_phys: u64, total_page_file: u64, avail_page_file: u64, total_virtual: u64, avail_virtual: u64, avail_extended: u64 }
     unsafe extern "system" {
         fn GlobalMemoryStatusEx(status: *mut MemoryStatusEx) -> i32;
     }
-    if std::env::var("NEONBRIDGE_COMMIT_CHECK").as_deref() == Ok("0") {
+    if std::env::var("I95_COMMIT_CHECK").as_deref() == Ok("0") {
         return;
     }
     let need = std::env::var("TUXBOX_MIN_COMMIT_GB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(20);
@@ -742,13 +742,13 @@ fn xshader_commit(tuxbox: &Path) -> String {
 /// after an xshader landing and the next run finds them cached. Nothing in
 /// the game folder or the provider output is touched. TUXBOX_PREWARM=1 also
 /// translates the whole shaders.rpf archive; the time cap is off unless
-/// NEONBRIDGE_PREWARM_MAX_S is set.
+/// I95_PREWARM_MAX_S is set.
 fn prewarm_only(tuxbox: &Path, prebuilt: Option<&Path>, game: Option<&Path>) -> Result<(), Box<dyn Error>> {
     shaders::PREWARM_ONLY.store(true, std::sync::atomic::Ordering::Relaxed);
     // SAFETY: no other thread of ours runs yet.
     unsafe {
-        if std::env::var_os("NEONBRIDGE_PREWARM_MAX_S").is_none() {
-            std::env::set_var("NEONBRIDGE_PREWARM_MAX_S", "0");
+        if std::env::var_os("I95_PREWARM_MAX_S").is_none() {
+            std::env::set_var("I95_PREWARM_MAX_S", "0");
         }
         if std::env::var_os("TUXBOX_PREWARM").is_none() {
             std::env::set_var("TUXBOX_PREWARM", "0");
@@ -780,15 +780,15 @@ fn prewarm_only(tuxbox: &Path, prebuilt: Option<&Path>, game: Option<&Path>) -> 
     // hung binding compute pipelines that were not built yet (1108 pending
     // with the dxc prewarm at 1272/1695), because --prewarm only ran dxc.
     // Needs the game folder's staged d3d12_xs.dll (--game).
-    // NEONBRIDGE_PREWARM_PIPELINES=0 runs dxc only, as before.
-    if std::env::var("NEONBRIDGE_PREWARM_PIPELINES").as_deref() != Ok("0") {
+    // I95_PREWARM_PIPELINES=0 runs dxc only, as before.
+    if std::env::var("I95_PREWARM_PIPELINES").as_deref() != Ok("0") {
         // The PSO build loads d3d12_xs.dll into this process. The game
         // folder's copy is whatever the last launch staged: prewarm177 loaded
         // one staged before 3a1e515 and built nothing for real (106047 created
         // lazily, 2 stored). The runtime is built from the tree (or taken from
-        // --prebuilt) and loaded from there now; NEONBRIDGE_PREWARM_STAGED_DLL=1
+        // --prebuilt) and loaded from there now; I95_PREWARM_STAGED_DLL=1
         // loads the game folder's copy as before.
-        let fresh = if std::env::var("NEONBRIDGE_PREWARM_STAGED_DLL").as_deref() == Ok("1") {
+        let fresh = if std::env::var("I95_PREWARM_STAGED_DLL").as_deref() == Ok("1") {
             None
         } else {
             match prebuilt {
@@ -814,7 +814,7 @@ fn prewarm_only(tuxbox: &Path, prebuilt: Option<&Path>, game: Option<&Path>) -> 
                     println!("[prewarm] pipelines not built: {e}");
                 }
             }
-            None => println!("[prewarm] pipelines not built: no d3d12_xs.dll to load (NEONBRIDGE_PREWARM_PIPELINES=0 skips this)"),
+            None => println!("[prewarm] pipelines not built: no d3d12_xs.dll to load (I95_PREWARM_PIPELINES=0 skips this)"),
         }
     }
     let st = worker.stop();
@@ -828,23 +828,23 @@ fn prewarm_only(tuxbox: &Path, prebuilt: Option<&Path>, game: Option<&Path>) -> 
     Ok(())
 }
 
-/// The 6ixpack data dir (`%LOCALAPPDATA%ixpack`).
+/// The i95 data dir (`%LOCALAPPDATA%\i95`).
 pub(crate) fn data_dir() -> PathBuf {
     runtimes::pack_dir()
 }
 
 static REV_BUILD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Where providers and xshader are built: `6ixpack/tuxbox`, or for --rev
-/// `6ixpack/tuxbox-rev`, one target dir shared by every snapshot so their
+/// Where providers and xshader are built: `i95/tuxbox`, or for --rev
+/// `i95/tuxbox-rev`, one target dir shared by every snapshot so their
 /// registry dependencies and unchanged crates build once.
 fn provider_out() -> PathBuf {
-    data_dir().join(if REV_BUILD.load(std::sync::atomic::Ordering::Relaxed) { "neonbridge-own-rev" } else { "neonbridge-own" })
+    data_dir().join(if REV_BUILD.load(std::sync::atomic::Ordering::Relaxed) { "i95-own-rev" } else { "i95-own" })
 }
 
-/// `vendor/neonbridge-own` of `rev`, exported once with `git archive` into
-/// `6ixpack/snapshots/<full commit>` (a finished one holds `.complete`).
-/// `.neonbridge-snapshot` marks it, so its shader-compiler key is hashed
+/// `vendor/i95-own` of `rev`, exported once with `git archive` into
+/// `i95/snapshots/<full commit>` (a finished one holds `.complete`).
+/// `.i95-snapshot` marks it, so its shader-compiler key is hashed
 /// from its files (see xshader_source_key).
 fn rev_snapshot(rev: &str) -> Result<PathBuf, Box<dyn Error>> {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -857,38 +857,38 @@ fn rev_snapshot(rev: &str) -> Result<PathBuf, Box<dyn Error>> {
     };
     let commit = git(&["rev-parse", "--verify", &format!("{rev}^{{commit}}")])?;
     let root = data_dir().join("snapshots").join(&commit);
-    let tuxbox = root.join("vendor/neonbridge-own");
+    let tuxbox = root.join("vendor/i95-own");
     REV_BUILD.store(true, std::sync::atomic::Ordering::Relaxed);
     if root.join(".complete").is_file() {
-        let _ = fs::remove_file(tuxbox.join(".neonbridge-source-key"));
-        fs::write(tuxbox.join(".neonbridge-snapshot"), &commit)?;
+        let _ = fs::remove_file(tuxbox.join(".i95-source-key"));
+        fs::write(tuxbox.join(".i95-snapshot"), &commit)?;
         println!("[launch] --rev {rev}: snapshot {commit} (cached) at {}", root.display());
         return rev_build_tree(&tuxbox, &commit);
     }
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root)?;
     let tar = root.with_extension("tar");
-    git(&["archive", "--format=tar", "-o", &tar.to_string_lossy(), &commit, "vendor/neonbridge-own"])?;
+    git(&["archive", "--format=tar", "-o", &tar.to_string_lossy(), &commit, "vendor/i95-own"])?;
     let status = crate::runtimes::command("tar").arg("-xf").arg(&tar).arg("-C").arg(&root).status()?;
     let _ = fs::remove_file(&tar);
     if !status.success() {
         return Err(format!("tar -xf of the {commit} snapshot failed ({status})").into());
     }
-    fs::write(tuxbox.join(".neonbridge-snapshot"), &commit)?;
+    fs::write(tuxbox.join(".i95-snapshot"), &commit)?;
     fs::write(root.join(".complete"), &commit)?;
     println!("[launch] --rev {rev}: snapshot {commit} exported to {}", root.display());
     rev_build_tree(&tuxbox, &commit)
 }
 
-/// The tree --rev builds in: `6ixpack/rev-build/vendor/neonbridge-own`, one path for
+/// The tree --rev builds in: `i95/rev-build/vendor/i95-own`, one path for
 /// every snapshot, made equal to `snapshot` by content. Cargo fingerprints
 /// path crates by their path and file mtimes, so building each snapshot at its
 /// own path, or copying git archive's commit-time mtimes, rebuilt every crate;
 /// here only files whose bytes differ are rewritten (and extras removed), so
-/// unchanged crates stay built. NEONBRIDGE_REV_INCREMENTAL=0 builds in the
+/// unchanged crates stay built. I95_REV_INCREMENTAL=0 builds in the
 /// snapshot itself.
 fn rev_build_tree(snapshot: &Path, commit: &str) -> Result<PathBuf, Box<dyn Error>> {
-    if std::env::var("NEONBRIDGE_REV_INCREMENTAL").as_deref() == Ok("0") {
+    if std::env::var("I95_REV_INCREMENTAL").as_deref() == Ok("0") {
         return Ok(snapshot.to_path_buf());
     }
     fn mirror(from: &Path, to: &Path, changed: &mut usize) -> std::io::Result<()> {
@@ -919,7 +919,7 @@ fn rev_build_tree(snapshot: &Path, commit: &str) -> Result<PathBuf, Box<dyn Erro
         }
         Ok(())
     }
-    let build = data_dir().join("rev-build").join("vendor/neonbridge-own");
+    let build = data_dir().join("rev-build").join("vendor/i95-own");
     let mut changed = 0;
     // Half-mirrored, the tree is no commit: marked so until it matches.
     let marker = build.with_file_name("vendor.commit");
@@ -951,7 +951,7 @@ fn xshader_build_fingerprint(tuxbox: &Path, key: &str) -> Option<String> {
 }
 
 fn tracked_files(tuxbox: &Path, dir: &str) -> Option<Vec<String>> {
-    let files: Vec<String> = if tuxbox.join(".neonbridge-snapshot").is_file() {
+    let files: Vec<String> = if tuxbox.join(".i95-snapshot").is_file() {
         fn walk(root: &Path, rel: &str, out: &mut Vec<String>) -> Option<()> {
             for e in fs::read_dir(root.join(rel)).ok()? {
                 let e = e.ok()?;
@@ -1003,7 +1003,7 @@ fn source_hash(tuxbox: &Path, mut files: Vec<String>) -> Option<String> {
 /// The built xshader and the source key it was built from (None: key by the
 /// exe's bytes). The key is taken before and after the build; an edit landing
 /// mid-build leaves the two apart and the binary unkeyed by source.
-/// NEONBRIDGE_XSHADER_SOURCE_KEY=0 keys by the exe as before.
+/// I95_XSHADER_SOURCE_KEY=0 keys by the exe as before.
 fn build_xshader(tuxbox: &Path, out: &Path) -> Result<(PathBuf, Option<String>), Box<dyn Error>> {
     let manifest = tuxbox.join("tools/shader-compiler/Cargo.toml");
     if !manifest.is_file() {
@@ -1014,14 +1014,14 @@ fn build_xshader(tuxbox: &Path, out: &Path) -> Result<(PathBuf, Option<String>),
     let good_note = target_dir.join("xshader-good.txt");
     let good_key = target_dir.join("xshader-good.key");
     let commit = xshader_commit(tuxbox);
-    let keyed = std::env::var("NEONBRIDGE_XSHADER_SOURCE_KEY").as_deref() != Ok("0");
+    let keyed = std::env::var("I95_XSHADER_SOURCE_KEY").as_deref() != Ok("0");
     let before = if keyed { xshader_source_key(tuxbox) } else { None };
     let good_fp = target_dir.join("xshader-good.fp");
     let fingerprint = before.as_deref().and_then(|k| xshader_build_fingerprint(tuxbox, k));
     // The crate's sources hash as they did at the last good build: no cargo at
-    // all (a no-op cargo run still costs seconds). NEONBRIDGE_XSHADER_SKIP=0 always runs cargo.
+    // all (a no-op cargo run still costs seconds). I95_XSHADER_SKIP=0 always runs cargo.
     if let Some(fp) = &fingerprint
-        && std::env::var("NEONBRIDGE_XSHADER_SKIP").as_deref() != Ok("0")
+        && std::env::var("I95_XSHADER_SKIP").as_deref() != Ok("0")
         && good.is_file()
         && fs::read_to_string(&good_fp).is_ok_and(|k| k.trim() == fp)
     {
@@ -1087,25 +1087,25 @@ fn read_head(p: &Path) -> std::io::Result<Vec<u8>> {
 
 /// The vendored TuxBox source this exe was built from (absent on other PCs).
 fn baked_tuxbox() -> PathBuf {
-    PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/vendor/neonbridge-own"))
+    PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/vendor/i95-own"))
 }
 
-/// `<exe dir>/neonbridge-own` (or a release's old `tuxbox` folder) when it
+/// `<exe dir>/i95-own` (or a release's old `tuxbox` folder) when it
 /// holds every provider DLL (a release layout).
 fn prebuilt_dir() -> Option<PathBuf> {
-    if std::env::var("NEONBRIDGE_PREBUILT").is_ok_and(|v| v.trim() == "0") {
+    if std::env::var("I95_PREBUILT").is_ok_and(|v| v.trim() == "0") {
         return None;
     }
     let exe_dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
-    ["neonbridge-own", "tuxbox"].iter().map(|d| exe_dir.join(d)).find(|dir| PROVIDERS.iter().all(|p| dir.join(p.1).is_file()))
+    ["i95-own", "tuxbox"].iter().map(|d| exe_dir.join(d)).find(|dir| PROVIDERS.iter().all(|p| dir.join(p.1).is_file()))
 }
 
 const RELEASE_README: &str = r"i95 (portable)
 
 Run i95.exe, pick the dumped game folder (it holds MicrosoftGame.Config)
 or its executable, and press Launch. Nothing is built: the runtime DLLs in
-tuxbox\ are copied beside the game exe (originals are kept in _6ixpack_orig\;
-neonbridge --restore --game <dir> puts them back).
+tuxbox\ are copied beside the game exe (originals are kept in _i95_orig\;
+i95 --restore --game <dir> puts them back).
 
 No game files are included; you need your own dump.
 
@@ -1115,7 +1115,7 @@ Compiler release (github.com/microsoft/DirectXShaderCompiler) and set the DXC
 environment variable to its bin\x64\dxc.exe. tuxbox\dxcompiler.dll and
 tuxbox\dxil.dll are the Windows SDK's redistributable copies (Redist\D3D\x64).
 
-Options: neonbridge --help. The game starts in a 16:9 window; Alt+Enter or F11
+Options: i95 --help. The game starts in a 16:9 window; Alt+Enter or F11
 toggles borderless fullscreen (TUXBOX_FULLSCREEN=1 starts borderless).
 
 Licences: LICENSE (i95), tuxbox\LICENSE (TuxBox runtime),
@@ -1123,14 +1123,14 @@ tuxbox\NOTICE-acphal (LGPL xma code in AcpHal.dll).
 ";
 
 /// Build the providers and xshader into `<dir>/build`, lay out a portable
-/// release in `<dir>/neonbridge-<version>-win-x64` and zip it beside it.
+/// release in `<dir>/i95-<version>-win-x64` and zip it beside it.
 /// `all`: `--package`, staged as `<dir>/<all>` with every vendor runtime too
 /// and zipped as `<dir>/<all>-<version>.zip`.
 fn package_release(tuxbox: PathBuf, dir: &Path, all: Option<&str>) -> Result<(), Box<dyn Error>> {
     if !tuxbox.join("runtime/d3d12/d3d12_xs.def").is_file() {
         return Err(format!("{} is not a TuxBox provider source; pass --tuxbox", tuxbox.display()).into());
     }
-    let name = format!("neonbridge-{}-win-x64", env!("CARGO_PKG_VERSION"));
+    let name = format!("i95-{}-win-x64", env!("CARGO_PKG_VERSION"));
     let build = dir.join("build");
     let stage = dir.join(all.unwrap_or(&name));
     let zip = dir.join(match all {
@@ -1143,7 +1143,7 @@ fn package_release(tuxbox: PathBuf, dir: &Path, all: Option<&str>) -> Result<(),
     if stage.exists() {
         fs::remove_dir_all(&stage)?;
     }
-    let runtime = stage.join("neonbridge-own");
+    let runtime = stage.join("i95-own");
     fs::create_dir_all(&runtime)?;
     fs::copy(std::env::current_exe()?, stage.join("i95.exe"))?;
     for dll in &dlls {
@@ -1287,7 +1287,7 @@ pub(crate) fn msvc_env() -> Result<HashMap<String, String>, Box<dyn Error>> {
         return Err("no Visual Studio install with the x64 C++ tools (vcvars64.bat) found".into());
     }
     // A script file sidesteps cmd /c quoting of the space-laden vcvars path.
-    let script = std::env::temp_dir().join(format!("6ixpack_vcvars_{}.cmd", std::process::id()));
+    let script = std::env::temp_dir().join(format!("i95_vcvars_{}.cmd", std::process::id()));
     fs::write(&script, format!("@call \"{}\" >nul\r\n@set\r\n", vcvars.display()))?;
     let o = crate::runtimes::command("cmd").arg("/c").arg(&script).output();
     let _ = fs::remove_file(&script);
@@ -1310,9 +1310,9 @@ fn tool(env: &HashMap<String, String>, exe: &str) -> PathBuf {
 /// Runs cargo with its stderr echoed, moving the splash bar from `base` across
 /// `span` as crates compile (test159: a --rev build sat at 0% with no sign of
 /// work). The total is unknown up front, so each crate closes a fixed share of
-/// what is left. NEONBRIDGE_BUILD_PROGRESS=0 runs cargo as before.
+/// what is left. I95_BUILD_PROGRESS=0 runs cargo as before.
 fn cargo_status(cmd: &mut Command, base: f32, span: f32, label: &str) -> std::io::Result<std::process::ExitStatus> {
-    if std::env::var("NEONBRIDGE_BUILD_PROGRESS").as_deref() == Ok("0") {
+    if std::env::var("I95_BUILD_PROGRESS").as_deref() == Ok("0") {
         return cmd.status();
     }
     let mut child = cmd.env("CARGO_TERM_PROGRESS_WHEN", "always").env("CARGO_TERM_PROGRESS_WIDTH", "100").stderr(std::process::Stdio::piped()).spawn()?;
@@ -1400,7 +1400,7 @@ fn build_providers(tuxbox: &Path, out: &Path) -> Result<Vec<PathBuf>, Box<dyn Er
     Ok(dlls)
 }
 
-/// Copy providers beside the exe; a replaced game file is moved to `_6ixpack_orig/` once.
+/// Copy providers beside the exe; a replaced game file is moved to `_i95_orig/` once.
 /// The staged list is merged with what earlier runs staged and rewritten around
 /// every copy, so a failure midway never leaves an unrecorded DLL behind.
 fn stage(game: &Path, dlls: &[PathBuf]) -> Result<(), Box<dyn Error>> {
@@ -1504,12 +1504,12 @@ fn restore(game: &Path) -> Result<(), Box<dyn Error>> {
 /// stdout+stderr go to the console and the log.
 /// Puts the game in a job that Windows ends when the launcher exits (closing the
 /// console window or a crash no longer leaves the title running). TUXBOX_COMMIT_CAP_GB
-/// caps its committed memory (unset: no cap). NEONBRIDGE_JOB=0 turns this off.
+/// caps its committed memory (unset: no cap). I95_JOB=0 turns this off.
 /// The job handle is never closed: it lives as long as the launcher.
 fn kill_on_close(child: &std::process::Child) -> Option<isize> {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::System::JobObjects::*;
-    if std::env::var("NEONBRIDGE_JOB").as_deref() == Ok("0") {
+    if std::env::var("I95_JOB").as_deref() == Ok("0") {
         return None;
     }
     let cap = std::env::var("TUXBOX_COMMIT_CAP_GB").ok().and_then(|v| v.trim().parse::<u64>().ok()).filter(|&g| g > 0);
@@ -1528,7 +1528,7 @@ fn kill_on_close(child: &std::process::Child) -> Option<isize> {
         let ok = SetInformationJobObject(job, JobObjectExtendedLimitInformation, (&info as *const JOBOBJECT_EXTENDED_LIMIT_INFORMATION).cast(), size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32) != 0
             && AssignProcessToJobObject(job, child.as_raw_handle() as _) != 0;
         if ok {
-            println!("[launch] job: the game ends with the launcher{} (NEONBRIDGE_JOB=0 turns this off)", cap.map(|g| format!("; commit capped at {g} GiB")).unwrap_or_default());
+            println!("[launch] job: the game ends with the launcher{} (I95_JOB=0 turns this off)", cap.map(|g| format!("; commit capped at {g} GiB")).unwrap_or_default());
             Some(job as isize)
         } else {
             println!("[launch] job: could not assign the game to a job ({}); it is not tied to the launcher", std::io::Error::last_os_error());
@@ -1614,11 +1614,11 @@ q
     }
     game_settings::apply(game);
     println!("[launch] starting {}", argv.iter().map(|a| a.to_string_lossy()).collect::<Vec<_>>().join(" "));
-    // NEONBRIDGE_FEED=1: the game's picture on 127.0.0.1 and over Tailscale
+    // I95_FEED=1: the game's picture on 127.0.0.1 and over Tailscale
     // (crates/feed); the game gets the frame tap (TUXBOX_FEED=1).
-    let feed_env = if neonbridge_feed::enabled() {
-        neonbridge_feed::start(neonbridge_feed::Settings::from_env());
-        neonbridge_feed::game_env()
+    let feed_env = if i95_feed::enabled() {
+        i95_feed::start(i95_feed::Settings::from_env());
+        i95_feed::game_env()
     } else {
         Vec::new()
     };
@@ -1640,7 +1640,7 @@ q
         .stderr(Stdio::piped())
         .spawn()?;
     shaders::GAME_PID.store(child.id(), std::sync::atomic::Ordering::Relaxed);
-    neonbridge_feed::watch_pid(child.id());
+    i95_feed::watch_pid(child.id());
     let job = kill_on_close(&child);
     controls::show(runtimes::TUXBOX, exe, controls::tuxbox_rows());
     let tee = |r: Box<dyn std::io::Read + Send>, mut f: fs::File| {
@@ -1659,7 +1659,7 @@ q
             }
         })
     };
-    if let Ok(spec) = std::env::var("NEONBRIDGE_WATCH_HANG") {
+    if let Ok(spec) = std::env::var("I95_WATCH_HANG") {
         let f = std::sync::Mutex::new(file.try_clone()?);
         hang_watch::start(&spec, exe.file_name().unwrap_or_default().to_string_lossy().into_owned(), move |line| {
             timeline::line(&line);
@@ -2022,7 +2022,7 @@ fn ntstatus(c: u32) -> &'static str {
 }
 
 /// Where a launcher panic is written: the --log file, else
-/// %LOCALAPPDATA%\6ixpack\logs\launcher-panic.log.
+/// %LOCALAPPDATA%\i95\logs\launcher-panic.log.
 static PANIC_LOG: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 
 /// A panic anywhere in the launcher (any thread) is appended to the log with
@@ -2035,7 +2035,7 @@ fn panic_hook() {
             std::process::exit(0);
         }
         let thread = std::thread::current().name().unwrap_or("unnamed").to_owned();
-        let text = format!("[launch] neonbridge panicked on thread {thread}: {info}\n{}", std::backtrace::Backtrace::force_capture());
+        let text = format!("[launch] i95 panicked on thread {thread}: {info}\n{}", std::backtrace::Backtrace::force_capture());
         eprintln!("{text}");
         let path = PANIC_LOG.lock().ok().and_then(|p| p.clone()).unwrap_or_else(|| runtimes::pack_dir().join("logs/launcher-panic.log"));
         if let Some(d) = path.parent() {
@@ -2053,11 +2053,11 @@ fn panic_hook() {
 /// Puts the launcher in a job that Windows ends when its last handle closes
 /// (the launcher exiting, crashing or being killed), so every child it
 /// starts (builds, warms, the game) ends with it instead of running on
-/// orphaned. Children join the job when they start. NEONBRIDGE_JOB=0: off.
+/// orphaned. Children join the job when they start. I95_JOB=0: off.
 fn job_self() {
     use windows_sys::Win32::System::JobObjects::*;
     use windows_sys::Win32::System::Threading::GetCurrentProcess;
-    if std::env::var("NEONBRIDGE_JOB").as_deref() == Ok("0") {
+    if std::env::var("I95_JOB").as_deref() == Ok("0") {
         return;
     }
     unsafe {
@@ -2165,16 +2165,16 @@ fn main() {
     refresh_path();
     job_self();
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
-    // NEONBRIDGE_FEED=1 starts the feed before setup and building, so the loader shows on it too.
-    if neonbridge_feed::enabled() {
-        neonbridge_feed::start(neonbridge_feed::Settings::from_env());
+    // I95_FEED=1 starts the feed before setup and building, so the loader shows on it too.
+    if i95_feed::enabled() {
+        i95_feed::start(i95_feed::Settings::from_env());
     }
     let result = run(&args);
     splash::close();
     // -O0 DXIL still queued is recompiled at -O1 between runs.
     dxil_upgrade::spawn_drainer();
     if let Err(e) = result {
-        eprintln!("neonbridge: {e}");
+        eprintln!("i95: {e}");
         std::process::exit(1);
     }
 }
@@ -2193,7 +2193,7 @@ mod loader_names {
 
     #[test]
     fn a_broken_dll_is_named() {
-        let dir = std::env::temp_dir().join("neonbridge_loader_names");
+        let dir = std::env::temp_dir().join("i95_loader_names");
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("broken.dll"), b"MZ not a PE").unwrap();
         assert!(pe_imports(&dir.join("broken.dll")).is_none());

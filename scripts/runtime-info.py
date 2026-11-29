@@ -1,5 +1,5 @@
 """Writes `updated = "<date>"` (the date of the upstream commit in vendor/<name>/UPSTREAM)
-and `stars = <n>` (the repo's GitHub stars) into each vendor/<name>/NEONBRIDGE.toml, under
+and `stars = <n>` (the repo's GitHub stars) into each vendor/<name>/I95.toml, under
 its `upstream =` line, so the catalog carries them to the launcher's details pane.
 Run after bump-upstreams.sh, before i95 --catalog: python -I scripts/runtime-info.py (needs gh)."""
 import json, os, re, subprocess
@@ -22,7 +22,7 @@ changed = 0
 for name in sorted(os.listdir(os.path.join(root, "vendor"))):
     d = os.path.join(root, "vendor", name)
     try:
-        toml = open(os.path.join(d, "NEONBRIDGE.toml"), encoding="utf-8").read()
+        toml = open(os.path.join(d, "I95.toml"), encoding="utf-8").read()
         sha = open(os.path.join(d, "UPSTREAM"), encoding="utf-8").read().split()[0]
     except Exception:
         continue
@@ -54,7 +54,7 @@ for name in sorted(os.listdir(os.path.join(root, "vendor"))):
         add += keep["stars"]
     new = new[: m.end()] + add + new[m.end():]
     if new != toml:
-        open(os.path.join(d, "NEONBRIDGE.toml"), "w", encoding="utf-8", newline="\n").write(new)
+        open(os.path.join(d, "I95.toml"), "w", encoding="utf-8", newline="\n").write(new)
         changed += 1
 
 os.makedirs(os.path.dirname(cache_file), exist_ok=True)

@@ -8,7 +8,7 @@
 //! the exit). The time is the line's own `[t=…]` (seconds since the game
 //! process started) where it has one, else the launcher's clock. Each text is
 //! written once, except auto A presses, watch-hang changes and fps samples.
-//! NEONBRIDGE_TIMELINE=0 writes no timeline.
+//! I95_TIMELINE=0 writes no timeline.
 use std::fs;
 use std::io::Write;
 use std::path::Path;
@@ -27,7 +27,7 @@ struct State {
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
 pub fn enabled() -> bool {
-    std::env::var("NEONBRIDGE_TIMELINE").as_deref() != Ok("0")
+    std::env::var("I95_TIMELINE").as_deref() != Ok("0")
 }
 
 /// Opens `<log>.timeline.txt` (truncating it) and writes the launch line.

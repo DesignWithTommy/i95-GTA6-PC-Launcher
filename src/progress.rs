@@ -307,7 +307,7 @@ mod counts {
 
     #[test]
     fn tuxbox_prepare() {
-        // TuxBox and neonbridge-own's --prepare-only (prep_progress.py PrepPhase).
+        // TuxBox and i95-own's --prepare-only (prep_progress.py PrepPhase).
         assert_eq!(count("ProjectScarlett shaders \u{b7} 400/26503 ready \u{b7} 12 compiled \u{b7} 388 reused"), Some((400, Some(26503))));
         assert_eq!(count("Frosty compute pipelines ready: 12 cached."), None);
     }

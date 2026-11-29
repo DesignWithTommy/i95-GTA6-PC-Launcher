@@ -4,7 +4,7 @@
 //! 3840x2160, ray-traced dynamic shadows, motion blur, SSR water reflections
 //! and particle shadows back on. Each of those multiplies the pipelines the
 //! title creates and the video memory it uses. Before each run the launcher
-//! sets them to 1920x1080 and off. NEONBRIDGE_SAFE_SETTINGS=0 keeps the
+//! sets them to 1920x1080 and off. I95_SAFE_SETTINGS=0 keeps the
 //! user's own settings.
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -45,8 +45,8 @@ fn set(text: &mut String, from: usize, name: &str, value: &str) -> Option<String
 
 /// Forces the lighter settings; prints each value it changed.
 pub fn apply(game: &Path) {
-    if std::env::var("NEONBRIDGE_SAFE_SETTINGS").as_deref() == Ok("0") {
-        println!("[launch] settings: left as the title saved them (NEONBRIDGE_SAFE_SETTINGS=0)");
+    if std::env::var("I95_SAFE_SETTINGS").as_deref() == Ok("0") {
+        println!("[launch] settings: left as the title saved them (I95_SAFE_SETTINGS=0)");
         return;
     }
     let Some(path) = settings_path(game) else { return };
@@ -68,11 +68,11 @@ pub fn apply(game: &Path) {
         }
     }
     if changed.is_empty() {
-        println!("[launch] settings: already 1080p with RT shadows, motion blur, SSR water and particle shadows off (NEONBRIDGE_SAFE_SETTINGS=0 keeps the title's)");
+        println!("[launch] settings: already 1080p with RT shadows, motion blur, SSR water and particle shadows off (I95_SAFE_SETTINGS=0 keeps the title's)");
         return;
     }
     match fs::write(&path, &text) {
-        Ok(()) => println!("[launch] settings: {} (NEONBRIDGE_SAFE_SETTINGS=0 keeps the title's)", changed.join(", ")),
+        Ok(()) => println!("[launch] settings: {} (I95_SAFE_SETTINGS=0 keeps the title's)", changed.join(", ")),
         Err(e) => println!("[launch] settings: {} not written: {e}", path.display()),
     }
 }

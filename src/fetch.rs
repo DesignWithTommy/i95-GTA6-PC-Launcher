@@ -1,7 +1,7 @@
 //! Runtimes fetched on demand: a vendor/<name> that holds only its
-//! NEONBRIDGE.toml, UPSTREAM and credits (no sources, no built exe) builds
+//! I95.toml, UPSTREAM and credits (no sources, no built exe) builds
 //! from a cached copy of its upstream at the pinned commit, downloaded once
-//! (after a yes) into %LOCALAPPDATA%\6ixpack\src\<name>-<commit>.
+//! (after a yes) into %LOCALAPPDATA%\i95\src\<name>-<commit>.
 //! GitHub's own zip of the commit is used, so no git is needed.
 
 use std::fs;
@@ -50,11 +50,11 @@ fn has_source_file(p: &Path) -> bool {
     })
 }
 
-/// The full commit in vendor/<name>/UPSTREAM, or NEONBRIDGE_PIN_<NAME> (a full
+/// The full commit in vendor/<name>/UPSTREAM, or I95_PIN_<NAME> (a full
 /// commit) to run an older or newer one of that runtime.
 fn pin(dir: &Path) -> Option<String> {
     let name = dir.file_name()?.to_string_lossy().to_uppercase().replace('-', "_");
-    if let Ok(c) = std::env::var(format!("NEONBRIDGE_PIN_{name}")) {
+    if let Ok(c) = std::env::var(format!("I95_PIN_{name}")) {
         let c = c.trim().to_lowercase();
         if c.len() == 40 && c.chars().all(|c| c.is_ascii_hexdigit()) {
             return Some(c);
@@ -153,7 +153,7 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
 
 fn ask(text: &str) -> bool {
     use windows_sys::Win32::UI::WindowsAndMessaging::{IDYES, MB_DEFBUTTON2, MB_ICONQUESTION, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO, MessageBoxW};
-    if std::env::var("NEONBRIDGE_FETCH").is_ok_and(|v| v.trim() == "1") {
+    if std::env::var("I95_FETCH").is_ok_and(|v| v.trim() == "1") {
         return true;
     }
     let wide = |t: &str| t.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
@@ -172,19 +172,19 @@ mod tests {
     }
 }
 
-/// The runtime list on GitHub: every runtime's NEONBRIDGE.toml and pin in
+/// The runtime list on GitHub: every runtime's I95.toml and pin in
 /// one file, so a release picks up new runtimes and settings without a rebuild.
 pub const CATALOG_URL: &str = "https://raw.githubusercontent.com/DesignWithTommy/i95-GTA6-PC-Launcher/main/catalog.txt";
 const CATALOG_MARK: &str = "=== ";
 
-/// `--catalog`: catalog.txt at the repo root from vendor/*/NEONBRIDGE.toml + UPSTREAM.
+/// `--catalog`: catalog.txt at the repo root from vendor/*/I95.toml + UPSTREAM.
 pub fn write_catalog(vendor: &Path, out: &Path) -> Result<usize, String> {
-    let mut text = String::from("# i95 runtime catalog: `=== <name> <upstream commit>` then that runtime's NEONBRIDGE.toml. Made by i95 --catalog.\n");
+    let mut text = String::from("# i95 runtime catalog: `=== <name> <upstream commit>` then that runtime's I95.toml. Made by i95 --catalog.\n");
     let mut names: Vec<_> = fs::read_dir(vendor).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).collect();
     names.sort();
     let mut n = 0;
     for dir in names {
-        let (Ok(toml), Some(commit)) = (fs::read_to_string(dir.join("NEONBRIDGE.toml")), pin(&dir)) else { continue };
+        let (Ok(toml), Some(commit)) = (fs::read_to_string(dir.join("I95.toml")), pin(&dir)) else { continue };
         let name = dir.file_name().unwrap_or_default().to_string_lossy().into_owned();
         text.push_str(&format!("{CATALOG_MARK}{name} {commit}\n{}\n", toml.replace("\r\n", "\n").trim_end()));
         n += 1;
@@ -213,10 +213,10 @@ fn read_catalog(text: &str) -> Vec<(String, String, String)> {
 }
 
 /// Startup: fetch the catalog (5 s at most) and update vendor/<name>'s
-/// NEONBRIDGE.toml and UPSTREAM from it; new runtimes get a folder. Offline,
-/// or a checkout (vendor/ beside a .git), or NEONBRIDGE_CATALOG=0: nothing changes.
+/// I95.toml and UPSTREAM from it; new runtimes get a folder. Offline,
+/// or a checkout (vendor/ beside a .git), or I95_CATALOG=0: nothing changes.
 pub fn sync_catalog(vendor: &Path) {
-    if std::env::var("NEONBRIDGE_CATALOG").is_ok_and(|v| v.trim() == "0") || vendor.parent().is_some_and(|p| p.join(".git").exists()) {
+    if std::env::var("I95_CATALOG").is_ok_and(|v| v.trim() == "0") || vendor.parent().is_some_and(|p| p.join(".git").exists()) {
         return;
     }
     let tmp = std::env::temp_dir().join("i95-catalog.txt");
@@ -235,12 +235,12 @@ pub fn sync_catalog(vendor: &Path) {
             continue;
         }
         let dir = vendor.join(&name);
-        if fs::read_to_string(dir.join("NEONBRIDGE.toml")).is_ok_and(|t| t.replace("\r\n", "\n") == toml) && pin(&dir).as_deref() == Some(commit.as_str()) {
+        if fs::read_to_string(dir.join("I95.toml")).is_ok_and(|t| t.replace("\r\n", "\n") == toml) && pin(&dir).as_deref() == Some(commit.as_str()) {
             continue;
         }
         // A changed build, prebuild, setup, diag_build or launcher line runs
         // commands on this PC: asked first, never taken silently.
-        if let Ok(old) = fs::read_to_string(dir.join("NEONBRIDGE.toml"))
+        if let Ok(old) = fs::read_to_string(dir.join("I95.toml"))
             && super::runtimes::commands_of(&old) != super::runtimes::commands_of(&toml)
             && !ask(&format!("The online runtime list changes the commands {name} builds, sets up or starts with.
 
@@ -249,7 +249,7 @@ Take the new commands? (No keeps the ones this PC has.)"))
             println!("[catalog] {name}: changed commands declined; kept as it was");
             continue;
         }
-        if fs::create_dir_all(&dir).is_ok() && fs::write(dir.join("NEONBRIDGE.toml"), &toml).is_ok() && fs::write(dir.join("UPSTREAM"), format!("{commit}\n")).is_ok() {
+        if fs::create_dir_all(&dir).is_ok() && fs::write(dir.join("I95.toml"), &toml).is_ok() && fs::write(dir.join("UPSTREAM"), format!("{commit}\n")).is_ok() {
             changed += 1;
         }
     }
@@ -258,10 +258,10 @@ Take the new commands? (No keeps the ones this PC has.)"))
 
 /// The exe-keyed shader cache line some forks have (klbf): every rebuild
 /// threw its whole shader cache away. Replaced so the key is
-/// NEONBRIDGE_SHADER_KEY (a hash of the translator's sources, set by the
+/// I95_SHADER_KEY (a hash of the translator's sources, set by the
 /// launcher) when it is set, the exe as before when not.
 const EXE_KEY: &str = "let exe = std::env::current_exe().and_then(std::fs::read);";
-const SOURCE_KEY: &str = "let exe = match std::env::var(\"NEONBRIDGE_SHADER_KEY\") { Ok(k) => Ok(k.into_bytes()), Err(_) => std::env::current_exe().and_then(std::fs::read) }; // i95: keyed on the translator's sources, not the exe";
+const SOURCE_KEY: &str = "let exe = match std::env::var(\"I95_SHADER_KEY\") { Ok(k) => Ok(k.into_bytes()), Err(_) => std::env::current_exe().and_then(std::fs::read) }; // i95: keyed on the translator's sources, not the exe";
 
 /// Where a tree keeps its shader cache key and translator.
 const KEY_FILES: [(&str, &str); 3] = [
@@ -272,10 +272,10 @@ const KEY_FILES: [(&str, &str); 3] = [
 
 /// Makes `root`'s shader cache survive rebuilds when it keys on the whole exe:
 /// patches the key line (once) and returns the translator folder to hash.
-/// NEONBRIDGE_SHADER_KEY_PATCH=0 leaves trees as their authors ship them.
+/// I95_SHADER_KEY_PATCH=0 leaves trees as their authors ship them.
 pub fn shader_key_patch(name: &str, root: &Path) -> Option<PathBuf> {
-    // Off by default (runtimes run as their authors ship them); NEONBRIDGE_SHADER_KEY_PATCH=1 turns it on.
-    if !std::env::var("NEONBRIDGE_SHADER_KEY_PATCH").is_ok_and(|v| v.trim() == "1") {
+    // Off by default (runtimes run as their authors ship them); I95_SHADER_KEY_PATCH=1 turns it on.
+    if !std::env::var("I95_SHADER_KEY_PATCH").is_ok_and(|v| v.trim() == "1") {
         return None;
     }
     for (file, shader) in KEY_FILES {
@@ -283,7 +283,7 @@ pub fn shader_key_patch(name: &str, root: &Path) -> Option<PathBuf> {
         let Ok(text) = fs::read_to_string(&path) else { continue };
         if text.contains(EXE_KEY) {
             if fs::write(&path, text.replacen(EXE_KEY, SOURCE_KEY, 1)).is_ok() {
-                println!("[fetch] {name}: shader cache keyed on its translator, not its exe (NEONBRIDGE_SHADER_KEY_PATCH=0 undoes it on a fresh copy)");
+                println!("[fetch] {name}: shader cache keyed on its translator, not its exe (I95_SHADER_KEY_PATCH=0 undoes it on a fresh copy)");
             }
             return Some(root.join(shader));
         }
@@ -344,12 +344,12 @@ fn json_str<'a>(json: &'a str, key: &str, from: usize) -> Option<(&'a str, usize
 /// this build, asked first: its zip is downloaded, i95.exe moved aside
 /// (i95.exe.old, removed at the next start) and the zip's files copied over
 /// this install, then the new i95 is started and this one exits.
-/// A checkout build (a .git above the exe) or NEONBRIDGE_UPDATE=0: nothing.
+/// A checkout build (a .git above the exe) or I95_UPDATE=0: nothing.
 pub fn self_update() {
     let Ok(exe) = std::env::current_exe() else { return };
     let Some(dir) = exe.parent().map(Path::to_path_buf) else { return };
     let _ = fs::remove_file(exe.with_extension("exe.old"));
-    if std::env::var("NEONBRIDGE_UPDATE").is_ok_and(|v| v.trim() == "0") || dir.ancestors().any(|a| a.join(".git").exists()) {
+    if std::env::var("I95_UPDATE").is_ok_and(|v| v.trim() == "0") || dir.ancestors().any(|a| a.join(".git").exists()) {
         return;
     }
     let tmp = std::env::temp_dir().join("i95-release.json");

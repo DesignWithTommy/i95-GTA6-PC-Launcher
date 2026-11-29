@@ -1,4 +1,4 @@
-//! `--watch-hang SPEC` (NEONBRIDGE_WATCH_HANG): samples title globals every
+//! `--watch-hang SPEC` (I95_WATCH_HANG): samples title globals every
 //! 100 ms from outside the game process and logs them as they change, and a
 //! watched value that stands still for 5, 15 and 25 s. Ported from five-star
 //! FiveStar.Loader/Diagnostics/GameHangWatch.cs (45f5ca8, GPL-3.0-or-later,

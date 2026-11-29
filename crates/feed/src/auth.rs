@@ -2,7 +2,7 @@
 //! itself (a stranger who found the link before a password existed cannot
 //! claim the site); a login gets a 30-day session cookie. Only a PBKDF2 hash
 //! of the password and SHA-256 hashes of session tokens are stored, in
-//! %LOCALAPPDATA%\6ixpack\feed\auth.txt. 10 wrong passwords in 15 minutes from one
+//! %LOCALAPPDATA%\i95\feed\auth.txt. 10 wrong passwords in 15 minutes from one
 //! client lock that client out for the rest of that window.
 use sha2::{Digest, Sha256};
 use std::sync::Mutex;

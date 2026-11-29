@@ -35,7 +35,7 @@ P
 )
 
 # The loop's own files only, by name: never git add -A.
-files=$(git status --porcelain -- catalog.txt STANDINGS.md readme-fps.json 'vendor/*/UPSTREAM' 'vendor/*/NEONBRIDGE.toml' \
+files=$(git status --porcelain -- catalog.txt STANDINGS.md readme-fps.json 'vendor/*/UPSTREAM' 'vendor/*/I95.toml' \
   docs/CREDITS.md docs/index.html docs/news.html docs/feed.xml docs/sitemap.xml | grep -v '^??' | cut -c4-)
 summary() { echo "$1${bumped:+; moved: $bumped}${fps:+; new README fps: $fps}${gone:+; repos gone: $gone}${missing:+; missing from STANDINGS.md: $missing}"; }
 if [ -z "$files" ]; then summary "no changes"; rm -rf "$log"; exit 0; fi

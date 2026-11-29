@@ -1,5 +1,5 @@
 //! Copied from ScarlettPort (ZigZagBoi1/ScarlettPort, launcher/src/display.rs at 925f90a, GPL-3.0) with credit.
-//! i95 tweaks: no serde (filled from NEONBRIDGE_* variables in from_env), and env() also
+//! i95 tweaks: no serde (filled from I95_* variables in from_env), and env() also
 //! gives the victory family's VICTORY_DISPLAY_MODE / VICTORY_PACE_FPS.
 #![allow(dead_code)]
 //! Display settings: the config the Settings page edits, the environment the runtime reads
@@ -163,12 +163,12 @@ mod tests {
     }
 }
 
-/// i95: the config from NEONBRIDGE_DISPLAY (windowed|borderless|fullscreen),
-/// NEONBRIDGE_RESOLUTION (WxH), NEONBRIDGE_FPS_CAP (30|60), NEONBRIDGE_VSYNC (0|1) and
-/// NEONBRIDGE_MONITOR (index); None when none is set, so each runtime keeps its author's default.
+/// i95: the config from I95_DISPLAY (windowed|borderless|fullscreen),
+/// I95_RESOLUTION (WxH), I95_FPS_CAP (30|60), I95_VSYNC (0|1) and
+/// I95_MONITOR (index); None when none is set, so each runtime keeps its author's default.
 pub fn from_env() -> Option<DisplayCfg> {
     let g = |k: &str| std::env::var(k).ok().map(|v| v.trim().to_owned()).filter(|v| !v.is_empty());
-    let keys = ["NEONBRIDGE_DISPLAY", "NEONBRIDGE_RESOLUTION", "NEONBRIDGE_FPS_CAP", "NEONBRIDGE_VSYNC", "NEONBRIDGE_MONITOR"];
+    let keys = ["I95_DISPLAY", "I95_RESOLUTION", "I95_FPS_CAP", "I95_VSYNC", "I95_MONITOR"];
     if keys.iter().all(|k| g(k).is_none()) {
         return None;
     }

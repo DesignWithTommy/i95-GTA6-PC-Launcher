@@ -7,7 +7,7 @@
 //! (this run or the next) gets the optimised shader. Nothing writes -O0 over
 //! a path without a marker. The refs' tiered caches do the same (xcl keeps
 //! -O0 only as a size safety net; VIctory-fxceless serves, then rebuilds).
-//! NEONBRIDGE_DXC_UPGRADE=0 leaves -O0 results as they are.
+//! I95_DXC_UPGRADE=0 leaves -O0 results as they are.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -19,7 +19,7 @@ pub fn marker(path: &Path) -> PathBuf {
 }
 
 pub fn enabled() -> bool {
-    std::env::var("NEONBRIDGE_DXC_UPGRADE").as_deref() != Ok("0")
+    std::env::var("I95_DXC_UPGRADE").as_deref() != Ok("0")
 }
 
 fn queue(dxil: &Path) -> PathBuf {
@@ -69,7 +69,7 @@ pub fn start(dxc: PathBuf, defines: Vec<String>, dxil: PathBuf, log: impl Fn(Str
         return;
     }
     remember(&dxc, &defines, &dxil);
-    let secs = std::env::var("NEONBRIDGE_DXC_UPGRADE_SECS").ok().and_then(|v| v.trim().parse().ok()).filter(|&s| s > 0).unwrap_or(900);
+    let secs = std::env::var("I95_DXC_UPGRADE_SECS").ok().and_then(|v| v.trim().parse().ok()).filter(|&s| s > 0).unwrap_or(900);
     let _ = std::thread::Builder::new().name("dxil-upgrade".into()).spawn(move || {
         let dir = queue(&dxil);
         let (mut done, mut failed) = (0usize, 0usize);
@@ -81,7 +81,7 @@ pub fn start(dxc: PathBuf, defines: Vec<String>, dxil: PathBuf, log: impl Fn(Str
             let seen = dxil.parent().and_then(Path::parent).map(|root| root.join("seen"));
             jobs.sort_by_key(|job| !seen.as_ref().is_some_and(|seen| asked_before(job, seen)));
             // Not while the title runs (main.rs sets GAME_PID): the upgrade's
-            // dxc competes with the game for CPU. NEONBRIDGE_DXC_UPGRADE_IN_GAME=1 runs it anyway.
+            // dxc competes with the game for CPU. I95_DXC_UPGRADE_IN_GAME=1 runs it anyway.
             if game_running() {
                 std::thread::sleep(Duration::from_secs(5));
                 continue;
@@ -107,7 +107,7 @@ pub fn start(dxc: PathBuf, defines: Vec<String>, dxil: PathBuf, log: impl Fn(Str
                 finish_job(&job, &before, keep);
                 let n = done + failed;
                 if n.is_power_of_two() || n % 100 == 0 {
-                    log(format!("dxil upgrade: {done} -O0 programs recompiled at -O1, {failed} failed (NEONBRIDGE_DXC_UPGRADE=0 off)"));
+                    log(format!("dxil upgrade: {done} -O0 programs recompiled at -O1, {failed} failed (I95_DXC_UPGRADE=0 off)"));
                 }
             }
         }
@@ -139,7 +139,7 @@ fn upgrade(dxc: &Path, defines: &[String], job: &Path, secs: u64) -> Result<(), 
         }
     } else {
         // dxc.exe in the idle priority class: the game and the prewarm's own
-        // compiles go first. Only NEONBRIDGE_DXC_UPGRADE_SECS ends it, not the
+        // compiles go first. Only I95_DXC_UPGRADE_SECS ends it, not the
         // 10 s -O1 cut-off of a compile someone waits on.
         use std::os::windows::process::CommandExt;
         const IDLE_PRIORITY_CLASS: u32 = 0x40;
@@ -161,7 +161,7 @@ fn upgrade(dxc: &Path, defines: &[String], job: &Path, secs: u64) -> Result<(), 
                 None if start.elapsed() > Duration::from_secs(secs) => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return Err(format!("dxc -O1 past {secs} s (NEONBRIDGE_DXC_UPGRADE_SECS)"));
+                    return Err(format!("dxc -O1 past {secs} s (I95_DXC_UPGRADE_SECS)"));
                 }
                 None => std::thread::sleep(Duration::from_millis(250)),
             }
@@ -238,7 +238,7 @@ fn asked_before(job: &Path, seen: &Path) -> bool {
 fn game_running() -> bool {
     use windows_sys::Win32::Foundation::{CloseHandle, STILL_ACTIVE};
     use windows_sys::Win32::System::Threading::{GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
-    if std::env::var("NEONBRIDGE_DXC_UPGRADE_IN_GAME").as_deref() == Ok("1") {
+    if std::env::var("I95_DXC_UPGRADE_IN_GAME").as_deref() == Ok("1") {
         return false;
     }
     let pid = crate::shaders::GAME_PID.load(std::sync::atomic::Ordering::Relaxed);
@@ -260,11 +260,11 @@ fn game_running() -> bool {
 // Draining between runs. The in-launcher thread stops with the launcher, so
 // the -O0 DXIL a run or prewarm left stayed -O0 (test156: 873 programs drew
 // with it, each pipeline a long nvgpucomp64 compile). A launcher that exits
-// with jobs queued starts `neonbridge --drain-upgrades`, detached, which works
+// with jobs queued starts `i95 --drain-upgrades`, detached, which works
 // the queue at idle priority until it is empty, stepping aside (and killing
 // its dxc) while any other i95.exe runs: that one's own thread, or its
 // game, has the machine. One drainer at a time (upgrade/drain.pid); its log
-// is upgrade/drain.log. NEONBRIDGE_DXC_UPGRADE_DRAIN=0 off.
+// is upgrade/drain.log. I95_DXC_UPGRADE_DRAIN=0 off.
 
 const DRAIN_SUFFIX: &str = "-drain.exe";
 const YIELDED: &str = "stepped aside for a launcher";
@@ -272,7 +272,7 @@ static DRAINER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::n
 static CONFIG: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
 fn drain_enabled() -> bool {
-    enabled() && std::env::var("NEONBRIDGE_DXC_UPGRADE_DRAIN").as_deref() != Ok("0")
+    enabled() && std::env::var("I95_DXC_UPGRADE_DRAIN").as_deref() != Ok("0")
 }
 
 /// Programs still at -O0 waiting in the queue.
@@ -317,7 +317,7 @@ fn other_launcher() -> bool {
     use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
     use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
     let me = std::process::id();
-    // The drainer runs from its own copy (neonbridge-drain.exe): it yields to the launcher's name.
+    // The drainer runs from its own copy (i95-drain.exe): it yields to the launcher's name.
     let exe = std::env::current_exe().ok().and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
         .map(|n| n.replace(DRAIN_SUFFIX, ""))
         .unwrap_or_else(|| "i95.exe".into());
@@ -333,8 +333,8 @@ fn other_launcher() -> bool {
         while ok {
             let n = String::from_utf16_lossy(&e.szExeFile[..e.szExeFile.iter().position(|&c| c == 0).unwrap_or(260)]);
             // The game too: a run started without this launcher (or one whose
-            // launcher already exited) still needs the machine. NEONBRIDGE_DRAIN_YIELD_GAME=0 off.
-            let game = std::env::var("NEONBRIDGE_DRAIN_YIELD_GAME").as_deref() != Ok("0")
+            // launcher already exited) still needs the machine. I95_DRAIN_YIELD_GAME=0 off.
+            let game = std::env::var("I95_DRAIN_YIELD_GAME").as_deref() != Ok("0")
                 && n.to_ascii_lowercase().starts_with("game_scarlett");
             if e.th32ProcessID != me && (n.eq_ignore_ascii_case(&exe) || game) {
                 found = true;
@@ -384,9 +384,9 @@ pub fn spawn_drainer() {
     // Its own copy beside the queue: a build's `taskkill /IM i95.exe`
     // (needed while the exe is locked) ended the drainer mid-queue, and a
     // drainer running the launcher's exe locked it against the next build.
-    // NEONBRIDGE_DRAIN_COPY=0 runs the launcher's exe as before.
-    let exe = if std::env::var("NEONBRIDGE_DRAIN_COPY").as_deref() == Ok("0") { exe } else {
-        let stem = exe.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "neonbridge".into());
+    // I95_DRAIN_COPY=0 runs the launcher's exe as before.
+    let exe = if std::env::var("I95_DRAIN_COPY").as_deref() == Ok("0") { exe } else {
+        let stem = exe.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "i95".into());
         let copy = dir.join(format!("{stem}{DRAIN_SUFFIX}"));
         match fs::copy(&exe, &copy) {
             Ok(_) => copy,
@@ -411,12 +411,12 @@ pub fn spawn_drainer() {
             // "drained" line): a job that refuses breakaway ends it with its owner.
             println!("[launch] dxil upgrade: this launcher's job does not allow breakaway; the drainer ends when that job closes (the next launcher's exit restarts it)");
         }
-        println!("[launch] dxil upgrade: {} -O0 programs queued; draining them at -O1 in the background (pid {}, NEONBRIDGE_DXC_UPGRADE_DRAIN=0 off)",
+        println!("[launch] dxil upgrade: {} -O0 programs queued; draining them at -O1 in the background (pid {}, I95_DXC_UPGRADE_DRAIN=0 off)",
             left(dxil), child.id());
     }
 }
 
-/// `neonbridge --drain-upgrades DXIL`: works the queue until it is empty.
+/// `i95 --drain-upgrades DXIL`: works the queue until it is empty.
 pub fn drain(dxil: &Path) -> Result<(), String> {
     use std::sync::atomic::Ordering;
     let dir = queue(dxil);
@@ -445,7 +445,7 @@ pub fn drain(dxil: &Path) -> Result<(), String> {
     }
     DRAINER.store(true, Ordering::Relaxed);
     let mut stepped_aside = false;
-    let secs = std::env::var("NEONBRIDGE_DXC_UPGRADE_SECS").ok().and_then(|v| v.trim().parse().ok()).filter(|&s| s > 0).unwrap_or(900);
+    let secs = std::env::var("I95_DXC_UPGRADE_SECS").ok().and_then(|v| v.trim().parse().ok()).filter(|&s| s > 0).unwrap_or(900);
     let log_path = dir.join("drain.log");
     let log = |line: String| {
         use std::io::Write;

@@ -1,11 +1,11 @@
-"""Writes scripts/rank.py's ranks into vendor/*/NEONBRIDGE.toml and reorders STANDINGS.md's table. Run by bump-upstreams.sh."""
+"""Writes scripts/rank.py's ranks into vendor/*/I95.toml and reorders STANDINGS.md's table. Run by bump-upstreams.sh."""
 import json, re, os, sys
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ranks = json.load(open(sys.argv[1]))
 byrepo = {}
 for r, s, src, n, u in ranks:
     byrepo[u.lower()] = (r, s)
-    p = f'vendor/{n}/NEONBRIDGE.toml'
+    p = f'vendor/{n}/I95.toml'
     t = open(p, encoding='utf-8').read()
     sc = ('%g' % s) if s != int(s) else '%.1f' % s
     how = "its own assessment" if src == 'PortWatch' else "i95's assessment from its author's report"

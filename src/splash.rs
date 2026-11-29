@@ -3,7 +3,7 @@
 //! A borderless, topmost window on its own thread with a status line and a
 //! progress bar. The launcher moves it through its stages with [`status`];
 //! [`close`] hides it when the title's first PresentX completes (or it exits).
-//! NEONBRIDGE_SPLASH=0 turns it off.
+//! I95_SPLASH=0 turns it off.
 //!
 //! [`watch`] stops the title's first, unpainted window flashing white across
 //! both monitors: titles create it at 3840x2160 and only the swap chain used
@@ -76,12 +76,12 @@ fn state() -> std::sync::MutexGuard<'static, State> {
 
 /// Opens the loading screen (once; no-op when disabled).
 pub fn show(text: &str) {
-    if std::env::var("NEONBRIDGE_SPLASH").as_deref() == Ok("0") || WINDOW.load(Ordering::Acquire) != 0 {
+    if std::env::var("I95_SPLASH").as_deref() == Ok("0") || WINDOW.load(Ordering::Acquire) != 0 {
         return;
     }
     state().text = text.to_owned();
     WINDOW.store(-1, Ordering::Release);
-    let _ = std::thread::Builder::new().name("neonbridge splash".into()).spawn(run);
+    let _ = std::thread::Builder::new().name("i95 splash".into()).spawn(run);
 }
 
 /// Moves the bar to stage start `progress` (0..1) with a new status line.
@@ -149,7 +149,7 @@ pub fn first_frame() {
         return;
     }
     // The art over the game's start screen never showed reliably over the runtimes' windows: off unless asked for.
-    if splash_art() == 0 || std::env::var("NEONBRIDGE_TITLE_ART").as_deref() != Ok("1") {
+    if splash_art() == 0 || std::env::var("I95_TITLE_ART").as_deref() != Ok("1") {
         close();
         return;
     }
@@ -187,7 +187,7 @@ pub fn close() {
 /// a window spanning both monitors moves before it is ever painted.
 pub fn watch(exe: &std::path::Path) {
     let Some(name) = exe.file_name().map(|n| n.to_string_lossy().to_lowercase()) else { return };
-    let _ = std::thread::Builder::new().name("neonbridge window watch".into()).spawn(move || {
+    let _ = std::thread::Builder::new().name("i95 window watch".into()).spawn(move || {
         let mut names: std::collections::HashMap<u32, bool> = std::collections::HashMap::new();
         let mut game: HWND = std::ptr::null_mut();
         let mut focused = false;
@@ -658,7 +658,7 @@ unsafe fn paint(hwnd: HWND) {
     }
 }
 
-/// The start-screen art: %LOCALAPPDATA%\6ixpack\splash.bmp (a square 24-bit BMP), when present.
+/// The start-screen art: %LOCALAPPDATA%\i95\splash.bmp (a square 24-bit BMP), when present.
 const ART_SIDE: i32 = 1024;
 static ART: AtomicIsize = AtomicIsize::new(-1);
 

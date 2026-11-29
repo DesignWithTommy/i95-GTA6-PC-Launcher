@@ -28,7 +28,7 @@ pub fn translate(container: &[u8]) -> Result<(Vec<u8>, String), String> {
     let h = std::panic::catch_unwind(|| victory_shader::emit::translate(container))
         .map_err(|_| "panic in victory-shader".to_string())?
         .map_err(|e| e.to_string())?;
-    // NEONBRIDGE_ZTRX_WAVE64_REFUSE (default on, =0 off): on a host whose waves
+    // I95_ZTRX_WAVE64_REFUSE (default on, =0 off): on a host whose waves
     // are at most 32 lanes, a program ztrx still leaves at WaveSize(64) (a
     // console wave64 compute program whose code crosses 32-lane halves, which
     // victory-shader emit/lower.rs keeps at 64 when its 32-lane retries fail)
@@ -36,7 +36,7 @@ pub fn translate(container: &[u8]) -> Result<(Vec<u8>, String), String> {
     // pipelines were such DXIL (PSV0 lanes 64/64). It is ztrx's refusal here,
     // so our translator (the wave64 split) takes the program.
     if victory_shader::emit::host_max_wave() == 32 && psv0_min_lanes(&h.dxil) == Some(64)
-        && std::env::var("NEONBRIDGE_ZTRX_WAVE64_REFUSE").as_deref() != Ok("0")
+        && std::env::var("I95_ZTRX_WAVE64_REFUSE").as_deref() != Ok("0")
     {
         return Err("ztrx kept WaveSize(64) on a 32-lane host".into());
     }

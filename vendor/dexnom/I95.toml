@@ -1,0 +1,47 @@
+# i95 launcher spec for DexNom/VIctory: what its own launcher runs (apps/victory/src/play_launcher.rs).
+name = "dexnom"
+fork = "VIctory"
+gpu = "AMD"   # the card it is tuned for (README "Tuned for"; the picker's filter)
+rank = 32   # i95 rank: score 77.4 by PortWatch VI's formula (its own assessment; scripts/rank.py)
+about = "DexNom RayTime 4ad8692 (GPL-3.0): 1 fps with ray tracing on, 3.5 to 4 without, RX 7900 XTX; not yet run here"
+upstream = "https://github.com/DexNom/VIctory"
+updated = "2026-11-27 14:44"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 1621   # GitHub stars when last checked
+# README.md:36: the BCPack format tables first (the sources include_bytes! them; hash-checked, kept once fetched).
+prebuild = ["powershell -NoProfile -ExecutionPolicy Bypass -File Initialize-FormatTables.ps1"]
+build = ["cargo", "build", "--locked", "--release", "-p", "victory", "--features", "diagnostics", "--bins"]   # README.md:36
+watch = ["apps", "crates", "Cargo.toml", "Cargo.lock"]
+exe = "target/release/victory.exe"
+run = ["run", "{game_exe}", "--execute", "--console", "series-x", "--unimplemented", "trap"]   # play_launcher.rs:266-274
+prewarm = ["warm", "{game}"]   # play_launcher.rs:310 (victory-warm.exe)
+game_env = "VICTORY_GAME_DIR"
+cache_env = "VICTORY_CACHE_DIR"
+agility = false
+# Its shortcuts (Setup-DexNomRuntime.ps1:87-89): plain, --rt, and the FSR Quality 4K profile.
+preset_rt = ["VICTORY_RAY_TRACING=1"]
+preset_fsr_quality_4k = ["VICTORY_RAY_TRACING=1", "VICTORY_LOCAL_GPU_INPUTS=1", "VICTORY_FSR_4K=quality", "VICTORY_LEVELS_ON_DEMAND=1", "VICTORY_UPLOAD_AHEAD=0", "VICTORY_CAPTURE_READBACKS=1", "VICTORY_RT_WRITE_STATS=1"]   # play_launcher.rs:183-233, what its FSR Quality 4K shortcut sets (Setup-DexNomRuntime.ps1:89)
+
+preset_series_s = ["--console=series-s"]   # Series S profile (less GPU memory)
+preset_dred = ["I95_DIAG=1", "VICTORY_D3D12_DRED=1"]   # D3D12 crash breadcrumbs in the log (diagnostics build: host.rs reads it only there)
+preset_warp = ["I95_DIAG=1", "VICTORY_D3D12_WARP=1"]   # software GPU (slow; diagnostics build only, host.rs cfg!(feature = "diagnostics"))
+
+preset_8gb = ["VICTORY_RELAY=0", "VICTORY_CARD_BUFFERS_MB=1024", "VICTORY_TEXTURE_BUDGET_MB=5120", "VICTORY_TEXTURE_NO_WAIT=1", "VICTORY_WIDE_REFRESH=1", "VICTORY_WIDE_MERGE=1", "VICTORY_JOIN_COPIES=1", "VICTORY_DISPLAY_MODE=1920x1080"]   # VItoriaBr's 8 GB setting (its README.md:290-305), the switches this tree reads
+
+[env]
+
+[controls]
+left_stick = "W A S D"
+right_stick = "I J K L"
+a = "Enter"
+b = "Backspace"
+x = "X"
+y = "Y"
+lb = "Q"
+rb = "E"
+lt = "Z"
+rt = "C"
+ls = "F"
+rs = "H"
+dpad = "Arrows"
+view = "Tab"
+menu = "Esc"
