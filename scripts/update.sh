@@ -39,7 +39,7 @@ files=$(git status --porcelain -- catalog.txt STANDINGS.md readme-fps.json 'vend
   docs/CREDITS.md docs/index.html docs/news.html docs/feed.xml docs/sitemap.xml | grep -v '^??' | cut -c4-)
 summary() { echo "$1${bumped:+; moved: $bumped}${fps:+; new README fps: $fps}${gone:+; repos gone: $gone}${missing:+; missing from STANDINGS.md: $missing}"; }
 if [ -z "$files" ]; then summary "no changes"; rm -rf "$log"; exit 0; fi
-git add -- $files
+git add -- $files 2>/dev/null  # CRLF notices only
 # Secrets: tokens, keys, Tailscale hosts and auth keys in what is about to be committed.
 if git diff --cached -U0 | grep -nE '^\+.*(ghp_[A-Za-z0-9]{20}|github_pat_|gho_[A-Za-z0-9]{20}|tskey-|\.ts\.net|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|xox[bp]-)'; then
   git reset -q -- $files; echo "update: possible secret in the staged diff; nothing committed" >&2; exit 1
