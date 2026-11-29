@@ -17,7 +17,8 @@ On an 8 GB card, pick a runtime's `8gb` or `series_s` preset: most runtimes defa
 ## What it does
 
 - **One list of runtimes**, ranked like the race tracker, each with its author's own default launch settings.
-- **Stays current without an update**: at start it reads the runtime list from [catalog.txt](catalog.txt) here. Each runtime is moved to its author's newest commit every hour (scripts/bump-upstreams.sh, no bot), and the authors' own README fps figures are read at the same time for the ranking. Every launcher picks up the list on its next start, and asks you before taking a change to the commands a runtime builds, sets up or starts with. No new release is needed. Offline it uses the list it shipped with.
+- **Starts from the runtime snapshot for its version**: each release ZIP includes the executable, [catalog.txt](catalog.txt), and the `vendor/` files from the same release. After verifying the new snapshot, the launcher deletes the legacy `vendor/` folder beside the executable and older `release-<version>/` folders, including local edits inside them. Set `I95_VENDOR` to keep using a custom vendor folder.
+- **Refreshes runtime configs from the online catalog** when opening the picker. Run `i95 --sync-catalog` to refresh them manually or set `I95_CATALOG=0` to disable catalog sync.
 - **Builds and rebuilds** a runtime only when its source changed, and keeps each runtime's shader cache when it does. Runtimes run as their authors ship them: i95's own patches, shared saves and shared caches are off unless you turn them on.
 - **Prepares shaders** before the game starts, with a loading screen that shows real progress. Your own `splash.bmp` in the output folder shows on the loading screen.
 - **Installs build tools** with winget (Rust, Visual Studio Build Tools' C++ tools, .NET SDK, Python), after asking, and finds them right away without a restart. An existing Visual Studio without the C++ tools gets them added.
@@ -29,7 +30,7 @@ On an 8 GB card, pick a runtime's `8gb` or `series_s` preset: most runtimes defa
 - **Advanced** (next to Play) has on / off boxes, remembered between runs, so nothing needs a command: the runtime's own overlay, the controls overlay, one save folder for every victory runtime, saving a run log, extra runtime logging and diagnostics (the logs and diagnostics are off by default). It also takes any extra `KEY=VALUE` setting a runtime reads, with **Options list** showing them.
 - **After a run**: explains why it ended by reading the log, writes a short timeline, and can file an issue report. A run that crashes leaves a crash report (exit code, settings and its last 300 lines, even with logging off) in `crashes` in the output folder; nothing is sent anywhere.
 - **Updates itself** from the latest release at start (`I95_UPDATE=0` skips it), and remembers your last runtime, preset, settings, Advanced boxes and output folder.
-- **Asks before downloading** a runtime's source or an optional extra. The one thing it fetches without asking is the small runtime list, catalog.txt.
+- **Asks before downloading** a runtime's source or an optional extra.
 
 **None of these runtimes is confirmed playable yet.** The tracker's bar for playable is 20 fps and 30 minutes without a crash. Two authors report clearing it: Vice-Tay (a 30-minute session at a 21.1 fps median on an RTX 4090) and El1xr (about 24 fps at 1440p over 30 minutes on an RTX 5090). Vilocity reports a 33 fps median through the opening. Nobody outside the projects has checked these, and every runtime still misses some graphics.
 

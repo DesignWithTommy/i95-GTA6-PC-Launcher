@@ -140,15 +140,18 @@ const BUNDLED_COMMIT: &str = "COMMIT";
 fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
     fs::create_dir_all(to)?;
     for e in fs::read_dir(from)? {
-        let e = e?;
-        let dst = to.join(e.file_name());
-        if e.file_type()?.is_dir() {
-            copy_tree(&e.path(), &dst)?;
-        } else {
-            fs::copy(e.path(), dst)?;
-        }
+        copy_entry(e?, to)?;
     }
     Ok(())
+}
+
+fn copy_entry(entry: fs::DirEntry, dir: &Path) -> std::io::Result<()> {
+    let dst = dir.join(entry.file_name());
+    if entry.file_type()?.is_dir() {
+        copy_tree(&entry.path(), &dst)
+    } else {
+        fs::copy(entry.path(), dst).map(|_| ())
+    }
 }
 
 fn ask(text: &str) -> bool {
@@ -323,12 +326,184 @@ pub fn tree_hash(dir: &Path) -> String {
     format!("{:x}", h.finalize())
 }
 
+const SNAPSHOT_CHECKSUM: &str = "snapshot.sha256";
+const SNAPSHOT_READY: &str = ".snapshot-ready";
+
+fn snapshot_checksum(snapshot: &Path) -> std::io::Result<String> {
+    use sha2::{Digest, Sha256};
+    fn hash_vendor(dir: &Path, hash: &mut Sha256) -> std::io::Result<()> {
+        use std::os::windows::fs::MetadataExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+        let mut entries = fs::read_dir(dir)?.collect::<Result<Vec<_>, _>>()?;
+        entries.sort_by_cached_key(|entry| entry.file_name());
+        for entry in entries {
+            let path = entry.path();
+            let meta = entry.metadata()?;
+            if meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+                return Err(std::io::Error::other(format!("linked snapshot entry: {}", path.display())));
+            }
+            let name = entry.file_name();
+            let name = name.as_encoded_bytes();
+            hash.update((name.len() as u64).to_le_bytes());
+            hash.update(name);
+            if meta.is_dir() {
+                hash.update(b"d");
+                hash_vendor(&path, hash)?;
+            } else {
+                hash.update(b"f");
+                hash.update(Sha256::digest(fs::read(path)?));
+            }
+        }
+        hash.update(b"e");
+        Ok(())
+    }
+    let catalog = fs::read(snapshot.join("catalog.txt"))?;
+    let mut vendor = Sha256::new();
+    hash_vendor(&snapshot.join("vendor"), &mut vendor)?;
+    Ok(format!("{:x}\n{:x}\n", Sha256::digest(catalog), vendor.finalize()))
+}
+
+pub(crate) fn write_snapshot_checksum(snapshot: &Path) -> std::io::Result<()> {
+    fs::write(snapshot.join(SNAPSHOT_CHECKSUM), snapshot_checksum(snapshot)?)
+}
+
+fn verify_snapshot(snapshot: &Path) -> std::io::Result<()> {
+    if fs::read_to_string(snapshot.join(SNAPSHOT_CHECKSUM))? != snapshot_checksum(snapshot)? {
+        return Err(std::io::Error::other("release snapshot checksum mismatch"));
+    }
+    Ok(())
+}
+
+pub(crate) fn prepare_installed_snapshot() -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let dir = exe.parent().ok_or("no launcher directory")?;
+    let snapshot = dir.join(release_dir_name(env!("CARGO_PKG_VERSION")));
+    let backup = exe.with_extension("exe.old");
+    if !snapshot.exists() && !backup.exists() {
+        return Ok(());
+    }
+    let lock = installation_lock(dir).map_err(|e| format!("Preparing release snapshot: {e}"))?;
+    if !snapshot_is_ready(&snapshot) {
+        // Older updaters can make the new exe visible before copying its data.
+        // Verify the installed snapshot once, before manual sync can modify it.
+        if let Err(e) = verify_snapshot(&snapshot) {
+            let message = format!("Incomplete release snapshot at {}: {e}", snapshot.display());
+            if backup.is_file() {
+                restore_previous_exe(&exe, &backup)
+                    .map_err(|restore| format!("{message}. Could not restore the previous executable: {restore}"))?;
+                drop(lock);
+                restart_launcher(&exe, true)
+                    .map_err(|restart| format!("{message}. Previous executable restored. Open i95 again: {restart}"))?;
+                std::process::exit(0);
+            }
+            return Err(format!("{message}. Extract the full release ZIP and try again."));
+        }
+        let _ = fs::write(snapshot.join(SNAPSHOT_READY), b"");
+    }
+    let _ = fs::remove_file(backup);
+    let _ = fs::remove_file(exe.with_extension("exe.new"));
+    if let Err(e) = remove_previous_vendor_data(dir) {
+        eprintln!("[update] could not remove previous vendor data: {e}");
+    }
+    Ok(())
+}
+
+fn remove_previous_vendor_data(dir: &Path) -> std::io::Result<()> {
+    let Some(current) = version(env!("CARGO_PKG_VERSION")) else { return Ok(()) };
+    let dir = fs::canonicalize(dir)?;
+    let custom_vendor = std::env::var_os("I95_VENDOR").map(fs::canonicalize).transpose()?;
+    for entry in fs::read_dir(&dir)? {
+        let entry = entry?;
+        let name = entry.file_name();
+        let old_snapshot = name.to_str().and_then(|n| n.strip_prefix(RELEASE_DIR_PREFIX)).and_then(version)
+            .is_some_and(|v| v < current && name == release_dir_name(&format_version(v)).as_str());
+        if (name != "vendor" && !old_snapshot) || !entry.file_type()?.is_dir() {
+            continue;
+        }
+        let path = entry.path();
+        if let Some(custom) = &custom_vendor && custom.starts_with(fs::canonicalize(&path)?) {
+            continue;
+        }
+        if let Err(e) = remove_install_dir(&dir, &path) {
+            eprintln!("[update] could not remove {}: {e}", path.display());
+        }
+    }
+    Ok(())
+}
+
+fn remove_install_dir(dir: &Path, path: &Path) -> std::io::Result<()> {
+    use std::os::windows::fs::MetadataExt;
+    use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+    let meta = match fs::symlink_metadata(path) {
+        Ok(meta) => meta,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e),
+    };
+    if !meta.is_dir() || meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+        || fs::canonicalize(path)?.parent() != Some(fs::canonicalize(dir)?.as_path())
+    {
+        return Err(std::io::Error::other(format!("not an installation directory: {}", path.display())));
+    }
+    fs::remove_dir_all(path)
+}
+
 const RELEASE_API: &str = "https://api.github.com/repos/DesignWithTommy/i95-GTA6-PC-Launcher/releases/latest";
 
 /// "v0.4.10" -> (0, 4, 10).
 fn version(t: &str) -> Option<(u32, u32, u32)> {
     let mut p = t.trim().trim_start_matches('v').split('.').map(|n| n.parse::<u32>().ok());
     Some((p.next()??, p.next()??, p.next().flatten().unwrap_or(0)))
+}
+
+fn format_version((major, minor, patch): (u32, u32, u32)) -> String {
+    format!("{major}.{minor}.{patch}")
+}
+
+const RELEASE_DIR_PREFIX: &str = "release-";
+
+pub(crate) fn release_dir_name(version: &str) -> String {
+    format!("{RELEASE_DIR_PREFIX}{version}")
+}
+
+pub(crate) fn snapshot_has_data(snapshot: &Path) -> bool {
+    snapshot.join("catalog.txt").is_file() && snapshot.join("vendor").is_dir()
+}
+
+fn snapshot_is_ready(snapshot: &Path) -> bool {
+    snapshot.join(SNAPSHOT_READY).is_file() && snapshot_has_data(snapshot)
+}
+
+fn installation_lock(dir: &Path) -> std::io::Result<fs::File> {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::FILE_FLAG_DELETE_ON_CLOSE;
+    fs::OpenOptions::new().write(true).create(true).truncate(false).share_mode(0)
+        .custom_flags(FILE_FLAG_DELETE_ON_CLOSE).open(dir.join(".i95-update.lock"))
+}
+
+fn restore_previous_exe(exe: &Path, backup: &Path) -> std::io::Result<()> {
+    let failed = exe.with_extension("exe.new");
+    fs::rename(exe, &failed)?;
+    if let Err(e) = fs::rename(backup, exe) {
+        fs::rename(failed, exe)?;
+        return Err(e);
+    }
+    let _ = fs::remove_file(failed);
+    Ok(())
+}
+
+fn restart_launcher(exe: &Path, recovering: bool) -> std::io::Result<()> {
+    // The new process must outlive this launcher's kill-on-close job.
+    use std::os::windows::process::CommandExt;
+    const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
+    let mut command = std::process::Command::new(exe);
+    command.args(std::env::args_os().skip(1)).creation_flags(CREATE_BREAKAWAY_FROM_JOB);
+    if let Some(dir) = exe.parent() {
+        command.current_dir(dir);
+    }
+    if recovering {
+        command.env("I95_UPDATE", "0");
+    }
+    command.spawn().map(|_| ())
 }
 
 /// The first `"key": "value"` in GitHub's JSON (no escapes in tags or asset URLs).
@@ -341,22 +516,18 @@ fn json_str<'a>(json: &'a str, key: &str, from: usize) -> Option<(&'a str, usize
 }
 
 /// Startup: the newest GitHub release (5 s at most). When it is newer than
-/// this build, asked first: its zip is downloaded, i95.exe moved aside
-/// (i95.exe.old, removed at the next start) and the zip's files copied over
-/// this install, then the new i95 is started and this one exits.
+/// this build, ask first, then copy and verify the new snapshot before
+/// replacing the executable and restarting.
 /// A checkout build (a .git above the exe) or I95_UPDATE=0: nothing.
 pub fn self_update() {
     let Ok(exe) = std::env::current_exe() else { return };
     let Some(dir) = exe.parent().map(Path::to_path_buf) else { return };
-    let _ = fs::remove_file(exe.with_extension("exe.old"));
     if std::env::var("I95_UPDATE").is_ok_and(|v| v.trim() == "0") || dir.ancestors().any(|a| a.join(".git").exists()) {
         return;
     }
-    let tmp = std::env::temp_dir().join("i95-release.json");
-    let got = super::runtimes::command("curl").args(["-L", "--fail", "-sS", "--max-time", "5", "-H", "Accept: application/vnd.github+json", "-o"]).arg(&tmp).arg(RELEASE_API)
-        .status().is_ok_and(|s| s.success());
-    let Some(json) = got.then(|| fs::read_to_string(&tmp).ok()).flatten() else { return };
-    let _ = fs::remove_file(&tmp);
+    let Ok(output) = super::runtimes::command("curl").args(["-L", "--fail", "-sS", "--max-time", "5", "-H", "Accept: application/vnd.github+json", RELEASE_API]).output() else { return };
+    if !output.status.success() { return; }
+    let Ok(json) = String::from_utf8(output.stdout) else { return };
     let Some((tag, _)) = json_str(&json, "tag_name", 0) else { return };
     let (Some(new), Some(ours)) = (version(tag), version(env!("CARGO_PKG_VERSION"))) else { return };
     if new <= ours {
@@ -373,7 +544,8 @@ pub fn self_update() {
     if !ask(&format!("i95 {tag} is out (this is v{}).\n\nUpdate now? i95 restarts when it is done.", env!("CARGO_PKG_VERSION"))) {
         return;
     }
-    if let Err(e) = install_release(&url, &exe, &dir) {
+    let Ok(lock) = installation_lock(&dir) else { return };
+    if let Err(e) = install_release(&url, new, &exe, &dir) {
         println!("[update] {tag}: {e}");
         if !exe.exists() {
             let _ = fs::rename(exe.with_extension("exe.old"), &exe);
@@ -382,17 +554,28 @@ pub fn self_update() {
         return;
     }
     println!("[update] {tag} installed; restarting");
-    // Out of i95's kill-on-close job (main.rs job_self), or it dies with this process.
-    use std::os::windows::process::CommandExt;
-    const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
-    let _ = std::process::Command::new(&exe).current_dir(&dir).creation_flags(CREATE_BREAKAWAY_FROM_JOB).spawn();
-    std::process::exit(0);
+    drop(lock);
+    match restart_launcher(&exe, false) {
+        Ok(_) => std::process::exit(0),
+        Err(e) => {
+            println!("[update] {tag}: restart failed: {e}");
+            ask(&format!("{tag} was installed, but i95 could not restart: {e}\n\nOpen i95 again to use the new version."));
+            std::process::exit(1);
+        }
+    }
 }
 
-fn install_release(url: &str, exe: &Path, dir: &Path) -> Result<(), String> {
-    let work = std::env::temp_dir().join("i95-update");
-    let _ = fs::remove_dir_all(&work);
-    fs::create_dir_all(&work).map_err(|e| e.to_string())?;
+fn install_release(url: &str, version: (u32, u32, u32), exe: &Path, dir: &Path) -> Result<(), String> {
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+    let temp = std::env::temp_dir();
+    let work = temp.join(format!("i95-update-{}-{stamp}", std::process::id()));
+    fs::create_dir(&work).map_err(|e| e.to_string())?;
+    let result = install_release_from_zip(url, version, exe, dir, &work);
+    let _ = remove_install_dir(&temp, &work);
+    result
+}
+
+fn install_release_from_zip(url: &str, version: (u32, u32, u32), exe: &Path, dir: &Path, work: &Path) -> Result<(), String> {
     let zip = work.join("i95.zip");
     crate::splash::status(0.05, "Downloading the i95 update");
     let ok = |c: &mut std::process::Command| c.status().is_ok_and(|s| s.success());
@@ -406,12 +589,30 @@ fn install_release(url: &str, exe: &Path, dir: &Path) -> Result<(), String> {
     // The zip holds one folder (i95\) with i95.exe in it.
     let top = fs::read_dir(&work).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).find(|p| p.join("i95.exe").is_file())
         .ok_or("the zip held no i95.exe")?;
-    // A running exe can be renamed, not overwritten.
-    fs::rename(exe, exe.with_extension("exe.old")).map_err(|e| format!("moving the running exe aside: {e}"))?;
-    copy_tree(&top, dir).map_err(|e| format!("copying the new files: {e}"))?;
-    if top.join("i95.exe") != *exe && exe.file_name() != Some(std::ffi::OsStr::new("i95.exe")) {
-        fs::copy(dir.join("i95.exe"), exe).map_err(|e| e.to_string())?;
+    let snapshot = release_dir_name(&format_version(version));
+    verify_snapshot(&top.join(&snapshot)).map_err(|e| format!("invalid release snapshot: {e}"))?;
+    // Replace any partial copy from a previous attempt. The running version uses a different snapshot.
+    let destination = dir.join(&snapshot);
+    // A process launched just before another update may still be running the old code.
+    if destination.is_dir() && super::runtimes::same_file(exe, &top.join("i95.exe"))
+        && (snapshot_is_ready(&destination) || verify_snapshot(&destination).is_ok())
+    {
+        return Ok(());
     }
-    let _ = fs::remove_dir_all(&work);
+    remove_install_dir(dir, &destination).map_err(|e| format!("replacing the release snapshot: {e}"))?;
+    for entry in fs::read_dir(&top).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name();
+        if name == "i95.exe" {
+            continue;
+        }
+        copy_entry(entry, dir).map_err(|e| format!("copying the new files: {e}"))?;
+    }
+    verify_snapshot(&destination).map_err(|e| format!("invalid installed snapshot: {e}"))?;
+    let staged = exe.with_extension("exe.new");
+    fs::copy(top.join("i95.exe"), &staged).map_err(|e| format!("staging the new exe: {e}"))?;
+    // Activate the executable only after every file has been copied.
+    fs::rename(exe, exe.with_extension("exe.old")).map_err(|e| format!("moving the running exe aside: {e}"))?;
+    fs::rename(staged, exe).map_err(|e| format!("activating the new exe: {e}"))?;
     Ok(())
 }

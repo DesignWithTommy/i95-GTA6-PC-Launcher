@@ -104,19 +104,28 @@ pub fn alias(name: &str) -> String {
     name.to_owned()
 }
 
-/// I95_VENDOR, else the vendor folder beside i95.exe (a
-/// release, `--package`), else the checkout it was built from.
+/// I95_VENDOR, then this executable's release snapshot, a legacy portable
+/// vendor folder, or the checkout the executable was built from.
 pub fn vendor() -> PathBuf {
-    std::env::var_os("I95_VENDOR").map(PathBuf::from)
-        .or_else(|| std::env::current_exe().ok()?.parent().map(|d| d.join("vendor")).filter(|v| v.is_dir()))
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor"))
+    if let Some(path) = std::env::var_os("I95_VENDOR") {
+        return PathBuf::from(path);
+    }
+    static DEFAULT_VENDOR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    DEFAULT_VENDOR.get_or_init(|| {
+        let portable = (|| {
+            let exe = std::env::current_exe().ok()?;
+            let dir = exe.parent()?;
+            let snapshot = dir.join(crate::fetch::release_dir_name(env!("CARGO_PKG_VERSION")));
+            if crate::fetch::snapshot_has_data(&snapshot) {
+                return Some(snapshot.join("vendor"));
+            }
+            let legacy = dir.join("vendor");
+            legacy.is_dir().then_some(legacy)
+        })();
+        portable.unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor"))
+    }).clone()
 }
 
-/// `--package`: every vendor/<name> runtime built (its patches applied for
-/// the build) and laid out in `<stage>/vendor/<name>`: its I95.toml,
-/// its exe at the same relative path (so the toml finds it, and the release
-/// never rebuilds: no sources, nothing stale), its LICENSE and UPSTREAM.
-/// The Agility DLLs are not shipped: the toml's setup step stages them.
 /// The cargo to run: `cargo` when it answers on PATH, else
 /// %CARGO_HOME%\bin\cargo.exe, else %USERPROFILE%\.cargo\bin\cargo.exe (a
 /// launcher started from an Explorer shortcut can lack the PATH entry its
@@ -161,16 +170,22 @@ impl HiddenExt for Command {
     }
 }
 
-/// A runtime whose prerequisite is missing or whose build fails is left
-/// out, not fatal: it comes back in the second list as (name, reason), for
-/// the package's README.
-pub fn package(stage: &Path) -> Result<(Vec<String>, Vec<(String, String)>), Box<dyn Error>> {
+/// Copy runtime metadata and patches into the release snapshot.
+pub fn package(source: &Path, stage: &Path) -> Result<Vec<String>, Box<dyn Error>> {
     // Launcher only: no runtime exe is ever shipped. Each runtime goes in as its
     // spec, pin and licence; the launcher fetches the pinned source and builds it
     // on the user's PC, so nobody runs an exe someone else compiled.
-    let (mut done, skipped) = (Vec::new(), Vec::new());
-    for (name, _, _) in rows().into_iter().filter(|(n, _, _)| n != TUXBOX) {
-        let dir = vendor().join(&name);
+    let mut done = Vec::new();
+    let mut dirs = fs::read_dir(source)?.collect::<Result<Vec<_>, _>>()?;
+    dirs.sort_by_cached_key(|entry| entry.file_name());
+    for entry in dirs {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let dir = entry.path();
+        if name == TUXBOX || !dir.join("I95.toml").is_file() {
+            continue;
+        }
+        check_spec(&fs::read_to_string(dir.join("I95.toml"))?)
+            .map_err(|e| format!("{name}: invalid release config: {e}"))?;
         let to = stage.join("vendor").join(&name);
         fs::create_dir_all(&to)?;
         for f in ["I95.toml", "LICENSE", "LICENSE.md", "UPSTREAM", "VENDORED.md"] {
@@ -185,10 +200,10 @@ pub fn package(stage: &Path) -> Result<(Vec<String>, Vec<(String, String)>), Box
         done.push(name);
     }
     // The i95 patches the launcher applies before a build.
-    if vendor().join("patches").is_dir() {
-        copy_source(&vendor().join("patches"), &stage.join("vendor").join("patches"))?;
+    if source.join("patches").is_dir() {
+        copy_source(&source.join("patches"), &stage.join("vendor").join("patches"))?;
     }
-    Ok((done, skipped))
+    Ok(done)
 }
 
 /// Copies a source tree without build output or git data.
@@ -1533,7 +1548,7 @@ fn family_cache() -> PathBuf {
 }
 
 /// Same bytes in both files.
-fn same_file(a: &Path, b: &Path) -> bool {
+pub(crate) fn same_file(a: &Path, b: &Path) -> bool {
     match (fs::metadata(a), fs::metadata(b)) {
         (Ok(x), Ok(y)) if x.len() == y.len() => fs::read(a).ok().zip(fs::read(b).ok()).is_some_and(|(x, y)| x == y),
         _ => false,

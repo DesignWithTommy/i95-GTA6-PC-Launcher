@@ -100,6 +100,7 @@ enum Mode {
 }
 
 fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
+    fetch::prepare_installed_snapshot()?;
     if args.first().is_some_and(|a| a == "ctl") {
         return ctl::run(&args[1..]);
     }
@@ -335,10 +336,7 @@ and a runtime, and press Play. No game files are included; you need your
 own dump. Options: i95 --help. Licence: LICENSE; runtime credits: CREDITS.md.
 ";
 
-/// Build the providers and xshader into `<dir>/build`, lay out a portable
-/// release in `<dir>/i95-<version>-win-x64` and zip it beside it.
-/// `all`: `--package`, staged as `<dir>/<all>` with every vendor runtime too
-/// and zipped as `<dir>/<all>-<version>.zip`.
+/// Stage the portable launcher and its runtime snapshot, then create the release ZIP.
 fn package_release(dir: &Path, all: &str) -> Result<(), Box<dyn Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let stage = dir.join(all);
@@ -350,31 +348,18 @@ fn package_release(dir: &Path, all: &str) -> Result<(), Box<dyn Error>> {
     fs::copy(std::env::current_exe()?, stage.join("i95.exe"))?;
     fs::copy(root.join("LICENSE"), stage.join("LICENSE")).map_err(|e| format!("LICENSE: {e}"))?;
     fs::write(stage.join("README.txt"), RELEASE_README.replace('\n', "\r\n"))?;
-    {
-        for (f, src) in [("README.md", "README.md"), ("CREDITS.md", "docs/CREDITS.md")] {
-            fs::copy(root.join(src), stage.join(f)).map_err(|e| format!("{f}: {e}"))?;
-        }
-        let (done, skipped) = runtimes::package(&stage)?;
-        for r in done {
-            println!("[package] runtime {r}");
-        }
-        // Runtimes left out (a missing prerequisite, a failed build) are
-        // listed at the end of the package's README.
-        if !skipped.is_empty() {
-            let mut note = String::from("\n## Not bundled in this package\n\n");
-            for (n, why) in &skipped {
-                println!("[package] runtime {n}: not bundled: {why}");
-                // No build machine paths in a shipped file.
-                let why = match std::env::var("USERPROFILE") {
-                    Ok(home) if !home.is_empty() => why.replace(&home, "%USERPROFILE%"),
-                    _ => why.clone(),
-                };
-                note.push_str(&format!("- `{n}`: not bundled: {why}\n"));
-            }
-            let readme = stage.join("README.md");
-            let text = fs::read_to_string(&readme).unwrap_or_default();
-            fs::write(&readme, text + &note).map_err(|e| format!("README.md: {e}"))?;
-        }
+    for (f, src) in [("README.md", "README.md"), ("CREDITS.md", "docs/CREDITS.md")] {
+        fs::copy(root.join(src), stage.join(f)).map_err(|e| format!("{f}: {e}"))?;
+    }
+    // Keep each release's runtime files together so an older updater can
+    // unpack over an existing install without mixing runtime versions.
+    let snapshot = stage.join(fetch::release_dir_name(env!("CARGO_PKG_VERSION")));
+    fs::create_dir_all(&snapshot)?;
+    fs::copy(root.join("catalog.txt"), snapshot.join("catalog.txt"))?;
+    let done = runtimes::package(&root.join("vendor"), &snapshot)?;
+    fetch::write_snapshot_checksum(&snapshot)?;
+    for r in done {
+        println!("[package] runtime {r}");
     }
     let _ = fs::remove_file(&zip);
     check(
