@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>i95 0.5.0 goes by one name, and Vilocity reports about 30 fps</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#i95-0-5-0-one-name-vilocity-reports-30-fps</link><guid isPermaLink="false">i95-0-5-0-one-name-vilocity-reports-30-fps</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>VIctory-Neo adds native mouse aiming, and Vilocity fixes its 1440p layout</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#neo-adds-native-mouse-aiming-vilocity-fixes-1440p</link><guid isPermaLink="false">neo-adds-native-mouse-aiming-vilocity-fixes-1440p</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Controls
+
+VIctory-Neo adds native mouse aiming and vehicle input. It is off unless you set VICTORY_NATIVE_MOUSE=1. The in-game prompts now show keyboard keys.
+
+
+Fixes
+
+Vilocity lays out menus, the HUD and the pause map correctly at 1440p again. 1440p now needs 22 GB of free memory instead of 24, and the shaders from old translators are cleared out automatically.
+El1xr&#x27;s launcher starts about </description></item><item><title>i95 0.5.0 goes by one name, and Vilocity reports about 30 fps</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#i95-0-5-0-one-name-vilocity-reports-30-fps</link><guid isPermaLink="false">i95-0-5-0-one-name-vilocity-reports-30-fps</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Launcher
 
