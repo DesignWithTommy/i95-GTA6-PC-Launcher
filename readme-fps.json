@@ -578,7 +578,6 @@
   "victory.exe runs at about 14 fps on its first start, and normally from then",
   "card a frame. They are left out there: no blocks and 30 fps instead of 25"
  ],
- "nvoptimized": [],
  "peppa": [
   "The game's world works on NVIDIA at 23 fps, confirmed on an RTX 5080",
   "controller, at 23.5 fps held over a 12 minute run standing in a house interior",
@@ -683,7 +682,6 @@
  "rx580": [
   "> the world and draws the full city on an RX 580, at about 2 fps in busy"
  ],
- "rx580kz": [],
  "scarlett3070": [
   "60 FPS frame-interval unlock (VICTORYFRAMEINTERVALMS=16.667) + async stderr logging.",
   "(16-21 fps). Identical runs on the test PC differ by 13-18 ms a frame at the same draw count, so single-run frame",
