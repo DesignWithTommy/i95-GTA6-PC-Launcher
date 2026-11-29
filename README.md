@@ -1,4 +1,4 @@
-# i95Loader: GTA 6 PC Launcher for every GTA VI Xbox Series runtime (VIctory, Kelvaroq, VItoriaBr and more)
+# i95Loader: GTA 6 PC Launcher for every GTA VI Xbox Series runtime (Vice-Tay, VIctory-NVIDIA, Vilocity, El1xr and more)
 
 Try them all from one window.
 
@@ -8,18 +8,20 @@ i95 is a Windows launcher for the projects trying to run the Xbox Series version
 
 ## Get started
 
-1. Install [Rust](https://rustup.rs) and [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with **Desktop development with C++** (the x64 C++ tools and the Windows SDK). i95 needs them to build each runtime on your PC.
-2. Download `i95-<version>.zip` from the [latest release](https://github.com/DesignWithTommy/i95-GTA6-PC-Launcher/releases/latest), unzip it anywhere and run `i95.exe`.
-3. Point it at your own copy of the game's Xbox Series folder, pick a runtime and a preset, and press **Play**. The first start of a runtime builds it and prepares its shaders, which can take a while; later starts are quick.
+1. Download `i95-<version>.zip` from the [latest release](https://github.com/DesignWithTommy/i95-GTA6-PC-Launcher/releases/latest), unzip it anywhere and run `i95.exe`.
+2. Point it at your own copy of the game's Xbox Series folder and pick a runtime. If the runtime needs a build tool you don't have (Rust, Visual Studio Build Tools with the C++ tools, the .NET SDK or Python), press **Install…** and i95 installs it with winget after one prompt. Without winget it opens each tool's download page.
+3. Pick a preset and press **Play**. The first start of a runtime builds it and prepares its shaders, which can take a while; later starts are quick.
 
 On an 8 GB card, pick a runtime's `8gb` or `series_s` preset: most runtimes default to Series X and run out of graphics memory there.
 
 ## What it does
 
 - **One list of runtimes**, ranked like the race tracker, each with its author's own default launch settings.
-- **Stays current without an update**: at start it reads the runtime list from [catalog.txt](catalog.txt) here. Each runtime is moved to its author's newest commit several times a day (scripts/bump-upstreams.sh, no bot), and any commit that changes the author's launch settings is read before it goes in. Every launcher picks up the list on its next start. No new release is needed. Offline it uses the list it shipped with.
+- **Stays current without an update**: at start it reads the runtime list from [catalog.txt](catalog.txt) here. Each runtime is moved to its author's newest commit every hour (scripts/bump-upstreams.sh, no bot), and the authors' own README fps figures are read at the same time for the ranking. Every launcher picks up the list on its next start, and asks you before taking a change to the commands a runtime builds, sets up or starts with. No new release is needed. Offline it uses the list it shipped with.
 - **Builds and rebuilds** a runtime only when its source changed, and keeps each runtime's shader cache when it does. Runtimes run as their authors ship them: i95's own patches, shared saves and shared caches are off unless you turn them on.
 - **Prepares shaders** before the game starts, with a loading screen that shows real progress. Your own `splash.bmp` in the output folder shows on the loading screen.
+- **Installs build tools** with winget (Rust, Visual Studio Build Tools' C++ tools, .NET SDK, Python), after asking, and finds them right away without a restart. An existing Visual Studio without the C++ tools gets them added.
+- **Storage…** lists every folder i95 keeps (each runtime's build and caches, old source trees, VIctory's shared shader cache) with its size, and deletes the one you pick. Game saves are never offered.
 - **First launch** asks for the output folder (builds, caches, saves, logs, crash reports) and the game's folder before anything else.
 - **Checks your PC first**: graphics card features (D3D12, Shader Model 6.6, mesh shaders), RAM and free disk, and names what's missing.
 - **Presets** per runtime, such as Series S, 8 GB cards, 16 GB laptops, DLSS to 4K, 16 GB of RAM (Vice-Tay's `4060` preset: 38 min at ~10 fps on an RTX 4060 here) and crash diagnostics, plus any extra setting a runtime reads.
@@ -29,7 +31,7 @@ On an 8 GB card, pick a runtime's `8gb` or `series_s` preset: most runtimes defa
 - **Updates itself** from the latest release at start (`NEONBRIDGE_UPDATE=0` skips it), and remembers your last runtime, preset, settings, Advanced boxes and output folder.
 - **Asks before downloading** a runtime's source or an optional extra. The one thing it fetches without asking is the small runtime list, catalog.txt.
 
-**None of these runtimes is confirmed playable yet.** The tracker's bar for playable is 20 fps and 30 minutes without a crash. Only Vice-Tay reports clearing it (a 30-minute session at a 21.1 fps median on an RTX 4090), and nobody outside the project has checked it.
+**None of these runtimes is confirmed playable yet.** The tracker's bar for playable is 20 fps and 30 minutes without a crash. Two authors report clearing it: Vice-Tay (a 30-minute session at a 21.1 fps median on an RTX 4090) and El1xr (about 24 fps at 1440p over 30 minutes on an RTX 5090). Vilocity reports a 33 fps median through the opening. Nobody outside the projects has checked these, and every runtime still misses some graphics.
 
 ## Standings
 
@@ -37,8 +39,9 @@ All 100 runtimes, ranked with [PortWatch VI](https://portwatch-vi.xyz/)'s scorin
 
 ## FAQ
 
-- **Does it work on Windows 10?** Not for every runtime. KLBF Lab needs Shader Model 6.6, and Windows 10's built-in DirectX 12 stops at 6.5; KLBF doesn't load Microsoft's newer DirectX 12 (the Agility SDK), so it crashes on Windows 10. Vilocity does load it.
-- **Can I play GTA 6 on PC with this?** Not yet. Every runtime here is still being worked on.
+- **Does it work on Windows 10?** Not for every runtime. KLBF Lab needs Shader Model 6.6, and Windows 10's built-in DirectX 12 stops at 6.5; KLBF doesn't load Microsoft's newer DirectX 12 (the Agility SDK), so it crashes on Windows 10. Vilocity does load it, and now also sends the game's own root signatures through it, which fixed its crash on Windows 10.
+- **Can I play GTA 6 on PC with this?** Not properly yet. The best runtimes reach the open world at 20 to 33 fps by their authors' reports on fast cards, but graphics are still missing and none is independently confirmed.
+- **Which runtime should I try first?** The top of the standings: Vice-Tay, VIctory-NVIDIA, VIctorious and Vilocity on NVIDIA; VIctorious, mavis-9070xt and VIctory-RDNA on AMD. On an 8 GB card, use a runtime's `8gb` or `series_s` preset.
 - **Is this a download or a crack?** No. There are no game files, keys or protection bypasses.
 - **Whose work is this?** Mostly the people who make the runtimes. i95 is the launcher around them. See [CREDITS.md](docs/CREDITS.md).
 
@@ -50,4 +53,4 @@ Every runtime and every project i95 borrows from is in [CREDITS.md](docs/CREDITS
 
 GPL-3.0-or-later ([LICENSE](LICENSE)). Each runtime keeps its own licence in `vendor/<name>/LICENSE`. The VIctory forks and ScarlettPort are GPL-3.0, and i95's own TuxBox-based code is Apache-2.0. Grand Theft Auto, GTA and Rockstar Games are trademarks of Take-Two Interactive. Xbox is a trademark of Microsoft. i95 isn't affiliated with or endorsed by them.
 
-<sub>Keywords: GTA 6 PC, GTA VI PC, GTA 6 launcher, Grand Theft Auto VI Windows, Xbox Series X|S to PC, Scarlett, VIctory, victory-fork, AnyXboxX, Kelvaroq, KLBF Lab, Flamingo, Belobug, VItoriaBr, ScarlettPort, Vilocity, cool_fox, Mandy, XCL, ClaudeTheftAuto, CTA.</sub>
+<sub>Keywords: GTA 6 PC, GTA VI PC, GTA 6 launcher, Grand Theft Auto VI Windows, Xbox Series X|S to PC, Scarlett, VIctory, victory-fork, Vice-Tay, VIctory-NVIDIA, VIctorious, El1xr, Hydra, BigCheese, victory-tapin, AnyXboxX, Kelvaroq, KLBF Lab, Flamingo, Belobug, VItoriaBr, ScarlettPort, Vilocity, cool_fox, Mandy, XCL, ClaudeTheftAuto, CTA.</sub>
