@@ -573,11 +573,10 @@
  "nvidiart": [
   "median | 11.8 fps | 21.9 fps",
   "best | 18.3 fps | 31.9 fps",
-  "…d), plain (only the sampler tables, none of the fast switches), or fast with the title's own ray tracing (experimental, 14-17 fps at 2560x1440 on an RTX 5090 with its card stamps on; the switch alone is still to be measured).",
-  "structures are built and traced in place on the card. It reaches the world and keeps going at 14-17 fps at",
-  "them, but ON is still slower than emulated in the world (13.8 against 17.7 fps over six minutes on an RTX 5090):",
-  "victory.exe, with DLSS frame generation on, runs at about 14 fps on its first",
-  "(VICTORYWATERLIGHT=0): that leaves them out on 32-lane cards, for 30 fps"
+  "10. Speed: fast (recommended), plain (the official release's settings), or fast with the title's own ray tracing (experimental, 5-8 fps).",
+  "Ray tracing. The title's own builder calls are interposed (VICTORYRTNATIVE=1). It works, at 5-8 fps.",
+  "victory.exe runs at about 14 fps on its first start, and normally from then",
+  "card a frame. They are left out there: no blocks and 30 fps instead of 25"
  ],
  "nvoptimized": [],
  "peppa": [
