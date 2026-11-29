@@ -382,7 +382,10 @@ pub fn self_update() {
         return;
     }
     println!("[update] {tag} installed; restarting");
-    let _ = super::runtimes::command(&exe).current_dir(&dir).spawn();
+    // Out of i95's kill-on-close job (main.rs job_self), or it dies with this process.
+    use std::os::windows::process::CommandExt;
+    const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
+    let _ = std::process::Command::new(&exe).current_dir(&dir).creation_flags(CREATE_BREAKAWAY_FROM_JOB).spawn();
     std::process::exit(0);
 }
 

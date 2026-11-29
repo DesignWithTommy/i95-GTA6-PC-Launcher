@@ -894,7 +894,14 @@ fn install_gdk(hwnd: HWND) {
 /// Install... for build tools (Rust, VS Build Tools, .NET, Python): asks once,
 /// then installs each with winget on a thread of its own. Without winget the
 /// tools' own download pages open instead.
+/// An install is running (winget takes one at a time; a second Install... waits).
+static INSTALLING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 fn install_tools(hwnd: HWND, ids: Vec<String>) {
+    if INSTALLING.load(std::sync::atomic::Ordering::Acquire) {
+        message(hwnd, "An install is already running; i95 tells you when it is done.", MB_ICONINFORMATION);
+        return;
+    }
     if !crate::tools::has_winget() {
         for id in &ids {
             let _ = crate::runtimes::command("explorer").arg(crate::tools::describe(id).1).spawn();
@@ -913,14 +920,18 @@ Windows will ask you to allow each installer. This can take a while; i95 tells y
     if unsafe { MessageBoxW(hwnd, text.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONQUESTION) } != IDYES {
         return;
     }
+    if INSTALLING.swap(true, std::sync::atomic::Ordering::AcqRel) {
+        return;
+    }
     let h = hwnd as isize;
     std::thread::spawn(move || {
         let errs: Vec<String> = ids.iter().filter_map(|id| crate::tools::install(id).err()).collect();
+        INSTALLING.store(false, std::sync::atomic::Ordering::Release);
         let hwnd = h as HWND;
         let alive = unsafe { IsWindow(hwnd) } != 0;
         let owner = if alive { hwnd } else { null_mut() };
         if errs.is_empty() {
-            message(owner, "Installed. If a runtime still says a tool is missing, restart i95.", MB_ICONINFORMATION);
+            message(owner, "Installed.", MB_ICONINFORMATION);
         } else {
             message(owner, &format!("Not everything was installed:
 
@@ -1444,7 +1455,7 @@ fn storage_refresh(win: HWND) {
         let w = storage_line(e, false);
         unsafe { SendMessageW(list, LB_ADDSTRING, 0, w.as_ptr() as LPARAM) };
     }
-    let t = wide("Measuring\u{2026}");
+    let t = wide(if v.is_empty() { "Nothing stored yet." } else { "Measuring\u{2026}" });
     unsafe { SetWindowTextW(GetDlgItem(win, ST_TOTAL as i32), t.as_ptr()) };
     let paths: Vec<PathBuf> = v.iter().map(|e| e.path.clone()).collect();
     STORAGE.with(|s| *s.borrow_mut() = v);
@@ -1504,6 +1515,11 @@ fn storage_window(owner: HWND) {
             }
             WM_COMMAND => {
                 let id = wparam & 0xffff;
+                // BN_CLICKED only: owner-drawn buttons also send BN_DOUBLECLICKED, which
+                // would ask a second time, about whatever row is selected after the refresh.
+                if (wparam >> 16) & 0xffff != 0 {
+                    return 0;
+                }
                 let sel = unsafe { SendMessageW(GetDlgItem(hwnd, ST_LIST as i32), LB_GETCURSEL, 0, 0) };
                 let picked = STORAGE.with(|s| if sel >= 0 { s.borrow().get(sel as usize).map(|e| (e.label.clone(), e.path.clone(), e.bytes)) } else { None });
                 match (id, picked) {

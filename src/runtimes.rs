@@ -462,7 +462,10 @@ fn value(s: &str) -> Option<Value> {
 /// a catalog toml that changes them is asked about before it is taken.
 pub fn commands_of(text: &str) -> Vec<Option<Vec<String>>> {
     let spec = parse(text).unwrap_or_default();
-    ["build", "prebuild", "setup", "diag_build", "launcher"].iter().map(|k| spec.list(k).map(<[String]>::to_vec)).collect()
+    // build_env can set a wrapper the build runs (RUSTC_WRAPPER); upstream is where the source comes from.
+    let mut v: Vec<Option<Vec<String>>> = ["build", "prebuild", "setup", "diag_build", "launcher", "build_env"].iter().map(|k| spec.list(k).map(<[String]>::to_vec)).collect();
+    v.push(spec.str("upstream").map(|u| vec![u.to_owned()]));
+    v
 }
 
 /// The text parses as a runtime spec (the catalog's check).
@@ -695,7 +698,7 @@ fn run_steps(name: &str, root: &Path, spec: &Spec, game: Option<&Path>, ask: &dy
         // Steps that write under %LOCALAPPDATA%\6ixpack (Streamline, Agility) follow the
         // chosen output folder, where the runtime's env (expand_env) then looks for them.
         let pack = pack_dir().display().to_string();
-        let rest = rest.replace("$env:LOCALAPPDATA '6ixpack\\", &format!("'{pack}' '")).replace("$env:LOCALAPPDATA\\6ixpack", &pack);
+        let rest = rest.replace("$env:LOCALAPPDATA '6ixpack\\", &format!("'{pack}' '")).replace("$env:LOCALAPPDATA\\6ixpack", "$env:NEONBRIDGE_PACK");
         let rest = rest.as_str();
         // The mark is the last " [...]" closing the line; a " [" inside the command stays in it.
         let (command, mark) = rest.trim_end().strip_suffix(']').and_then(|r| r.rsplit_once(" [")).filter(|(_, m)| m.contains("asks first") || m.contains("diagnostics")).map_or((rest.trim(), ""), |(c, m)| (c.trim(), m));
@@ -715,7 +718,9 @@ fn run_steps(name: &str, root: &Path, spec: &Spec, game: Option<&Path>, ask: &dy
             Some(rest) => format!("{} {rest}", python()?.join(" ")),
             None => command.to_owned(),
         };
-        let status = shell(&command).current_dir(&root).status()?;
+        // NEONBRIDGE_PACK, not the path itself: PowerShell keeps a variable's
+        // spaces (C:\Users\John Smith) inside one argument.
+        let status = shell(&command).current_dir(&root).env("NEONBRIDGE_PACK", pack_dir()).status()?;
         if !status.success() {
             return Err(format!("setup {name}: {title} failed ({status})").into());
         }
@@ -735,7 +740,9 @@ fn auto_setup(name: &str, root: &Path, spec: &Spec, game: &Path) {
         return;
     }
     let stamp = cache(name).join("setup-stamp.txt");
-    let want = format!("{}\n{}", game.display(), steps.join("\n"));
+    // The source folder too: a new commit is a new folder, and steps that write
+    // into it (an Agility D3D12 folder beside the exe) must run there again.
+    let want = format!("{}\n{}\n{}", game.display(), root.display(), steps.join("\n"));
     if fs::read_to_string(&stamp).is_ok_and(|s| s == want) {
         return;
     }
@@ -1065,9 +1072,15 @@ fn build_stamp(name: &str, root: &Path, line: &[String], target: Option<&Path>) 
 }
 
 /// Python 3 for a toml command that starts with `python`: the py launcher's
+static PYTHON_FOUND: std::sync::Mutex<Option<Option<Vec<String>>>> = std::sync::Mutex::new(None);
+
+/// Forgets the Python lookup (after an install), so the next check looks again.
+pub fn forget_python() {
+    *PYTHON_FOUND.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
 /// `py -3` when it works, else `python` on PATH. Neither: a clear error.
 fn python() -> Result<Vec<String>, String> {
-    static FOUND: std::sync::OnceLock<Option<Vec<String>>> = std::sync::OnceLock::new();
     let ok = |args: &[&str]| match crate::runtimes::command(args[0]).args(&args[1..]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status() {
         Ok(s) => s.success(),
         Err(e) => {
@@ -1075,8 +1088,10 @@ fn python() -> Result<Vec<String>, String> {
             false
         }
     };
-    FOUND
-        .get_or_init(|| {
+    PYTHON_FOUND
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .get_or_insert_with(|| {
             const CHECK: &str = "import sys; assert sys.version_info >= (3, 10)";
             if ok(&["py", "-3", "-c", CHECK]) {
                 return Some(vec!["py".into(), "-3".into()]);
@@ -1792,27 +1807,35 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
     let a = pump(Box::new(child.stdout.take().unwrap()));
     let b = pump(Box::new(child.stderr.take().unwrap()));
     let started = std::time::Instant::now();
+    let mut timed_out = false;
     let status = loop {
         if let Some(s) = child.try_wait()? {
             break s;
         }
         if killed(&started, timeout) {
             println!("[launch] {name}: --timeout reached; stopping it");
+            // The whole tree: a `launcher` script's game outlives killing the script.
+            let _ = command("taskkill").args(["/F", "/T", "/PID", &child.id().to_string()]).output();
             let _ = child.kill();
+            timed_out = true;
             break child.wait()?;
         }
         std::thread::sleep(std::time::Duration::from_millis(200));
     };
     // After a kill a grandchild (a `launcher` script's game) can still hold
     // the pipes open, so the pumps are joined only on a normal exit.
-    if !killed(&started, timeout) {
+    if !timed_out {
         let _ = (a.join(), b.join());
     }
     crate::splash::close();
     println!("[launch] {name} exited ({status})");
+    // Stopped by --timeout as asked: not a crash, no failure box.
+    if timed_out {
+        return Ok(());
+    }
     if !status.success() {
         let code = status.code().map_or_else(|| status.to_string(), |c| format!("{c} (0x{:08X})", c as u32));
-        let report = if killed(&started, timeout) { None } else { crash_report(name, &code, &format!("{cmd:?}"), &tail.lock().unwrap_or_else(|e| e.into_inner())) };
+        let report = if timed_out { None } else { crash_report(name, &code, &format!("{cmd:?}"), &tail.lock().unwrap_or_else(|e| e.into_inner())) };
         let report = report.map_or_else(String::new, |p| format!("\nCrash report: {}", p.display()));
         return Err(format!("{name} exited with code {code}.\nLog: {}{report}", log.map_or_else(|| "this console".to_owned(), |p| p.display().to_string())).into());
     }
