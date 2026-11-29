@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>Hydra caches decoded textures on the SSD, memory trims everywhere</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#hydra-ssd-texture-cache-memory-trims</link><guid isPermaLink="false">hydra-ssd-texture-cache-memory-trims</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>CGBJ fits textures on small cards, VIctory-NVIDIA speeds up copies</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#cgbj-small-card-textures-nvidia-faster-copies</link><guid isPermaLink="false">cgbj-small-card-textures-nvidia-faster-copies</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Runtimes
+
+CGBJ makes textures in free pieces of its blocks when the card runs out of room, uses 16 MiB blocks on small cards, and plans with at most 55 % of NVIDIA cards of 10 GB or less. It also avoids an AMD DXIL crash.
+VIctory-NVIDIA copies anything under 1 KiB with SSE2 moves, runs many small copies in parallel, and cuts locks and allocations in its shadow and watch hot paths.
+El1xr no lo</description></item><item><title>Hydra caches decoded textures on the SSD, memory trims everywhere</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#hydra-ssd-texture-cache-memory-trims</link><guid isPermaLink="false">hydra-ssd-texture-cache-memory-trims</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Runtimes
 
