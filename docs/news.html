@@ -117,6 +117,26 @@ article.post ul{padding-left:20px}article.post li{margin:6px 0}
 <p class="lead">What every GTA VI PC runtime's authors shipped, read from their commits. A new post every couple of updates. Numbers are the authors' own unless they say "on our RTX 4060".</p>
 </header>
 <!--toc:start--><ul class="toc"><li><a href="#victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds"><time datetime="2026-11-29">End of November 2026</time><span>VIctory-NVIDIA RT runs the game's own ray tracing, XCL builds 64% fewer pipelines, and i95 drops its loader art</span></a></li><li><a href="#vilocity-fixes-rainbow-faces-victory-rdna-adds-enhanced-barr"><time datetime="2026-11-29">End of November 2026</time><span>Vilocity fixes rainbow faces, VIctory-RDNA adds Enhanced Barriers, and i95 0.4.17 fixes 14 launcher bugs</span></a></li><li><a href="#vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get"><time datetime="2026-11-29">End of November 2026</time><span>Vilocity starts on Windows 10, Tap-in ships r35, and Hydra gets mouse and keyboard</span></a></li><li><a href="#vilocity-reports-40-8-fps-and-8-gb-cards-get-a-smarter-budge"><time datetime="2026-11-29">End of November 2026</time><span>Vilocity reports 40.8 fps, and 8 GB cards get a smarter budget</span></a></li><li><a href="#foxhound-0-8-1-mouse-and-keyboard-in-neo-and-ray-tracing-tra"><time datetime="2026-11-29">End of November 2026</time><span>FoxHound 0.8.1, mouse and keyboard in Neo, and ray tracing traced on the card</span></a></li><li><a href="#el1xr-reaches-about-24-fps-at-1440p-and-soldier16-lifts-the-"><time datetime="2026-11-29">End of November 2026</time><span>El1xr reaches about 24 fps at 1440p, and Soldier16 lifts the 30 Hz cap</span></a></li><li><a href="#i95-shows-what-s-on-your-disk-and-installs-its-own-build-too"><time datetime="2026-11-28">End of November 2026</time><span>i95 shows what's on your disk, and installs its own build tools</span></a></li><li><a href="#100-runtimes-volumetric-light-on-by-default-and-scripthook-a"><time datetime="2026-11-28">End of November 2026</time><span>100 runtimes, volumetric light on by default, and ScriptHook arrives</span></a></li><li><a href="#wave-wide-shaders-as-a-last-resort-and-an-rx-9070-crash-fixe"><time datetime="2026-11-28">End of November 2026</time><span>Wave-wide shaders as a last resort, and an RX 9070 crash fixed</span></a></li><li><a href="#mouse-and-keyboard-player-menus-and-no-more-motion-blur-smea"><time datetime="2026-11-28">End of November 2026</time><span>Mouse and keyboard, player menus, and no more motion-blur smears</span></a></li><li><a href="#smaller-buffers-fewer-white-specks-and-ports-between-rivals"><time datetime="2026-11-28">End of November 2026</time><span>Smaller buffers, fewer white specks, and ports between rivals</span></a></li><li><a href="#runtimes-that-tell-you-what-holds-the-frame-rate-back"><time datetime="2026-11-28">End of November 2026</time><span>Runtimes that tell you what holds the frame rate back</span></a></li><li><a href="#twelve-new-runtimes-dlss-for-the-leader-and-the-16-gb-crash-"><time datetime="2026-11-28">End of November 2026</time><span>Twelve new runtimes, DLSS for the leader, and the 16 GB crash hunt</span></a></li><li><a href="#the-memory-wall-ray-tracing-by-default-and-launchers-that-ex"><time datetime="2026-11-28">End of November 2026</time><span>The memory wall, ray tracing by default, and launchers that explain themselves</span></a></li></ul><!--toc:end-->
+<article class="post" id="i95-0-5-0-one-name-vilocity-reports-30-fps">
+<p class="meta"><time datetime="2026-11-29">End of November 2026</time><span>·</span><span>1 min read</span><span class="chip">13 runtimes moved</span></p>
+<h2>i95 0.5.0 goes by one name, and Vilocity reports about 30 fps</h2>
+<p class="byline"><img src="https://raw.githubusercontent.com/DesignWithTommy/i95-GTA6-PC-Launcher/main/assets/i95.png" alt="">i95</p>
+
+<h3>Launcher</h3>
+<ul>
+<li><b>One name:</b> the old Neonbridge and 6ixpack names are gone. Settings are now <code>I95_*</code>, each runtime's spec is <code>I95.toml</code>, and data lives in <code>%LOCALAPPDATA%\i95</code>.</li>
+<li><b>i95-own removed:</b> the vendored TuxBox build and its debug and packaging options are gone, so the release zip is now 2.3 MB. Older releases were taken down.</li>
+</ul>
+
+<h3>Speed</h3>
+<ul>
+<li><b>Vilocity</b>'s README now reports 25 to 33 fps, with 27.7 and 31.7 fps measured.</li>
+<li><b>VIctory-NVIDIA RT</b> reports 14 to 17 fps, up to 30 fps with some blocks left out.</li>
+</ul>
+
+<p>Also moved to their authors' latest code: amd4k, amdeikka, cgbj, klbf, leonida, mandy, minivi, rdna, sm86, soldier16 and xcl.</p>
+</article>
+
 <article class="post" id="victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds">
 <p class="meta"><time datetime="2026-11-29">End of November 2026</time><span>·</span><span>2 min read</span><span class="chip">9 runtimes moved</span></p>
 <h2>VIctory-NVIDIA RT runs the game's own ray tracing, XCL builds 64% fewer pipelines, and i95 drops its loader art</h2>
