@@ -655,7 +655,7 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
                 ("Commit", if row.updated == "-" { row.upstream.clone() } else { format!("{}  \u{00B7}  {}", row.upstream, ago(&row.updated)) }),
                 ("Licence", row.licence.clone()),
                 ("Stars", row.stars.clone()),
-                ("Ranking", crate::runtimes::rank(&row.name).map_or("Unranked".into(), |r| format!("#{r} of {}", s.all.iter().filter(|x| x.title.starts_with('#')).count()))),
+                ("Ranking", crate::runtimes::rank(&row.name).map_or("Unranked".into(), |r| format!("#{r} of {}", s.all.iter().filter_map(|x| x.title.strip_prefix('#')?.split_whitespace().next()?.parse::<u32>().ok()).max().unwrap_or(r).max(r)))),
                 ("Last run", match (row.frames, crate::runtimes::last_run_fps(&row.name)) {
                     (None, _) => "Not run yet".into(),
                     (Some(0), _) => "Started, no frames".into(),
