@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>VIctory-Neo takes down its screenshots</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#victory-neo-takes-down-its-screenshots</link><guid isPermaLink="false">victory-neo-takes-down-its-screenshots</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr fixes ray tracing, Vilocity keeps its tables at 4K</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-ray-tracing-fixes-vilocity-4k-tables</link><guid isPermaLink="false">el1xr-ray-tracing-fixes-vilocity-4k-tables</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Runtimes
+
+El1xr gives the BVH builder room with ray tracing on: 400000 dynamic slots, 8192 MB windows on the card instead of 2048, a CPU side for the windows it writes, and by-address copies refreshed once a frame.
+Vilocity uses a pipeline made during a save at once, and at 4K waits briefly when descriptor slots run low instead of losing tables.
+klbf added README fixes for shader preparation </description></item><item><title>VIctory-Neo takes down its screenshots</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#victory-neo-takes-down-its-screenshots</link><guid isPermaLink="false">victory-neo-takes-down-its-screenshots</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Runtimes
 
