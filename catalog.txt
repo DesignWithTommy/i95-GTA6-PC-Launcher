@@ -131,7 +131,7 @@ rs = "H"
 dpad = "Arrows"
 view = "Tab"
 menu = "Esc"
-=== amd4k 72806301d336e72627d5f3eb7a6c391f25dad7f0
+=== amd4k 1230bd5af94b850fc473d92c681f6e0de57b065f
 # Neonbridge launcher spec for vendor/amd4k: elaboratecl's VIctory-AMD-4K.
 # Build and env are its launch_gta6.cmd (release build).
 
@@ -139,7 +139,7 @@ name = "amd4k"
 fork = "VIctory"
 gpu = "AMD"   # the card it is tuned for (README; the picker's filter)
 rank = 60   # i95 rank: score 58.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
-about = "VIctory-AMD-4K 7280630 (GPL-3.0): native 4K Series X on AMD: 13.0-16.1 fps, Ryzen 5 5600, RX 6800 16 GB, 16 GB RAM; not yet run here"
+about = "VIctory-AMD-4K 1230bd5 (GPL-3.0): native 4K Series X on AMD: 13.0-16.1 fps, Ryzen 5 5600, RX 6800 16 GB, 16 GB RAM; not yet run here"
 upstream = "https://github.com/elaboratecl/victory-amd-4k"
 updated = "2026-11-29 07:43"   # the pinned upstream commit's date (scripts/runtime-info.py)
 stars = 6   # GitHub stars when last checked
@@ -1072,14 +1072,14 @@ VICTORY_CARD_REHASH_RUNS = "1"
 VICTORY_TEXTURE_BACK = "1"
 VICTORY_CARD_HASH_LEN = "1"
 NO_COLOR = "1"
-=== cgbj bb42a6b73a6dbb99119b35adea59703497e8e93b
+=== cgbj 342cfbe609ba76e992660448a0227ce8d2f9ee89
 # Neonbridge launcher spec for vendor/cgbj: DoubleGhosty's cool_fox, a continuation of CGBJ (codec-d/cool_fox, no longer on GitHub).
 # Build, run and env are its README and Play-VIctory.cmd (VICTORY_LOG=warn left out: the loader reads the info-level fps line).
 name = "cgbj"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README "Tuned for"; the picker's filter)
 rank = 30   # i95 rank: score 61.5 by PortWatch VI's formula (from the author's report; scripts/rank.py)
-about = "CGBJ bb42a6b (cool_fox, GPL-3.0): 25 fps average in gameplay on an NVIDIA card, relayed by PortWatch and unconfirmed; an outside build reports a 22.4 fps median on the boat, also unverified; zero-copy buffers now on by default; the original repo is no longer on GitHub; not yet run here"
+about = "CGBJ 342cfbe (cool_fox, GPL-3.0): 25 fps average in gameplay on an NVIDIA card, relayed by PortWatch and unconfirmed; an outside build reports a 22.4 fps median on the boat, also unverified; zero-copy buffers now on by default; the original repo is no longer on GitHub; not yet run here"
 upstream = "https://github.com/DoubleGhosty/cool_fox"
 updated = "2026-11-29 00:36"   # the pinned upstream commit's date (scripts/runtime-info.py)
 stars = 1162   # GitHub stars when last checked
@@ -1381,7 +1381,7 @@ rs = "H"
 dpad = "Arrows"
 view = "Tab"
 menu = "Esc"
-=== el1xr 9674d5111c176fe84af9f16bc823751fdce190f5
+=== el1xr 83592168a5c08ae04c8d5e3b403b2481db141b86
 # Neonbridge launcher spec for vendor/el1xr: kylepelham's El1xr (Bone/Nevaa).
 # Build is tools/dev.py; env is the tuned set of tools/lancer_victory.ps1.
 
@@ -1389,7 +1389,7 @@ name = "el1xr"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README; the picker's filter)
 rank = 9   # i95 rank: score 66.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
-about = "El1xr 9674d51 (GPL-3.0): VIctory tuned by Bone/Nevaa: 23.1-25.7 fps at 4K on an RTX 5090, playable in the open world (author); not yet run here"
+about = "El1xr 8359216 (GPL-3.0): VIctory tuned by Bone/Nevaa: 23.1-25.7 fps at 4K on an RTX 5090, playable in the open world (author); not yet run here"
 upstream = "https://github.com/kylepelham/El1xr"
 updated = "2026-11-29 07:22"   # the pinned upstream commit's date (scripts/runtime-info.py)
 stars = 32   # GitHub stars when last checked
@@ -2336,7 +2336,7 @@ rs = "H"
 dpad = "Arrows"
 view = "Tab"
 menu = "Esc"
-=== klbf 24817d3c7e0f9951704c4679599d46f121d54949
+=== klbf 7c80cd493417690605661664e1e9d0aadb8ea915
 # Neonbridge launcher spec for vendor/klbf: PastiiJay's KLBF Lab, a victory/victory-fork
 # build vendored clean. Build, pre-build and run settings are its README.md "Run"
 # (README.md:116-160). Its claim: new game to free roam, 77 minutes without a crash,
@@ -2345,7 +2345,7 @@ name = "klbf"
 fork = "victory-fork"
 gpu = "AMD"   # the card it is tuned for (README "Tuned for"; the picker's filter)
 rank = 7   # i95 rank: score 67.5 by PortWatch VI's formula (from the author's report; scripts/rank.py)
-about = "KLBF Lab 24817d3 (GPL-3.0): 14.0 fps average over 37 minutes of play, player in control through the prologue (77 min on an earlier build), RX 9070 XT; not yet run here"
+about = "KLBF Lab 7c80cd4 (GPL-3.0): 14.0 fps average over 37 minutes of play, player in control through the prologue (77 min on an earlier build), RX 9070 XT; not yet run here"
 upstream = "https://github.com/PastiiJay/klbf-lab"
 updated = "2026-11-29 07:36"   # the pinned upstream commit's date (scripts/runtime-info.py)
 stars = 386   # GitHub stars when last checked
@@ -3941,47 +3941,6 @@ rs = "H"
 dpad = "Arrows"
 view = "Tab"
 menu = "Esc"
-=== nvoptimized ba1111436e369940fed19dfdba94cbbc53f892eb
-# Neonbridge launcher spec for vendor/nvoptimized: check6960's victory-nvidia-optimized, a trustno1-coder/VIctory-NVIDIA fork tuned on an RTX 4070 Ti SUPER.
-# Build is README.md:56-59 (RUSTFLAGS target-cpu=native); run is its recommended `victory.exe play <exe>` (README.md "Option 1", :74-78), which sets its own switches
-# (apps/victory/src/play.rs:47-105 SETTINGS; defaults Series X, 1440, DLSS Quality when Streamline is found, frame generation ready but off, no fps cap: :124-156).
-# Streamline: play.rs:211-214 reads VICTORY_STREAMLINE_DIR; the setup step below fills it. Without it, play runs with the title's own upscaling (:373-378).
-name = "nvoptimized"
-fork = "VIctory"
-gpu = "NVIDIA RTX 4070 Ti SUPER"   # the card it is tuned for (README.md:11; the picker's filter)
-rank = 43   # i95 rank: score 59.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
-about = "victory-nvidia-optimized ba11114 (GPL-3.0): a VIctory-NVIDIA fork tuned on an RTX 4070 Ti SUPER 16 GB: about 20 fps rendered in the open world (18-22 typical, 17-21 in heavy daytime scenes), 40-50 shown with 2x DLSS frame generation, no 50 ms+ shader hitches once cached (author); not yet run here"
-upstream = "https://github.com/check6960/victory-nvidia-optimized"
-updated = "2026-11-28 03:20"   # the pinned upstream commit's date (scripts/runtime-info.py)
-stars = 144   # GitHub stars when last checked
-build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # README.md:59 (+--locked)
-build_env = ["RUSTFLAGS=-C target-cpu=native"]   # README.md:58
-exe = "target/release/victory.exe"   # README.md:70
-diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # play-foxhound.ps1 -Build diag
-diag_exe = "target/diag/victory.exe"
-cwd = "."
-run = ["play", "{game_exe}"]   # README.md:77
-prewarm = ["preload", "{game}"]   # apps/victory/src/main.rs:300 Preload (README.md:99 -Preload)
-watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml members
-game_env = "VICTORY_GAME_DIR"
-cache_env = "VICTORY_CACHE_DIR"
-agility = true   # apps/victory/src/main.rs:49: D3D12SDKVersion 614
-
-# NVIDIA Streamline SDK v2.14.16 (the version its get-nvidia-sdks.ps1 fetches) from NVIDIA-RTX/Streamline releases, its bin\x64 into %LOCALAPPDATA%\6ixpack\streamline (as vendor/foxhound; not shipped: NVIDIA licence)
-setup = [
-  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA '6ixpack\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
-]
-
-# `victory play`'s own switches (play.rs:124-156; README.md:99)
-preset_framegen = ["--framegen=2"]   # README.md:11-12: its measured setting (DLSS + 2x frame generation)
-preset_series_s = ["--series-s"]
-preset_dlss_performance = ["--dlss=performance"]
-preset_1080to1440 = ["--res=1080to1440"]
-preset_30fps = ["--fps=30"]
-preset_no_dlss = ["--dlss=off"]
-
-[env]
-VICTORY_STREAMLINE_DIR = "%LOCALAPPDATA%\\6ixpack\\streamline"   # i95: where the setup step puts NVIDIA Streamline (play.rs:211-214); missing there = no DLSS
 === peppa 14d8e9dafddb77cbdc61429709fb191ec05d16b7
 name = "peppa"
 fork = "playablegames-peppa"
@@ -4800,29 +4759,6 @@ VICTORY_OVERLAY = "hidden"   # :137 (Ctrl+Alt+0 shows the switch box)
 VICTORY_PATCH = "0x28d0d60=31c0c3:ffc9f7c1f7ffffff0f94c0c3"   # :28 DefaultPatchSpec
 VICTORY_AUDIO = "off"   # :161 (Basic mode)
 # Not copied: VICTORY_LIVE_FILE and VICTORY_SKIP_PIPELINES (:54-55, 139-156) read rx580\live.txt and amd_skip.txt, which are not in the tree.
-=== rx580kz 79bab8c5c240b280eb81c7cb30286b8ec049f174
-# Neonbridge launcher spec for vendor/rx580kz: kauazaniboni's VIctory RX 580, a work log of VIctory on an RX 580 2048SP (no mesh shaders).
-# The repo holds three source trees (source/stable-src, source/gtxfallback, source/mangrove2203; README.md "Estrutura").
-# Build and env are its scripts/JOGAR.cmd -> scripts/run.cmd: the stable tree's release build (run.cmd:8) with one setting (run.cmd:7).
-# Its mesh -> compute fallback (source/gtxfallback, scripts/run-mesh580.cmd) is still crashing in the AMD compiler at prebuild (README.md "Caminho em teste"); not set up here.
-name = "rx580kz"
-fork = "VIctory"
-gpu = "AMD RX 580"   # the card it is for (README.md "O problema"; the picker's filter)
-rank = 100   # i95 rank: score 20.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
-about = "Victory-Rx580 79bab8c (GPL-3.0): a VIctory work log for the RX 580 2048SP (no mesh shaders): game logic, audio and input run but the picture stays black, about 2 fps; its mesh-to-compute fallback still crashes the AMD shader compiler (author); not yet run here"
-upstream = "https://github.com/kauazaniboni/Victory-Rx580"
-updated = "2026-11-25 22:58"   # the pinned upstream commit's date (scripts/runtime-info.py)
-stars = 1   # GitHub stars when last checked
-build = ["cargo", "build", "--locked", "--release", "-p", "victory", "--manifest-path", "source/stable-src/Cargo.toml"]   # run.cmd:8 runs target\release\victory.exe of the stable tree (README.md "Estrutura": source/stable-src)
-exe = "source/stable-src/target/release/victory.exe"   # run.cmd:8
-run = ["run", "{game_exe}", "--execute"]   # run.cmd:8 (no --console: Series X)
-watch = ["source/stable-src"]
-game_env = "VICTORY_GAME_DIR"   # config/victory.toml:4 game_dir
-cache_env = "VICTORY_CACHE_DIR"   # config/victory.toml:5 cache_dir
-agility = false   # source/stable-src/apps/victory/src has no D3D12SDKVersion export: the system's D3D12 is used
-
-[env]   # scripts/run.cmd:5-7
-VICTORY_CARD_BUFFERS_MIN_MB = "1"
 === scarlett3070 ae29c7b4f7725461d932d6f0e80ffebd831d6e7a
 # Launcher spec for vendor/scarlett3070: Yaekai's victory-scarlett-3070.
 # Build, run and env are its README and Play-Scarlett.cmd -> scripts/play-scarlett.ps1 (Play-VIctory.cmd -> preset_play_victory).
@@ -7049,13 +6985,13 @@ rs = "H"
 dpad = "Arrows"
 view = "Tab"
 menu = "Esc"
-=== xcl 7a572ab261595d5153076053baadc60fb10201b0
+=== xcl 70c4f9f0218908eda8561784ce35754d575c0a6a
 # Launcher spec for vendor/xcl: xcl-dev's XCL, a compatibility layer (not a VIctory fork). Build and run are its README.
 name = "xcl"
 fork = "XCL"
 gpu = "Any"   # README.md:222: any D3D12 GPU with Shader Model 6.6 and mesh shaders
 rank = 99
-about = "XCL 7a572ab (GPL-3.0): compatibility layer; starts in ~4 s, 30 fps in the menus, ~5 fps in the 3D world with its NVIDIA branch (RTX 5090), not playable yet; not yet run here"
+about = "XCL 70c4f9f (GPL-3.0): compatibility layer; starts in ~4 s, 30 fps in the menus, ~5 fps in the 3D world with its NVIDIA branch (RTX 5090), not playable yet; not yet run here"
 upstream = "https://github.com/xcl-dev/xcl"
 updated = "2026-11-29 07:21"   # the pinned upstream commit's date (scripts/runtime-info.py)
 stars = 8834   # GitHub stars when last checked

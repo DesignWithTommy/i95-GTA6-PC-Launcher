@@ -58,7 +58,6 @@ All of the VIctory forks build on [VIctory](https://github.com/Marvisak/VIctory)
 | `vendor/nvidia8gb` | [victory-nvidia-8gb](https://github.com/soldsawn/victory-nvidia-8gb) | soldsawn | GPL-3.0 |
 | `vendor/nvidiafg` | [VIctory-NVIDIA (pepezin-ai)](https://github.com/pepezin-ai/VIctory-NVIDIA) | pepezin-ai | GPL-3.0 |
 | `vendor/nvidiart` | [VIctory-NVIDIA-RT](https://github.com/Kemerd/VIctory-NVIDIA-RT) | Kemerd | GPL-3.0 |
-| `vendor/nvoptimized` | [victory-nvidia-optimized](https://github.com/check6960/victory-nvidia-optimized) | check6960 | GPL-3.0 |
 | `vendor/peppa` | [playablegames-peppa](https://github.com/Peppacodes/playablegames-peppa) | Peppacodes | GPL-3.0 |
 | `vendor/rdna` | [VIctory-RDNA](https://github.com/XaviFortes/VIctory-RDNA) | XaviFortes | GPL-3.0 |
 | `vendor/rdna4-9070xt` | [victory-rdna4-9070xt](https://github.com/ihlamur123/victory-rdna4-9070xt) | ihlamur123 | GPL-3.0 |
@@ -67,7 +66,6 @@ All of the VIctory forks build on [VIctory](https://github.com/Marvisak/VIctory)
 | `vendor/rtx3070-8gb` | [victory-rtx3070-8gb](https://github.com/giangero1/victory-rtx3070-8gb) | giangero1 | GPL-3.0 |
 | `vendor/rufflab` | [ruff-lab](https://github.com/LoverCatys/ruff-lab) | LoverCatys | GPL-3.0 |
 | `vendor/rx580` | [victory-rx580](https://github.com/bymsec/victory-rx580) | bymsec | GPL-3.0 |
-| `vendor/rx580kz` | [Victory-Rx580](https://github.com/kauazaniboni/Victory-Rx580) | kauazaniboni | GPL-3.0 |
 | `vendor/scarlett3070` | [victory-scarlett-3070](https://github.com/Yaekai/victory-scarlett-3070) | Yaekai | GPL-3.0 |
 | `vendor/scarlettport` | [ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort) | Ziggy (ZigZagBoi1), Vlad Bondarenko (vladbondarenko97), grooving6; its `runtime/victory` is the VIctory authors' and its `runtime/xcl` the xcl authors' | GPL-3.0-or-later; `runtime/xcl` GPL-2.0-only (its `LICENSE.md`) |
 | `vendor/skornuta` | [victory-fork](https://github.com/skornuta/victory-fork) | skornuta | GPL-3.0 |
