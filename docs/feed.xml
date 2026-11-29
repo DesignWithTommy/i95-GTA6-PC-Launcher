@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>VIctory-NVIDIA RT runs the game&#x27;s own ray tracing, XCL builds 64% fewer pipelines, and i95 drops its loader art</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds</link><guid isPermaLink="false">victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>i95 0.5.0 goes by one name, and Vilocity reports about 30 fps</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#i95-0-5-0-one-name-vilocity-reports-30-fps</link><guid isPermaLink="false">i95-0-5-0-one-name-vilocity-reports-30-fps</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Launcher
+
+One name: the old Neonbridge and 6ixpack names are gone. Settings are now I95_*, each runtime&#x27;s spec is I95.toml, and data lives in %LOCALAPPDATA%\i95.
+i95-own removed: the vendored TuxBox build and its debug and packaging options are gone, so the release zip is now 2.3 MB. Older releases were taken down.
+
+
+Speed
+
+Vilocity&#x27;s README now reports 25 to 33 fps, with 27.7 and 31.7 fps me</description></item><item><title>VIctory-NVIDIA RT runs the game&#x27;s own ray tracing, XCL builds 64% fewer pipelines, and i95 drops its loader art</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds</link><guid isPermaLink="false">victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Picture
 

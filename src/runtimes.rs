@@ -46,7 +46,7 @@
 //! {jobs} (cores - 1), {press} (<cache>\press.txt, emptied at each start).
 //! Settings apply in this order, the later winning: the toml's [env] and
 //! run, our environment, the preset, then each --set.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::error::Error;
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
@@ -77,7 +77,7 @@ pub fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
 }
 
 const GAME_EXE: &str = "game_scarlett_master.exe";
-pub const DEFAULT: &str = "scarlettport";
+pub const DEFAULT: &str = "vicetay";
 /// i95's own build: TuxBox's providers with i95's fixes and
 /// shader translator, vendored at vendor/i95-own.
 pub const TUXBOX: &str = "i95-own";
@@ -388,7 +388,7 @@ enum Value {
     Bool(bool),
 }
 
-#[derive(Default, Debug)]
+#[derive(Default, Debug, Clone)]
 struct Spec {
     keys: BTreeMap<String, Value>,
     env: Vec<(String, String)>,
@@ -542,7 +542,27 @@ fn strip_comment(v: &str) -> &str {
     v
 }
 
+/// Parsed specs by name, kept while the file's size and time stay the same: the
+/// picker asks each runtime's spec many times (rank, fork, title...), and 98
+/// files read for each row took the launcher 14 s to open.
+static SPECS: std::sync::Mutex<Option<HashMap<String, (std::time::SystemTime, u64, PathBuf, Spec)>>> = std::sync::Mutex::new(None);
+
 fn load(name: &str) -> Result<(PathBuf, Spec), Box<dyn Error>> {
+    let file = vendor().join(name).join("I95.toml");
+    let stamp = fs::metadata(&file).ok().and_then(|m| Some((m.modified().ok()?, m.len())));
+    if let Some((t, n)) = stamp
+        && let Some((_, _, root, spec)) = SPECS.lock().unwrap().as_ref().and_then(|m| m.get(name)).filter(|e| e.0 == t && e.1 == n)
+    {
+        return Ok((root.clone(), spec.clone()));
+    }
+    let (root, spec) = load_file(name)?;
+    if let Some((t, n)) = stamp {
+        SPECS.lock().unwrap().get_or_insert_with(HashMap::new).insert(name.to_owned(), (t, n, root.clone(), spec.clone()));
+    }
+    Ok((root, spec))
+}
+
+fn load_file(name: &str) -> Result<(PathBuf, Spec), Box<dyn Error>> {
     let dir = vendor().join(name);
     let file = dir.join("I95.toml");
     let text = fs::read_to_string(&file).map_err(|e| format!("runtime {name}: {} ({e}); `i95 --list` names the runtimes", file.display()))?;
@@ -794,7 +814,7 @@ fn rows() -> Vec<(String, String, Vec<String>)> {
 
 /// The runtime's about line from its toml ("<project> <hash>, <licence>").
 pub fn about(name: &str) -> String {
-    let a = rows().into_iter().find(|(n, _, _)| n == name).map(|(_, a, _)| a).unwrap_or_default();
+    let a = load(name).ok().and_then(|(_, s)| s.str("about").map(str::to_owned)).unwrap_or_default();
     // brcly's upstream TuxBox: its README says Windows play is not there yet.
     if name == "tuxbox" && name != TUXBOX && !a.is_empty() { format!("{a} · upstream: Windows compatibility in development") } else { a }
 }
