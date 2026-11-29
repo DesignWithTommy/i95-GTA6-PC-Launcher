@@ -1,12 +1,12 @@
 //! Controls overlay: once the game's window is up and the loading screen is
 //! gone, a topmost, click-through panel over its corner shows which key or
 //! mouse button plays which gamepad button, for the runtime that runs it. The
-//! map is each runtime's own: the [controls] table of its NEONBRIDGE.toml,
+//! map is each runtime's own: the [controls] table of its I95.toml,
 //! read from the leader's input code; tuxbox's is [`TUXBOX`].
 //!
 //! F1 shows or hides it, F2 hides it: keys no runtime's [controls] map uses
 //! (Esc is the victory family's Menu and xcl's B). Both are read without
-//! taking them from the game. NEONBRIDGE_CONTROLS=0: no overlay.
+//! taking them from the game. I95_CONTROLS=0: no overlay.
 
 use std::sync::Mutex;
 use windows_sys::core::BOOL;
@@ -36,7 +36,7 @@ pub const BUTTONS: [(&str, &str); 15] = [
     ("menu", "Menu"),
 ];
 
-/// TuxBox's keyboard and mouse pad (vendor/neonbridge-own/runtime/gameinput/src/
+/// TuxBox's keyboard and mouse pad (vendor/i95-own/runtime/gameinput/src/
 /// sample.rs, DesktopPad::merge: "MNZXCVIKJLQE" on Menu, View, A, B, X, Y,
 /// D-pad up, down, left, right, LB, RB; Enter and the left mouse button also
 /// A, Esc also B; R or the right mouse button LT, F or right+left mouse RT;
@@ -86,12 +86,12 @@ fn wide(s: &str) -> Vec<u16> {
 /// Shows the overlay over the windows of process `exe` for the rest of the
 /// run, with `rows` (pad label, keys) under the title `runtime`.
 pub fn show(runtime: &str, exe: &std::path::Path, rows: Vec<(String, String)>) {
-    if std::env::var("NEONBRIDGE_CONTROLS").is_ok_and(|v| v.trim() == "0") || rows.is_empty() {
+    if std::env::var("I95_CONTROLS").is_ok_and(|v| v.trim() == "0") || rows.is_empty() {
         return;
     }
     let Some(name) = exe.file_name().map(|n| n.to_string_lossy().to_lowercase()) else { return };
     *PANEL.lock().unwrap_or_else(|e| e.into_inner()) = Some(Panel { title: format!("Controls: {runtime}"), rows });
-    let _ = std::thread::Builder::new().name("neonbridge controls".into()).spawn(move || run(name));
+    let _ = std::thread::Builder::new().name("i95 controls".into()).spawn(move || run(name));
 }
 
 /// `--controls-preview <runtime>`: the overlay over a plain 1280x720 window
@@ -144,7 +144,7 @@ pub fn preview(runtime: &str, rows: Vec<(String, String)>) {
     }
 }
 
-/// The rows of a NEONBRIDGE.toml [controls] table, in [`BUTTONS`] order.
+/// The rows of a I95.toml [controls] table, in [`BUTTONS`] order.
 pub fn rows(get: impl Fn(&str) -> Option<String>) -> Vec<(String, String)> {
     BUTTONS.iter().filter_map(|(k, label)| get(k).map(|v| ((*label).to_owned(), v))).collect()
 }

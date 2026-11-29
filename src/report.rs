@@ -177,7 +177,7 @@ pub fn parse_fps(line: &str) -> Option<f32> {
     n.parse().ok()
 }
 
-/// i95: `neonbridge --report [--runtime <name>]`: the machine, the runtime and its
+/// i95: `i95 --report [--runtime <name>]`: the machine, the runtime and its
 /// last run (frame-rate summary and the last 200 log lines, user name and folders scrubbed),
 /// opened as a prefilled GitHub issue in the browser. Nothing is sent until the user submits it.
 pub fn open(runtime: &str, game: Option<&std::path::Path>) {
@@ -187,7 +187,7 @@ pub fn open(runtime: &str, game: Option<&std::path::Path>) {
     let tail = lines[lines.len().saturating_sub(200)..].join("\n");
     let game_s = game.map(|g| g.display().to_string()).unwrap_or_default();
     let pack = crate::runtimes::pack_dir().display().to_string();
-    let folders = [(game_s.as_str(), "<game>"), (pack.as_str(), "<6ixpack>")];
+    let folders = [(game_s.as_str(), "<game>"), (pack.as_str(), "<i95>")];
     let mut fields = vec![
         ("gpu", format!("{} (driver {})", s.gpu, s.driver)),
         ("cpu", s.cpu.clone()),
@@ -213,7 +213,7 @@ pub fn open(runtime: &str, game: Option<&std::path::Path>) {
         url = issue_url(&fields);
         println!("[report] full report written to {}", file.display());
     }
-    if std::env::var("NEONBRIDGE_REPORT_PRINT").is_ok_and(|v| v.trim() == "1") {
+    if std::env::var("I95_REPORT_PRINT").is_ok_and(|v| v.trim() == "1") {
         println!("{url}");
         return;
     }

@@ -1,20 +1,20 @@
 //! Build tools a runtime needs (Rust, Visual Studio Build Tools' x64 C++, .NET
 //! SDK, Python), installed with winget after the person's yes in the picker.
-//! The picker's Install... button gets a `neonbridge:winget:<id>` page for each;
+//! The picker's Install... button gets a `i95:winget:<id>` page for each;
 //! without winget, the tool's own download page opens instead.
 
 use std::path::{Path, PathBuf};
 
-pub const RUST: &str = "neonbridge:winget:Rustlang.Rustup";
-pub const MSVC: &str = "neonbridge:winget:Microsoft.VisualStudio.2022.BuildTools";
-pub const PYTHON: &str = "neonbridge:winget:Python.Python.3.12";
-pub const DOTNET8: &str = "neonbridge:winget:Microsoft.DotNet.SDK.8";
-pub const DOTNET9: &str = "neonbridge:winget:Microsoft.DotNet.SDK.9";
-pub const DOTNET10: &str = "neonbridge:winget:Microsoft.DotNet.SDK.10";
+pub const RUST: &str = "i95:winget:Rustlang.Rustup";
+pub const MSVC: &str = "i95:winget:Microsoft.VisualStudio.2022.BuildTools";
+pub const PYTHON: &str = "i95:winget:Python.Python.3.12";
+pub const DOTNET8: &str = "i95:winget:Microsoft.DotNet.SDK.8";
+pub const DOTNET9: &str = "i95:winget:Microsoft.DotNet.SDK.9";
+pub const DOTNET10: &str = "i95:winget:Microsoft.DotNet.SDK.10";
 
 /// The winget id behind a picker page, if it is one.
 pub fn winget_id(page: &str) -> Option<&str> {
-    page.strip_prefix("neonbridge:winget:")
+    page.strip_prefix("i95:winget:")
 }
 
 /// The tool's name for a person and its download page (the fallback).

@@ -24,7 +24,7 @@ cr = root / "docs/CREDITS.md"
 c = cr.read_text(encoding="utf-8")
 add = []
 for d in sorted((root / "vendor").iterdir()):
-    t = d / "NEONBRIDGE.toml"
+    t = d / "I95.toml"
     if not t.exists():
         continue
     m = re.search(r'^upstream = "https://github\.com/([^/"]+)/([^/"]+)', t.read_text(encoding="utf-8"), re.M)

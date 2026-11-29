@@ -1,5 +1,5 @@
-//! One launcher for every leader's working emulator. NEONBRIDGE_RUNTIME=<name>
-//! (or --runtime <name>) picks vendor/<name>, whose NEONBRIDGE.toml says how
+//! One launcher for every leader's working emulator. I95_RUNTIME=<name>
+//! (or --runtime <name>) picks vendor/<name>, whose I95.toml says how
 //! to build, start and configure it; the default is scarlettport, and
 //! `tuxbox` is the TuxBox provider path in main.rs. `--list` prints them.
 //!
@@ -7,9 +7,9 @@
 //! runtime.rs, scripts/setup-victory.ps1 and play-victory.ps1; credit to its
 //! authors): the tree is built when its exe is older than its sources, then
 //! run from the exe's folder with the toml's env plus the game folder, the
-//! cache (%LOCALAPPDATA%\6ixpack\<name>\cache) and, when asked, the D3D12
-//! Agility SDK (NEONBRIDGE_AGILITY_DIR, default
-//! %LOCALAPPDATA%\6ixpack\agility-1.614.1, the official NuGet package's x64
+//! cache (%LOCALAPPDATA%\i95\<name>\cache) and, when asked, the D3D12
+//! Agility SDK (I95_AGILITY_DIR, default
+//! %LOCALAPPDATA%\i95\agility-1.614.1, the official NuGet package's x64
 //! DLLs) copied to <exe dir>\D3D12. An env var already set in ours wins.
 //!
 //! Logging keeps run.sh's contract: stdout and stderr go to --log, and each
@@ -18,7 +18,7 @@
 //! counted by a "frame times: N frames" line (VIctory's frame log), else the
 //! fps lines' estimate.
 //!
-//! NEONBRIDGE.toml: flat keys and one [env] table; values are "strings",
+//! I95.toml: flat keys and one [env] table; values are "strings",
 //! ["string", "arrays"] or true/false.
 //!   name, about                  what --list prints
 //!   build = [..]                 run in vendor/<name> when the exe is stale
@@ -38,7 +38,7 @@
 //!   preset_<name> = ["KEY=VALUE", "--flag=VALUE"]   picked with --preset
 //!   default_preset = "<name>"    the leader's own launcher settings, applied
 //!                                when a run names no --preset and no --set
-//!                                (NEONBRIDGE_AUTHOR_DEFAULTS=0: never)
+//!                                (I95_AUTHOR_DEFAULTS=0: never)
 //!   setup = ["name: command [asks first: download]", ..]  `--setup <runtime>`
 //!                                runs each command in vendor/<name>; a step
 //!                                marked "asks first" waits for a typed yes
@@ -79,41 +79,41 @@ pub fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
 const GAME_EXE: &str = "game_scarlett_master.exe";
 pub const DEFAULT: &str = "scarlettport";
 /// i95's own build: TuxBox's providers with i95's fixes and
-/// shader translator, vendored at vendor/neonbridge-own.
-pub const TUXBOX: &str = "neonbridge-own";
+/// shader translator, vendored at vendor/i95-own.
+pub const TUXBOX: &str = "i95-own";
 /// Its old id, still taken for one release while no vendor/tuxbox runtime
-/// (the clean brcly/TuxBox) has a NEONBRIDGE.toml of its own.
+/// (the clean brcly/TuxBox) has a I95.toml of its own.
 const OLD_OWN: &str = "tuxbox";
 
-/// --runtime, else NEONBRIDGE_RUNTIME, else scarlettport.
+/// --runtime, else I95_RUNTIME, else scarlettport.
 pub fn name(arg: Option<&str>) -> String {
     arg.map(str::to_owned)
-        .or_else(|| std::env::var("NEONBRIDGE_RUNTIME").ok())
+        .or_else(|| std::env::var("I95_RUNTIME").ok())
         .map(|v| v.trim().to_ascii_lowercase())
         .filter(|v| !v.is_empty())
         .map(|v| alias(&v))
         .unwrap_or_else(|| DEFAULT.into())
 }
 
-/// `tuxbox` meant i95's own build until it was renamed neonbridge-own.
+/// `tuxbox` meant i95's own build until it was renamed i95-own.
 pub fn alias(name: &str) -> String {
-    if name == OLD_OWN && !vendor().join(OLD_OWN).join("NEONBRIDGE.toml").is_file() {
+    if name == OLD_OWN && !vendor().join(OLD_OWN).join("I95.toml").is_file() {
         println!("[launch] runtime {OLD_OWN} is now {TUXBOX}; the old name works for this release only");
         return TUXBOX.to_owned();
     }
     name.to_owned()
 }
 
-/// NEONBRIDGE_VENDOR, else the vendor folder beside i95.exe (a
+/// I95_VENDOR, else the vendor folder beside i95.exe (a
 /// release, `--package`), else the checkout it was built from.
 pub fn vendor() -> PathBuf {
-    std::env::var_os("NEONBRIDGE_VENDOR").map(PathBuf::from)
+    std::env::var_os("I95_VENDOR").map(PathBuf::from)
         .or_else(|| std::env::current_exe().ok()?.parent().map(|d| d.join("vendor")).filter(|v| v.is_dir()))
         .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor"))
 }
 
 /// `--package`: every vendor/<name> runtime built (its patches applied for
-/// the build) and laid out in `<stage>/vendor/<name>`: its NEONBRIDGE.toml,
+/// the build) and laid out in `<stage>/vendor/<name>`: its I95.toml,
 /// its exe at the same relative path (so the toml finds it, and the release
 /// never rebuilds: no sources, nothing stale), its LICENSE and UPSTREAM.
 /// The Agility DLLs are not shipped: the toml's setup step stages them.
@@ -173,7 +173,7 @@ pub fn package(stage: &Path) -> Result<(Vec<String>, Vec<(String, String)>), Box
         let dir = vendor().join(&name);
         let to = stage.join("vendor").join(&name);
         fs::create_dir_all(&to)?;
-        for f in ["NEONBRIDGE.toml", "LICENSE", "LICENSE.md", "UPSTREAM", "VENDORED.md"] {
+        for f in ["I95.toml", "LICENSE", "LICENSE.md", "UPSTREAM", "VENDORED.md"] {
             if dir.join(f).is_file() {
                 fs::copy(dir.join(f), to.join(f))?;
             }
@@ -284,7 +284,7 @@ pub fn missing(name: &str) -> Option<(String, Vec<&'static str>)> {
             _ => crate::tools::DOTNET10,
         });
         // Five Star's build also links the PC GDK (its toml's build step says so).
-        if fs::read_to_string(root.join("NEONBRIDGE.toml")).is_ok_and(|t| t.contains("GDK")) {
+        if fs::read_to_string(root.join("I95.toml")).is_ok_and(|t| t.contains("GDK")) {
             pages.push("https://learn.microsoft.com/gaming/gdk/");
         }
     }
@@ -303,12 +303,12 @@ pub fn missing(name: &str) -> Option<(String, Vec<&'static str>)> {
 }
 
 /// The PC GDK release i95 fetches (with the user's yes) from
-/// github.com/microsoft/GDK into %LOCALAPPDATA%\6ixpack\gdk\<version> and
+/// github.com/microsoft/GDK into %LOCALAPPDATA%\i95\gdk\<version> and
 /// installs with its own setup. Never committed.
 pub const GDK_VERSION: &str = "2610.0.9661";
 pub const GDK_URL: &str = "https://github.com/microsoft/GDK/releases/download/October-2026-v2610.0.9661/GDK_2610.0.9661.zip";
 /// The picker's Install... page for it: a confirm-then-download, not a web page.
-pub const GDK_DOWNLOAD: &str = "neonbridge:gdk";
+pub const GDK_DOWNLOAD: &str = "i95:gdk";
 
 pub fn gdk_dir() -> PathBuf {
     crate::data_dir().join("gdk").join(GDK_VERSION)
@@ -365,7 +365,7 @@ pub fn fetch_gdk() -> Result<(), String> {
 
 /// The tree's toml says its build links the PC GDK (Five Star: xgameruntime.lib).
 fn needs_gdk(root: &Path) -> bool {
-    fs::read_to_string(root.join("NEONBRIDGE.toml")).is_ok_and(|t| t.contains("GDK"))
+    fs::read_to_string(root.join("I95.toml")).is_ok_and(|t| t.contains("GDK"))
 }
 
 /// The PC GDK is installed: its GameDK / GameDKLatest variables, or its
@@ -544,8 +544,8 @@ fn strip_comment(v: &str) -> &str {
 
 fn load(name: &str) -> Result<(PathBuf, Spec), Box<dyn Error>> {
     let dir = vendor().join(name);
-    let file = dir.join("NEONBRIDGE.toml");
-    let text = fs::read_to_string(&file).map_err(|e| format!("runtime {name}: {} ({e}); `neonbridge --list` names the runtimes", file.display()))?;
+    let file = dir.join("I95.toml");
+    let text = fs::read_to_string(&file).map_err(|e| format!("runtime {name}: {} ({e}); `i95 --list` names the runtimes", file.display()))?;
     let spec = parse(&text).map_err(|e| format!("{}: {e}", file.display()))?;
     let exes: Vec<&str> = ["exe", "diag_exe"].iter().filter_map(|k| spec.str(k)).collect();
     let root = crate::fetch::source(name, &dir, &exes);
@@ -594,7 +594,7 @@ fn current(key: &str, spec: &Spec, sets: &[(String, String)]) -> Option<String> 
 fn settings(spec: &Spec, preset: Option<&str>, sets: &[String]) -> Result<Vec<(String, String)>, String> {
     let mut out = Vec::new();
     // No choice made: the leader's own launcher defaults (default_preset).
-    let author = (preset.is_none() && sets.is_empty() && std::env::var("NEONBRIDGE_AUTHOR_DEFAULTS").map_or(true, |v| v.trim() != "0"))
+    let author = (preset.is_none() && sets.is_empty() && std::env::var("I95_AUTHOR_DEFAULTS").map_or(true, |v| v.trim() != "0"))
         .then(|| spec.str("default_preset")).flatten();
     if let Some(p) = preset.or(author) {
         let list = spec.list(&format!("preset_{p}")).ok_or_else(|| {
@@ -625,7 +625,7 @@ fn settings(spec: &Spec, preset: Option<&str>, sets: &[String]) -> Result<Vec<(S
 /// `--list <runtime>`: its options, defaults and the values a run would use.
 pub fn list_runtime(name: &str, preset: Option<&str>, sets: &[String]) -> Result<(), Box<dyn Error>> {
     if name == TUXBOX {
-        println!("{TUXBOX}: i95's own build, the TuxBox providers with i95's fixes (vendor/neonbridge-own), staged into the game folder; its options: neonbridge --runtime {TUXBOX} --help");
+        println!("{TUXBOX}: i95's own build, the TuxBox providers with i95's fixes (vendor/i95-own), staged into the game folder; its options: i95 --runtime {TUXBOX} --help");
         return Ok(());
     }
     let (root, spec) = load(name)?;
@@ -647,7 +647,7 @@ pub fn list_runtime(name: &str, preset: Option<&str>, sets: &[String]) -> Result
         keys.push(o.key);
     }
     for (k, v) in spec.env.iter().filter(|(k, _)| !keys.contains(k)) {
-        println!("    {k:<34} = {:<10} (set by its NEONBRIDGE.toml, was {v})", current(k, &spec, &sets).unwrap_or_default());
+        println!("    {k:<34} = {:<10} (set by its I95.toml, was {v})", current(k, &spec, &sets).unwrap_or_default());
     }
     for step in spec.list("setup").unwrap_or_default() {
         println!("  setup (--setup {name}): {step}");
@@ -660,13 +660,13 @@ pub fn list_runtime(name: &str, preset: Option<&str>, sets: &[String]) -> Result
 pub fn setup(name: &str) -> Result<(), Box<dyn Error>> {
     let (root, spec) = load(name)?;
     let steps = spec.list("setup").unwrap_or_default();
-    // {game}: NEONBRIDGE_GAME, else the picker's last game folder. {exe}: the toml's exe.
-    let game = std::env::var_os("NEONBRIDGE_GAME").map(PathBuf::from).or_else(|| {
+    // {game}: I95_GAME, else the picker's last game folder. {exe}: the toml's exe.
+    let game = std::env::var_os("I95_GAME").map(PathBuf::from).or_else(|| {
         let f = pack_dir().join("last_game.txt");
         fs::read_to_string(f).ok().map(|t| PathBuf::from(t.trim())).filter(|p| p.is_dir())
     });
     if steps.is_empty() {
-        println!("[launch] {name}: its NEONBRIDGE.toml has no setup steps");
+        println!("[launch] {name}: its I95.toml has no setup steps");
     }
     let ask = |mark: &str| {
         print!("[setup] {mark}. Run it? Type yes to run, anything else skips: ");
@@ -687,14 +687,14 @@ fn run_steps(name: &str, root: &Path, spec: &Spec, game: Option<&Path>, ask: &dy
     for step in steps {
         let (title, rest) = step.split_once(": ").unwrap_or(("step", step));
         if rest.contains("{game}") && game.is_none() {
-            return Err(format!("setup {name}: {title} needs the game folder: pick it in the launcher first, or set NEONBRIDGE_GAME").into());
+            return Err(format!("setup {name}: {title} needs the game folder: pick it in the launcher first, or set I95_GAME").into());
         }
         let rest = rest.replace("{game}", &game.as_ref().map(|g| g.display().to_string()).unwrap_or_default());
         let rest = rest.replace("{exe}", &exe.as_ref().map(|e| e.display().to_string()).unwrap_or_default());
-        // Steps that write under %LOCALAPPDATA%\6ixpack (Streamline, Agility) follow the
+        // Steps that write under %LOCALAPPDATA%\i95 (Streamline, Agility) follow the
         // chosen output folder, where the runtime's env (expand_env) then looks for them.
         let pack = pack_dir().display().to_string();
-        let rest = rest.replace("$env:LOCALAPPDATA '6ixpack\\", &format!("'{pack}' '")).replace("$env:LOCALAPPDATA\\6ixpack", "$env:NEONBRIDGE_PACK");
+        let rest = rest.replace("$env:LOCALAPPDATA 'i95\\", &format!("'{pack}' '")).replace("$env:LOCALAPPDATA\\i95", "$env:I95_PACK");
         let rest = rest.as_str();
         // The mark is the last " [...]" closing the line; a " [" inside the command stays in it.
         let (command, mark) = rest.trim_end().strip_suffix(']').and_then(|r| r.rsplit_once(" [")).filter(|(_, m)| m.contains("asks first") || m.contains("diagnostics")).map_or((rest.trim(), ""), |(c, m)| (c.trim(), m));
@@ -714,9 +714,9 @@ fn run_steps(name: &str, root: &Path, spec: &Spec, game: Option<&Path>, ask: &dy
             Some(rest) => format!("{} {rest}", python()?.join(" ")),
             None => command.to_owned(),
         };
-        // NEONBRIDGE_PACK, not the path itself: PowerShell keeps a variable's
+        // I95_PACK, not the path itself: PowerShell keeps a variable's
         // spaces (C:\Users\John Smith) inside one argument.
-        let status = shell(&command).current_dir(&root).env("NEONBRIDGE_PACK", pack_dir()).status()?;
+        let status = shell(&command).current_dir(&root).env("I95_PACK", pack_dir()).status()?;
         if !status.success() {
             return Err(format!("setup {name}: {title} failed ({status})").into());
         }
@@ -729,10 +729,10 @@ fn run_steps(name: &str, root: &Path, spec: &Spec, game: Option<&Path>, ask: &dy
 /// game folder changes (setup-stamp.txt in its cache records both). Steps
 /// that ask first (downloads, hours-long preparation) get a Yes/No box. A
 /// failed step is logged and tried again next launch; the launch goes on.
-/// NEONBRIDGE_AUTO_SETUP=0 leaves setup to --setup.
+/// I95_AUTO_SETUP=0 leaves setup to --setup.
 fn auto_setup(name: &str, root: &Path, spec: &Spec, game: &Path) {
     let Some(steps) = spec.list("setup").filter(|s| !s.is_empty()) else { return };
-    if std::env::var("NEONBRIDGE_AUTO_SETUP").is_ok_and(|v| v.trim() == "0") {
+    if std::env::var("I95_AUTO_SETUP").is_ok_and(|v| v.trim() == "0") {
         return;
     }
     let stamp = cache(name).join("setup-stamp.txt");
@@ -776,9 +776,9 @@ fn auto_setup(name: &str, root: &Path, spec: &Spec, game: &Path) {
     }
 }
 
-/// (name, about, presets) of tuxbox and every vendor/<name>/NEONBRIDGE.toml.
+/// (name, about, presets) of tuxbox and every vendor/<name>/I95.toml.
 fn rows() -> Vec<(String, String, Vec<String>)> {
-    let mut rows = vec![(TUXBOX.to_owned(), "i95's own build: the TuxBox providers with i95's fixes (vendor/neonbridge-own), staged into the game folder".to_owned(), Vec::new())];
+    let mut rows = vec![(TUXBOX.to_owned(), "i95's own build: the TuxBox providers with i95's fixes (vendor/i95-own), staged into the game folder".to_owned(), Vec::new())];
     if let Ok(dir) = fs::read_dir(vendor()) {
         for e in dir.flatten() {
             let n = e.file_name().to_string_lossy().into_owned();
@@ -821,13 +821,13 @@ pub fn presets(name: &str) -> Vec<String> {
     rows().into_iter().find(|(n, _, _)| n == name).map(|(_, _, p)| p).unwrap_or_default()
 }
 
-/// `--list`: every vendor/<name>/NEONBRIDGE.toml, and tuxbox.
+/// `--list`: every vendor/<name>/I95.toml, and tuxbox.
 pub fn list() {
     let chosen = name(None);
     for (n, about, _) in rows() {
         println!("{} {n:<14} {about}", if n == chosen { "*" } else { " " });
     }
-    println!("(--runtime <name> or NEONBRIDGE_RUNTIME=<name>; default {DEFAULT}; --list <name> for its options)");
+    println!("(--runtime <name> or I95_RUNTIME=<name>; default {DEFAULT}; --list <name> for its options)");
 }
 
 fn newest(path: &Path, best: &mut SystemTime) {
@@ -856,11 +856,11 @@ fn stale(root: &Path, spec: &Spec, exe: &Path) -> bool {
 }
 /// Diagnostics builds for every runtime.
 /// Diagnostics builds, on by default for every runtime (the user's rule);
-/// Off by default; NEONBRIDGE_DIAG=1 or the picker's Diagnostics box turns them on. A tree
+/// Off by default; I95_DIAG=1 or the picker's Diagnostics box turns them on. A tree
 /// builds with its toml's `diag` line, else (victory family) with its
 /// `diagnostics` cargo feature, and runs with VICTORY_D3D12_DRED=1.
 pub fn diag() -> bool {
-    std::env::var("NEONBRIDGE_DIAG").map_or(false, |v| v.trim() == "1")
+    std::env::var("I95_DIAG").map_or(false, |v| v.trim() == "1")
 }
 
 /// Under [`diag`], a victory tree whose app has a `diagnostics` feature and
@@ -921,20 +921,20 @@ fn diag_build(name: &str, root: &Path, spec: &Spec, cmd: &[String], exe: &Path) 
     Some((line, to.clone(), to.join(rel)))
 }
 
-/// Builds the tree when its exe is stale. NEONBRIDGE_BUILD=0 never builds.
+/// Builds the tree when its exe is stale. I95_BUILD=0 never builds.
 fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>> {
     crate::fetch::ensure(name, &vendor().join(name), root, spec.str("upstream"))?;
     crate::fetch::shader_key_patch(name, root);
-    let exe = root.join(spec.str("exe").ok_or_else(|| format!("runtime {name}: NEONBRIDGE.toml names no exe"))?);
+    let exe = root.join(spec.str("exe").ok_or_else(|| format!("runtime {name}: I95.toml names no exe"))?);
     let line = spec.list("build").map(<[String]>::to_vec).unwrap_or_default();
     let (line, target, exe) = match diag_build(name, root, spec, &line, &exe) {
         Some((l, t, e)) => {
-            println!("[launch] {name}: diagnostics build ({}) -> {} (the Diagnostics box or NEONBRIDGE_DIAG=1)", l.join(" "), e.display());
+            println!("[launch] {name}: diagnostics build ({}) -> {} (the Diagnostics box or I95_DIAG=1)", l.join(" "), e.display());
             (l, Some(t).filter(|t| !t.as_os_str().is_empty()), e)
         }
         None => (line, None, exe),
     };
-    let never = std::env::var("NEONBRIDGE_BUILD").is_ok_and(|v| v.trim() == "0");
+    let never = std::env::var("I95_BUILD").is_ok_and(|v| v.trim() == "0");
     let rekey = crate::shaderkey::needs_build(root, &exe);
     // No sources here (vendor/<name> with only its built exe): run that exe.
     // Most forks key their shader cache on the exe's bytes, so a rebuild
@@ -963,9 +963,9 @@ fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>
         return Ok(exe);
     }
     if never || (!rekey && stamp.is_none() && !stale(root, spec, &exe)) {
-        return if exe.is_file() { Ok(exe) } else { Err(format!("runtime {name}: {} is missing (NEONBRIDGE_BUILD=0)", exe.display()).into()) };
+        return if exe.is_file() { Ok(exe) } else { Err(format!("runtime {name}: {} is missing (I95_BUILD=0)", exe.display()).into()) };
     }
-    let cmd = Some(line.as_slice()).filter(|c| !c.is_empty()).ok_or_else(|| format!("runtime {name}: {} is stale and NEONBRIDGE.toml names no build", exe.display()))?;
+    let cmd = Some(line.as_slice()).filter(|c| !c.is_empty()).ok_or_else(|| format!("runtime {name}: {} is stale and I95.toml names no build", exe.display()))?;
     prerequisite(root, spec).map_err(|e| format!("runtime {name} {e}"))?;
     // `prebuild`: the author's steps the build itself needs (DexNom's
     // Initialize-FormatTables.ps1 fetches a file its sources include_bytes!),
@@ -1038,10 +1038,10 @@ fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>
 /// (`HEAD:./`), its uncommitted changes and untracked files, its rt patch,
 /// the build line and the target folder. Taken with the patch reverted, so
 /// it never sees our own edits. None (outside git, a release) falls back to
-/// the mtime check. NEONBRIDGE_BUILD_STAMP=0 turns it off.
+/// the mtime check. I95_BUILD_STAMP=0 turns it off.
 fn build_stamp(name: &str, root: &Path, line: &[String], target: Option<&Path>) -> Option<String> {
     use sha2::{Digest, Sha256};
-    if std::env::var("NEONBRIDGE_BUILD_STAMP").as_deref() == Ok("0") {
+    if std::env::var("I95_BUILD_STAMP").as_deref() == Ok("0") {
         return None;
     }
     let git = |args: &[&str]| -> Option<Vec<u8>> {
@@ -1058,7 +1058,7 @@ fn build_stamp(name: &str, root: &Path, line: &[String], target: Option<&Path>) 
         h.update(&p);
     }
     if crate::shaderkey::on() && !crate::shaderkey::files(root).is_empty() {
-        h.update(b"shader key from neonbridge-key.bin v2");
+        h.update(b"shader key from i95-key.bin v2");
     }
     h.update(line.join("\x1f").as_bytes());
     if let Some(t) = target {
@@ -1130,10 +1130,10 @@ fn interpreter(cmd: &[String]) -> Result<Vec<String>, String> {
 /// A Python build (upstream TuxBox's build.py) runs in an x64 Visual Studio
 /// developer environment (vcvars64 via vswhere, as i95's own build
 /// does) with the dxc i95 finds (shaders::find_dxc) first on PATH, so
-/// choosing the game folder is all it needs. NEONBRIDGE_BUILD_VCVARS=0 runs
+/// choosing the game folder is all it needs. I95_BUILD_VCVARS=0 runs
 /// it in the launcher's own environment.
 fn build_env(name: &str, c: &mut Command) -> Result<(), String> {
-    if std::env::var("NEONBRIDGE_BUILD_VCVARS").as_deref() == Ok("0") {
+    if std::env::var("I95_BUILD_VCVARS").as_deref() == Ok("0") {
         return Ok(());
     }
     let mut env = crate::msvc_env().map_err(|e| format!("runtime {name}: its build needs the Visual Studio x64 C++ tools: {e}"))?;
@@ -1176,13 +1176,13 @@ fn starter(name: &str, root: &Path, spec: &Spec, program: &Path) -> Result<Comma
 /// shell, another fork's script) would change how a runtime runs: cleared,
 /// as VIctory-7900XTX's scripts/play.ps1:32-35 does, keeping the four
 /// places. The spec's [env] and presets are set after this.
-/// NEONBRIDGE_KEEP_ENV=1 keeps them.
+/// I95_KEEP_ENV=1 keeps them.
 fn clear_leftovers(c: &mut Command) {
     static SAID: std::sync::Once = std::sync::Once::new();
     let gone = leftovers();
     SAID.call_once(|| {
         for n in &gone {
-            println!("[launch] leftover {} cleared (NEONBRIDGE_KEEP_ENV=1 keeps it)", n.to_string_lossy());
+            println!("[launch] leftover {} cleared (I95_KEEP_ENV=1 keeps it)", n.to_string_lossy());
         }
     });
     for k in gone {
@@ -1192,8 +1192,8 @@ fn clear_leftovers(c: &mut Command) {
 
 /// The VICTORY_* variables [`clear_leftovers`] takes out of a runtime's environment.
 fn leftovers() -> Vec<std::ffi::OsString> {
-    // Kept by default; NEONBRIDGE_KEEP_ENV=0 clears them.
-    if std::env::var("NEONBRIDGE_KEEP_ENV").map_or(true, |v| v.trim() != "0") {
+    // Kept by default; I95_KEEP_ENV=0 clears them.
+    if std::env::var("I95_KEEP_ENV").map_or(true, |v| v.trim() != "0") {
         return Vec::new();
     }
     std::env::vars_os()
@@ -1226,10 +1226,10 @@ pub fn elevated() -> bool {
     }
 }
 
-/// NEONBRIDGE_PATCHES=0: the trees build as vendored, without vendor/patches.
+/// I95_PATCHES=0: the trees build as vendored, without vendor/patches.
 pub fn patching() -> bool {
-    // Off by default: NEONBRIDGE_PATCHES=1 applies them.
-    std::env::var("NEONBRIDGE_PATCHES").is_ok_and(|v| v.trim() == "1")
+    // Off by default: I95_PATCHES=1 applies them.
+    std::env::var("I95_PATCHES").is_ok_and(|v| v.trim() == "1")
 }
 
 /// The victory tree a runtime's patches apply to: scarlettport's is its
@@ -1244,7 +1244,7 @@ pub fn victory_tree(name: &str) -> Option<PathBuf> {
     patch_root(name, &root_of(name)?)
 }
 
-/// Every vendor runtime with a NEONBRIDGE.toml (not tuxbox).
+/// Every vendor runtime with a I95.toml (not tuxbox).
 pub fn names() -> Vec<String> {
     rows().into_iter().map(|(n, _, _)| n).filter(|n| n != TUXBOX).collect()
 }
@@ -1390,7 +1390,7 @@ fn patch(name: &str, root: &Path) -> Result<Vec<PathBuf>, Box<dyn Error>> {
     }
     let (ok, err) = git_apply(&tree, &f, &[]);
     if !ok {
-        return Err(format!("runtime {name}: {} does not apply to {}\n{err}\n(NEONBRIDGE_PATCHES=0 builds without it)", f.display(), tree.display()).into());
+        return Err(format!("runtime {name}: {} does not apply to {}\n{err}\n(I95_PATCHES=0 builds without it)", f.display(), tree.display()).into());
     }
     println!("[launch] {name}: applied {}", f.display());
     Ok(vec![f])
@@ -1428,7 +1428,7 @@ fn git_apply(tree: &Path, patch: &Path, extra: &[&str]) -> (bool, String) {
     let Some(rel) = ok.then(|| fs::canonicalize(tree).ok().zip(fs::canonicalize(&top).ok())).flatten()
         .and_then(|(t, r)| t.strip_prefix(&r).ok().map(|p| p.to_string_lossy().replace('\\', "/")))
     else {
-        // A downloaded tree (6ixpack\src) is no checkout: git apply works on plain folders.
+        // A downloaded tree (i95\src) is no checkout: git apply works on plain folders.
         let mut c = crate::runtimes::command("git");
         c.args(["apply", "--ignore-whitespace"]).args(extra).arg(patch).current_dir(tree);
         return quiet(c);
@@ -1450,9 +1450,9 @@ pub fn fail_box(e: &dyn std::fmt::Display) {
 
 fn agility(name: &str, exe: &Path) {
     let Some(to) = exe.parent().map(|d| d.join("D3D12")) else { return };
-    // NEONBRIDGE_AGILITY_DIR first (an empty one is unset), then the default;
+    // I95_AGILITY_DIR first (an empty one is unset), then the default;
     // a set one without D3D12Core.dll no longer hides the default.
-    let tried: Vec<PathBuf> = [std::env::var_os("NEONBRIDGE_AGILITY_DIR").filter(|v| !v.is_empty()).map(PathBuf::from), Some(pack().join("agility-1.614.1"))].into_iter().flatten().collect();
+    let tried: Vec<PathBuf> = [std::env::var_os("I95_AGILITY_DIR").filter(|v| !v.is_empty()).map(PathBuf::from), Some(pack().join("agility-1.614.1"))].into_iter().flatten().collect();
     let Some(from) = tried.iter().find(|d| d.join("D3D12Core.dll").is_file()).cloned() else {
         if to.join("D3D12Core.dll").is_file() {
             return;
@@ -1482,7 +1482,7 @@ fn pack() -> PathBuf {
 
 /// Where i95 saves and installs by default: %LOCALAPPDATA%ixpack.
 pub fn default_pack() -> PathBuf {
-    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("6ixpack")
+    std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("i95")
 }
 
 /// The pointer to a chosen output folder; always in the default folder.
@@ -1502,14 +1502,14 @@ pub fn set_pack(dir: Option<&Path>) -> std::io::Result<()> {
     }
 }
 
-/// The victory family's one cache, %LOCALAPPDATA%\6ixpack\cache (a real
+/// The victory family's one cache, %LOCALAPPDATA%\i95\cache (a real
 /// folder): VICTORY_CACHE_DIR of victory, vitoriabr and
 /// scarlettport. shaders\ and images\ are shared as they are, since each tree
 /// keys its entries on its own translator identity. What would clash
 /// (pipelines\host-pipelines.bin, early-pipelines.txt, precompiled\) the rt
-/// patches name per runtime from NEONBRIDGE_RUNTIME, which the launcher sets.
+/// patches name per runtime from I95_RUNTIME, which the launcher sets.
 fn family_cache() -> PathBuf {
-    std::env::var_os("NEONBRIDGE_CACHE").map(|d| PathBuf::from(d).join("cache")).unwrap_or_else(|| pack().join("cache"))
+    std::env::var_os("I95_CACHE").map(|d| PathBuf::from(d).join("cache")).unwrap_or_else(|| pack().join("cache"))
 }
 
 /// Same bytes in both files.
@@ -1571,7 +1571,7 @@ fn move_verified(from: &Path, to: &Path, n: &mut Moved) {
 }
 
 /// Moves the old caches into [`family_cache`], file by file: each victory
-/// tree's 6ixpack\<name>\cache and the junction era's 6ixpack\victory-shared.
+/// tree's i95\<name>\cache and the junction era's i95\victory-shared.
 /// shaders\ and images\ merge as they are; pipelines\host-pipelines.bin and
 /// early-pipelines.txt become host-pipelines-<name>.bin and
 /// early-pipelines-<name>.txt, precompiled\ becomes precompiled-<name>\.
@@ -1604,7 +1604,7 @@ fn migrate_caches(to: &Path) {
     }
 }
 
-/// The victory family's one save folder, %LOCALAPPDATA%\6ixpack\save
+/// The victory family's one save folder, %LOCALAPPDATA%\i95\save
 /// (VICTORY_DATA_DIR): <TITLEID>\{storage,saves,temp}, storage\ holding the
 /// first-boot settings.
 fn family_saves() -> PathBuf {
@@ -1614,7 +1614,7 @@ fn family_saves() -> PathBuf {
 /// Moves the trees' old save folders into [`family_saves`], file by file
 /// (copied, verified, then deleted; a file already there is never
 /// overwritten). Newest first, so on a clash the first source's file stays:
-/// 6ixpack\victory\data (fxceless runs), %LOCALAPPDATA%\victory\data
+/// i95\victory\data (fxceless runs), %LOCALAPPDATA%\victory\data
 /// (vitoriabr's and scarlettport's default).
 /// ScarlettPort reads <TITLEID>\slots\default\{storage,saves} instead when
 /// that folder exists (its core saves.rs:60), so those merge into
@@ -1651,13 +1651,13 @@ fn migrate_saves(to: &Path) {
     }
 }
 
-/// xcl's DXIL cache (XCL_DXIL_CACHE): %LOCALAPPDATA%\6ixpack\cache\xcl. Its
+/// xcl's DXIL cache (XCL_DXIL_CACHE): %LOCALAPPDATA%\i95\cache\xcl. Its
 /// own default, %LOCALAPPDATA%\xcl\dxil, is moved there (a rename) the first
-/// time. NEONBRIDGE_SHADER_ROOT_MOVE=0 keeps the old one.
+/// time. I95_SHADER_ROOT_MOVE=0 keeps the old one.
 fn xcl_cache() -> PathBuf {
     let new = family_cache().join("xcl");
     let old = std::env::var_os("LOCALAPPDATA").map(|d| PathBuf::from(d).join("xcl").join("dxil"));
-    if std::env::var("NEONBRIDGE_SHADER_ROOT_MOVE").is_ok_and(|v| v.trim() == "0") {
+    if std::env::var("I95_SHADER_ROOT_MOVE").is_ok_and(|v| v.trim() == "0") {
         return old.unwrap_or(new);
     }
     if let Some(old) = old.filter(|o| o.is_dir()) && !new.exists() {
@@ -1675,7 +1675,7 @@ pub fn cache_of(name: &str) -> PathBuf {
 }
 
 fn cache(name: &str) -> PathBuf {
-    std::env::var_os("NEONBRIDGE_CACHE").map(|d| PathBuf::from(d).join(name)).unwrap_or_else(|| {
+    std::env::var_os("I95_CACHE").map(|d| PathBuf::from(d).join(name)).unwrap_or_else(|| {
         pack_dir().join(name).join("cache")
     })
 }
@@ -1691,11 +1691,11 @@ struct Places {
 }
 
 /// `%NAME%` replaced by that environment variable, as cmd.exe would; an
-/// unset one stays as written. A toml value like "%LOCALAPPDATA%\6ixpack\save"
+/// unset one stays as written. A toml value like "%LOCALAPPDATA%\i95\save"
 /// reached Flamingo literally, a relative path that resolved inside its tree.
 pub fn expand_env(s: &str) -> String {
     // Toml paths under %LOCALAPPDATA%ixpack follow the chosen output folder.
-    const PACK: &str = "%LOCALAPPDATA%\\6ixpack";
+    const PACK: &str = "%LOCALAPPDATA%\\i95";
     let moved = match s.find(PACK) {
         Some(i) if s[i + PACK.len()..].is_empty() || s[i + PACK.len()..].starts_with(['\\', '/', '"', ';']) => format!("{}{}{}", &s[..i], pack_dir().display(), &s[i + PACK.len()..]),
         _ => s.to_owned(),
@@ -1730,9 +1730,9 @@ fn fill(s: &str, p: &Places) -> String {
 
 /// Runs `cmd` with stdout and stderr into `log` (or this console), adding
 /// run.sh's heartbeat lines; kills it after `timeout` seconds.
-/// Off by default; NEONBRIDGE_LOG=1 (the Advanced box) turns run logging on.
+/// Off by default; I95_LOG=1 (the Advanced box) turns run logging on.
 pub fn logging() -> bool {
-    std::env::var("NEONBRIDGE_LOG").is_ok_and(|v| v.trim() == "1")
+    std::env::var("I95_LOG").is_ok_and(|v| v.trim() == "1")
 }
 
 /// The run reached its --timeout (and was killed).
@@ -1869,7 +1869,7 @@ fn crash_report(name: &str, code: &str, cmd: &str, tail: &std::collections::VecD
     let t = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).ok()?.as_secs();
     let p = dir.join(format!("{name}-{t}.txt"));
     let mut s = format!("i95 {}\nruntime: {name}\nexit code: {code}\ncommand: {cmd}\n", env!("CARGO_PKG_VERSION"));
-    for (k, v) in std::env::vars().filter(|(k, _)| k.starts_with("NEONBRIDGE_")) {
+    for (k, v) in std::env::vars().filter(|(k, _)| k.starts_with("I95_")) {
         s.push_str(&format!("{k}={v}\n"));
     }
     s.push_str("\n--- last lines ---\n");
@@ -1899,7 +1899,7 @@ enum WarmLine {
 }
 
 /// Keeps a copy of a runtime's shader/pipeline cache in
-/// %LOCALAPPDATA%\6ixpack\cache-backup\<same path> (or NEONBRIDGE_CACHE_BACKUP=<dir>;
+/// %LOCALAPPDATA%\i95\cache-backup\<same path> (or I95_CACHE_BACKUP=<dir>;
 /// =0 turns it off), so hours of compiling survive a deleted or clobbered cache.
 /// robocopy in the background at idle priority: only new or changed files are
 /// copied, nothing is ever deleted from the backup.
@@ -1917,17 +1917,17 @@ fn cache_format(name: &str) -> Option<&'static str> {
 /// console, so most keys match): a key that matches is loaded instead of compiled,
 /// a key that does not is compiled as usual. Copied, never shared, and its own
 /// files are never overwritten. Translated game code (`images`) is not copied:
-/// each fork's CPU side differs. NEONBRIDGE_CACHE_SEED=0 off.
+/// each fork's CPU side differs. I95_CACHE_SEED=0 off.
 fn seed_cache(name: &str, cache: &Path) {
     // Off by default: measured, the old cache, vibrport and flamingo share 0 keys
-    // (108k / 51k / 27k shaders), so a copy only costs disk. NEONBRIDGE_CACHE_SEED=1 on.
-    if !std::env::var("NEONBRIDGE_CACHE_SEED").is_ok_and(|v| v.trim() == "1") {
+    // (108k / 51k / 27k shaders), so a copy only costs disk. I95_CACHE_SEED=1 on.
+    if !std::env::var("I95_CACHE_SEED").is_ok_and(|v| v.trim() == "1") {
         return;
     }
     let Some(fmt) = cache_format(name) else { return };
     let mut froms: Vec<(&str, PathBuf)> = ["klbf", "victory", "vibrport", "vitoriabr", "scarlettport", "unified", "anyxboxx", "amd", "flamingo"]
         .into_iter().filter(|f| *f != name && cache_format(f) == Some(fmt)).map(|f| (f, self::cache(f))).collect();
-    // The old shared cache (6ixpack\cache) is VSH1: a key it has loads, a stale one is rejected and compiled.
+    // The old shared cache (i95\cache) is VSH1: a key it has loads, a stale one is rejected and compiled.
     if fmt == "VSH1" {
         froms.push(("the old shared cache", pack().join("cache")));
     }
@@ -1951,7 +1951,7 @@ fn seed_cache(name: &str, cache: &Path) {
 }
 
 fn backup_cache(cache: &Path) {
-    let setting = std::env::var("NEONBRIDGE_CACHE_BACKUP").unwrap_or_default();
+    let setting = std::env::var("I95_CACHE_BACKUP").unwrap_or_default();
     if setting.trim() == "0" {
         return;
     }
@@ -1995,7 +1995,7 @@ fn warm_line(l: &str) -> WarmLine {
 
 /// The toml's `prewarm_pipelines` step (CTA: `warm --used --jobs {jobs}`),
 /// run with the run's own program and environment while the game is closed.
-/// None in the toml, or NEONBRIDGE_PRECOMPILE_PIPELINES=0: nothing. Its bar
+/// None in the toml, or I95_PRECOMPILE_PIPELINES=0: nothing. Its bar
 /// total lives in cache/pipelines, apart from the shader warm's.
 #[allow(clippy::too_many_arguments)]
 fn prewarm_pipelines(name: &str, spec: &Spec, root: &Path, program: &Path, run: &Command, places: &Places, cache: &Path, to: f32) -> Result<(), String> {
@@ -2006,7 +2006,7 @@ fn prewarm_pipelines(name: &str, spec: &Spec, root: &Path, program: &Path, run: 
 
 #[allow(clippy::too_many_arguments)]
 fn prewarm_pipelines_with(name: &str, spec: &Spec, root: &Path, program: &Path, envs: &[(std::ffi::OsString, Option<std::ffi::OsString>)], cwd: &Path, places: &Places, cache: &Path, to: f32) -> Result<(), String> {
-    if std::env::var("NEONBRIDGE_PRECOMPILE_PIPELINES").is_ok_and(|v| v.trim() == "0") {
+    if std::env::var("I95_PRECOMPILE_PIPELINES").is_ok_and(|v| v.trim() == "0") {
         return Ok(());
     }
     let Some(p) = spec.list("prewarm_pipelines") else { return Ok(()) };
@@ -2137,9 +2137,9 @@ const GRAPHICS_CHUNK: u64 = 1000;
 
 /// How long a precompile-graphics run may print nothing before it is
 /// stopped and its records left to compile in game (ScarlettPort's
-/// slow_secs, 60 s by default). NEONBRIDGE_GRAPHICS_IDLE_S sets it.
+/// slow_secs, 60 s by default). I95_GRAPHICS_IDLE_S sets it.
 fn graphics_idle() -> std::time::Duration {
-    std::time::Duration::from_secs(std::env::var("NEONBRIDGE_GRAPHICS_IDLE_S").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(60))
+    std::time::Duration::from_secs(std::env::var("I95_GRAPHICS_IDLE_S").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(60))
 }
 
 enum Chunk {
@@ -2219,16 +2219,16 @@ pub struct Choice<'a> {
 pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: Option<PathBuf>, timeout: Option<f64>, game_args: &[std::ffi::OsString], choice: Choice) -> Result<(), Box<dyn Error>> {
     let (root, spec) = load(name)?;
     let sets = settings(&spec, choice.preset, choice.sets)?;
-    // A preset's NEONBRIDGE_* settings are the launcher's own (dred and warp
-    // carry NEONBRIDGE_DIAG=1: those switches only exist in the runtime's
+    // A preset's I95_* settings are the launcher's own (dred and warp
+    // carry I95_DIAG=1: those switches only exist in the runtime's
     // diagnostics build), so they apply before the build.
-    for (k, v) in sets.iter().filter(|(k, _)| k.starts_with("NEONBRIDGE_")) {
+    for (k, v) in sets.iter().filter(|(k, _)| k.starts_with("I95_")) {
         unsafe { std::env::set_var(k, v) };
     }
-    // The loader window (NEONBRIDGE_SPLASH=0: none): patches, build, setup,
+    // The loader window (I95_SPLASH=0: none): patches, build, setup,
     // the shader warm, then the launch; it closes at the first frame.
-    // Logging is off unless NEONBRIDGE_LOG=1 (the Advanced box): with no
-    // --log (a CLI run), 6ixpack\logs\<runtime>_<time>.log, the output also
+    // Logging is off unless I95_LOG=1 (the Advanced box): with no
+    // --log (a CLI run), i95\logs\<runtime>_<time>.log, the output also
     // echoed to this console.
     let echo = log.is_none();
     let log = log.or_else(|| {
@@ -2274,11 +2274,11 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     backup_cache(&cache); // what the last run added
     // Verify the dump before a run (read-only, ScarlettPort's verify): problems are
     // printed and a bad dump is named on the loader; the run still goes ahead.
-    // NEONBRIDGE_VERIFY=0 skips it.
-    if matches!(task, Task::Run) && std::env::var("NEONBRIDGE_PREFLIGHT").map_or(true, |v| v.trim() != "0") && crate::preflight::print(&cache, false) == crate::preflight::Level::Bad {
+    // I95_VERIFY=0 skips it.
+    if matches!(task, Task::Run) && std::env::var("I95_PREFLIGHT").map_or(true, |v| v.trim() != "0") && crate::preflight::print(&cache, false) == crate::preflight::Level::Bad {
         crate::splash::status(0.01, "This PC is missing something the runtimes need (see the log); starting anyway");
     }
-    if matches!(task, Task::Run) && std::env::var("NEONBRIDGE_VERIFY").map_or(true, |v| v.trim() != "0") {
+    if matches!(task, Task::Run) && std::env::var("I95_VERIFY").map_or(true, |v| v.trim() != "0") {
         let dir = if game.is_dir() { game.to_path_buf() } else { game.parent().map(Path::to_path_buf).unwrap_or_default() };
         if crate::verify::print(&dir, false) == crate::verify::Level::Bad {
             crate::splash::status(0.02, "Game files look incomplete (see the log); starting anyway");
@@ -2297,9 +2297,9 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     let family = victory_tree(name).is_some() && matches!(name, "victory" | "vitoriabr" | "vibrport" | "unified" | "flamingo");
     // The victory family's cache is the one shared folder; this runtime's
     // own files (press.txt, warm-total.txt, last-run.log) stay in its own.
-    // Shared cache and saves are opt-in (NEONBRIDGE_SHARED=1): by default each
+    // Shared cache and saves are opt-in (I95_SHARED=1): by default each
     // runtime keeps its own, as its author ships it.
-    let shared_on = std::env::var("NEONBRIDGE_SHARED").is_ok_and(|v| v.trim() == "1");
+    let shared_on = std::env::var("I95_SHARED").is_ok_and(|v| v.trim() == "1");
     let data = if family && shared_on {
         let shared = family_cache();
         let _ = fs::create_dir_all(&shared);
@@ -2340,17 +2340,17 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     }
     // Exe-keyed forks, patched at fetch: their key is the translator's sources.
     if let Some(dir) = crate::fetch::shader_key_patch(name, &root) {
-        env.push(("NEONBRIDGE_SHADER_KEY".to_owned(), crate::fetch::tree_hash(&dir)));
+        env.push(("I95_SHADER_KEY".to_owned(), crate::fetch::tree_hash(&dir)));
     }
     // The rt patches name the per-runtime cache files from it.
     if family {
-        env.push(("NEONBRIDGE_RUNTIME".to_owned(), name.to_owned()));
+        env.push(("I95_RUNTIME".to_owned(), name.to_owned()));
         if diag() {
             env.push(("VICTORY_D3D12_DRED".to_owned(), "1".to_owned()));
         }
     }
-    // Extra runtime logging, off unless NEONBRIDGE_RUNTIME_LOG=1 (Advanced window).
-    if std::env::var("NEONBRIDGE_RUNTIME_LOG").is_ok_and(|v| v.trim() == "1") {
+    // Extra runtime logging, off unless I95_RUNTIME_LOG=1 (Advanced window).
+    if std::env::var("I95_RUNTIME_LOG").is_ok_and(|v| v.trim() == "1") {
         if family {
             env.push(("VICTORY_LOG".to_owned(), "info".to_owned()));
         }
@@ -2363,15 +2363,15 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
         env.retain(|(k, _)| k != "VICTORY_DATA_DIR");
         env.push(("VICTORY_DATA_DIR".to_owned(), family_saves().display().to_string()));
     }
-    // The runtimes' own overlays are kept by default; NEONBRIDGE_RUNTIME_OVERLAY=0 switches them off.
-    if std::env::var("NEONBRIDGE_RUNTIME_OVERLAY").is_ok_and(|v| v.trim() == "0") {
+    // The runtimes' own overlays are kept by default; I95_RUNTIME_OVERLAY=0 switches them off.
+    if std::env::var("I95_RUNTIME_OVERLAY").is_ok_and(|v| v.trim() == "0") {
         env.retain(|(k, _)| !matches!(k.as_str(), "VICTORY_PANEL" | "FLAMINGO_OSD" | "VICTORY_DEBUG_HUD"));
         env.extend([("VICTORY_PANEL", "0"), ("FLAMINGO_OSD", "0"), ("VICTORY_DEBUG_HUD", "0")].map(|(k, v)| (k.to_owned(), v.to_owned())));
     }
     if name == "xcl" && std::env::var_os("XCL_DXIL_CACHE").is_none() {
         env.push(("XCL_DXIL_CACHE".to_owned(), xcl_cache().display().to_string()));
     }
-    // Display settings (cloned from ScarlettPort's display.rs): NEONBRIDGE_DISPLAY / _RESOLUTION /
+    // Display settings (cloned from ScarlettPort's display.rs): I95_DISPLAY / _RESOLUTION /
     // _FPS_CAP / _VSYNC / _MONITOR, mapped to each runtime's own variables.
     if let Some(d) = crate::display::from_env() {
         env.extend(crate::display::all_env(&d));
@@ -2397,7 +2397,7 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
         Task::Prewarm => match spec.list("prewarm") {
             Some(a) => a.iter().map(|a| fill(a, &places)).collect(),
             None => {
-                println!("[launch] {name}: no prewarm in its NEONBRIDGE.toml; nothing to do");
+                println!("[launch] {name}: no prewarm in its I95.toml; nothing to do");
                 return Ok(());
             }
         },
@@ -2434,10 +2434,10 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     if matches!(task, Task::Run) && !game_args.is_empty() {
         cmd.arg("--").args(game_args);
     }
-    // A run warms the shaders first with the toml's prewarm (NEONBRIDGE_WARM=0
+    // A run warms the shaders first with the toml's prewarm (I95_WARM=0
     // skips it): the same program, environment and cache, its "N shaders so
     // far" lines moving the bar.
-    if matches!(task, Task::Run) && std::env::var("NEONBRIDGE_WARM").map_or(true, |v| v.trim() != "0") && let Some(w) = spec.list("prewarm") {
+    if matches!(task, Task::Run) && std::env::var("I95_WARM").map_or(true, |v| v.trim() != "0") && let Some(w) = spec.list("prewarm") {
         let w: Vec<String> = w.iter().map(|a| fill(a, &places)).collect();
         crate::splash::status(0.5, "Warming the shaders");
         println!("[launch] {name} warm > {} {}", program.display(), w.join(" "));
@@ -2449,7 +2449,7 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
                 None => wc.env_remove(k),
             };
         }
-        let graphics = std::env::var("NEONBRIDGE_PRECOMPILE_GRAPHICS").map_or(true, |v| v.trim() != "0") && spec.list("prewarm_graphics").is_some();
+        let graphics = std::env::var("I95_PRECOMPILE_GRAPHICS").map_or(true, |v| v.trim() != "0") && spec.list("prewarm_graphics").is_some();
         if let Err(e) = warm(name, wc, &cache, if graphics { 0.65 } else { 0.8 }) {
             crate::splash::close();
             fail_box(&e);
@@ -2459,7 +2459,7 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
         // The toml's prewarm_pipelines (CTA: `warm --used`): the pipelines
         // earlier runs created, made with the game closed so the driver cache
         // has them before the first frame. Its own journal skips the done
-        // ones. NEONBRIDGE_PRECOMPILE_PIPELINES=0 skips it.
+        // ones. I95_PRECOMPILE_PIPELINES=0 skips it.
         if let Err(e) = prewarm_pipelines(name, &spec, &root, &program, &cmd, &places, &cache, if graphics { 0.6 } else { 0.8 }) {
             crate::splash::close();
             fail_box(&e);
@@ -2469,7 +2469,7 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
         // precompile-graphics in chunks of 1000 records, {skip} = 0, 1000,
         // ... until a chunk's summary gives fewer than 1000. Play runs set
         // VICTORY_PRECOMPILED_GRAPHICS=1, so these must be built first.
-        // NEONBRIDGE_PRECOMPILE_GRAPHICS=0 skips it.
+        // I95_PRECOMPILE_GRAPHICS=0 skips it.
         if graphics && let Some(g) = spec.list("prewarm_graphics") {
             let all_file = cache.join("graphics-total.txt");
             let all: Option<u64> = fs::read_to_string(&all_file).ok().and_then(|t| t.trim().parse().ok()).filter(|&t| t > 0);
@@ -2512,7 +2512,7 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     }
     if matches!(task, Task::Run) {
         crate::splash::status(0.8, &format!("Starting the game ({name})"));
-        // The leader's own key map ([controls] in its NEONBRIDGE.toml).
+        // The leader's own key map ([controls] in its I95.toml).
         crate::controls::show(name, &program, crate::controls::rows(|k| spec.str(&format!("controls.{k}")).map(str::to_owned)));
     }
     println!("[launch] {name} > {} {}", program.display(), args.join(" "));
@@ -2566,7 +2566,7 @@ mod tests {
 
     #[test]
     fn move_verified_merges_file_by_file() {
-        let t = std::env::temp_dir().join("neonbridge_move_test");
+        let t = std::env::temp_dir().join("i95_move_test");
         let _ = fs::remove_dir_all(&t);
         let (from, to) = (t.join("old").join("shaders"), t.join("cache").join("shaders"));
         fs::create_dir_all(from.join("ab")).unwrap();
@@ -2624,10 +2624,10 @@ VICTORY_PRESS_FILE = "{press}"
         assert!(s.flag("agility"));
         assert_eq!(parse("rank = 3\n").unwrap().str("rank"), Some("3"));
         let home = std::env::var("LOCALAPPDATA").unwrap();
-        assert_eq!(expand_env(r"%LOCALAPPDATA%\6ixpack\save"), format!(r"{home}\6ixpack\save"));
+        assert_eq!(expand_env(r"%LOCALAPPDATA%\i95\save"), format!(r"{home}\i95\save"));
         assert_eq!(expand_env("100% and %NO_SUCH_VAR_NB% stay"), "100% and %NO_SUCH_VAR_NB% stay");
-        let env = parse("[env]\nVICTORY_DATA_DIR = \"%LOCALAPPDATA%\\\\6ixpack\\\\save\"\n").unwrap().env;
-        assert_eq!(env[0].1, format!(r"{home}\6ixpack\save"));
+        let env = parse("[env]\nVICTORY_DATA_DIR = \"%LOCALAPPDATA%\\\\i95\\\\save\"\n").unwrap().env;
+        assert_eq!(env[0].1, format!(r"{home}\i95\save"));
         assert_eq!(s.env, [("VICTORY_RELAY".into(), "2".into()), ("VICTORY_PRESS_FILE".into(), "{press}".into())]);
     }
 

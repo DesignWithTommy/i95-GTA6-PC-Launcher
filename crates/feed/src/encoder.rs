@@ -32,9 +32,9 @@ fn config() -> &'static Config {
     CONFIG.get_or_init(|| Config { fps: 30, kbps: 4000 })
 }
 
-/// ffmpeg on PATH, else the newest WinGet Gyan.FFmpeg build; NEONBRIDGE_FFMPEG overrides.
+/// ffmpeg on PATH, else the newest WinGet Gyan.FFmpeg build; I95_FFMPEG overrides.
 pub(crate) fn ffmpeg() -> Option<PathBuf> {
-    if let Some(p) = std::env::var_os("NEONBRIDGE_FFMPEG").map(PathBuf::from).filter(|p| p.is_file()) {
+    if let Some(p) = std::env::var_os("I95_FFMPEG").map(PathBuf::from).filter(|p| p.is_file()) {
         return Some(p);
     }
     if let Some(path) = std::env::var_os("PATH") {
@@ -63,9 +63,9 @@ pub(crate) fn ffmpeg() -> Option<PathBuf> {
 }
 
 /// How long the encoder re-sends the last frame with no new one before it
-/// ends: NEONBRIDGE_FEED_STALE_S (5; 0 re-sends it for as long as anyone watches).
+/// ends: I95_FEED_STALE_S (5; 0 re-sends it for as long as anyone watches).
 fn stale_after() -> Option<Duration> {
-    let secs = std::env::var("NEONBRIDGE_FEED_STALE_S").ok().and_then(|v| v.trim().parse::<f64>().ok()).unwrap_or(5.0);
+    let secs = std::env::var("I95_FEED_STALE_S").ok().and_then(|v| v.trim().parse::<f64>().ok()).unwrap_or(5.0);
     (secs > 0.0).then(|| Duration::from_secs_f64(secs))
 }
 
@@ -146,7 +146,7 @@ impl Encoder {
     fn run(self: Arc<Self>) {
         let mut child: Option<Child> = None;
         let result = (|| -> Result<(), String> {
-            let exe = ffmpeg().ok_or("ffmpeg not found (PATH, WinGet Gyan.FFmpeg or NEONBRIDGE_FFMPEG)")?;
+            let exe = ffmpeg().ok_or("ffmpeg not found (PATH, WinGet Gyan.FFmpeg or I95_FFMPEG)")?;
             // The game captures only while someone watches: wake it and wait for a
             // frame published after now (the shared memory keeps the last frame of
             // a game that has since exited).

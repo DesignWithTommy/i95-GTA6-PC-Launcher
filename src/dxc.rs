@@ -88,13 +88,13 @@ fn compile_here(create: CreateInstance, src: &[u8], args: &[String]) -> Result<V
     }
 }
 
-/// Whether compiles go in-process: opt-in, NEONBRIDGE_DXC_INPROC=1. The
+/// Whether compiles go in-process: opt-in, I95_DXC_INPROC=1. The
 /// 0577d56 prewarm on 79e07ee stalled at 216/1338 (0.0/s): no dxc.exe left,
 /// ~10 in-process -O0 compiles each over a minute of CPU (dxc.exe -O0 took
 /// 0.5-8 s), and the -O1 dxc.exe beside them timed out under that load and
 /// fed more -O0 in. Until the in-process slowdown is understood, dxc.exe.
 pub fn enabled() -> bool {
-    std::env::var("NEONBRIDGE_DXC_INPROC").as_deref() == Ok("1")
+    std::env::var("I95_DXC_INPROC").as_deref() == Ok("1")
 }
 
 /// Compiles `src` with dxc command-line `args` (no file names) on a compile
@@ -108,7 +108,7 @@ pub fn compile(dxc_exe: &Path, src: Vec<u8>, args: Vec<String>, timeout: Duratio
     let (tx, rx) = std::sync::mpsc::channel();
     let gone = std::sync::Arc::new(AtomicU8::new(0));
     let gone_thread = gone.clone();
-    std::thread::Builder::new().name("neonbridge-dxc".into()).stack_size(DXC_STACK).spawn(move || {
+    std::thread::Builder::new().name("i95-dxc".into()).stack_size(DXC_STACK).spawn(move || {
         if low {
             use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_LOWEST};
             unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST) };

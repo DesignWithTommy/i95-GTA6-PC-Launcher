@@ -27,12 +27,12 @@ const MAX_SHADER_BYTES: u64 = 64 << 20;
 /// of this process that the worker's own size below leaves out.
 pub static GAME_PID: AtomicU32 = AtomicU32::new(0);
 
-/// An explicit `neonbridge --prewarm` (main.rs prewarm_only): nothing waits on
-/// its compiles, so -O1 gets 120 s (NEONBRIDGE_DXC_O1_SECS still sets it).
+/// An explicit `i95 --prewarm` (main.rs prewarm_only): nothing waits on
+/// its compiles, so -O1 gets 120 s (I95_DXC_O1_SECS still sets it).
 pub static PREWARM_ONLY: AtomicBool = AtomicBool::new(false);
 
 /// Whether the explicit prewarm compiles cached -O0 DXIL (`.o0`) again at -O1
-/// instead of reusing it: opt-in, NEONBRIDGE_PREWARM_UPGRADE_O0=1. On by
+/// instead of reusing it: opt-in, I95_PREWARM_UPGRADE_O0=1. On by
 /// default it made the 6f69363 prewarm recompile ~2000 `.o0` entries of
 /// unchanged HLSL (1.5/s), and the -O1 passes that ran past 120 s stored -O0
 /// again, so every prewarm repeated them. The -O0 DXIL is reused and the
@@ -46,15 +46,15 @@ pub(crate) fn denorm_ftz_marked(hlsl: &Path, target: &str) -> bool {
 }
 
 fn upgrading() -> bool {
-    PREWARM_ONLY.load(Ordering::Relaxed) && std::env::var("NEONBRIDGE_PREWARM_UPGRADE_O0").as_deref() == Ok("1")
+    PREWARM_ONLY.load(Ordering::Relaxed) && std::env::var("I95_PREWARM_UPGRADE_O0").as_deref() == Ok("1")
 }
 
 /// Whether the prewarm compiles the cached -O0 DXIL at `path` again at -O1:
-/// every `.o0` entry with NEONBRIDGE_PREWARM_UPGRADE_O0=1, and by default
-/// (NEONBRIDGE_PREWARM_BIG_O1_CACHED, =0 off) a big one (over
-/// NEONBRIDGE_PREWARM_BIG_DXIL_KB, 2048). test185 drew the six heavy programs
+/// every `.o0` entry with I95_PREWARM_UPGRADE_O0=1, and by default
+/// (I95_PREWARM_BIG_O1_CACHED, =0 off) a big one (over
+/// I95_PREWARM_BIG_DXIL_KB, 2048). test185 drew the six heavy programs
 /// from prewarm182's 4.0-4.5 MiB `.o0` entries (the key was unchanged, so
-/// NEONBRIDGE_PREWARM_BIG_O1 never ran): one 4559 KiB pipeline took 220 s and
+/// I95_PREWARM_BIG_O1 never ran): one 4559 KiB pipeline took 220 s and
 /// +12.5 GiB in a pso child. Only a handful are this big, so the ~2000-entry
 /// repeat that made UPGRADE_O0 opt-in does not come back.
 fn upgrading_o0(path: &Path) -> bool {
@@ -66,13 +66,13 @@ fn upgrading_o0(path: &Path) -> bool {
         return false;
     }
     upgrading() || (PREWARM_ONLY.load(Ordering::Relaxed)
-        && std::env::var("NEONBRIDGE_PREWARM_BIG_O1").map_or(true, |v| v.trim() != "0")
-        && std::env::var("NEONBRIDGE_PREWARM_BIG_O1_CACHED").map_or(true, |v| v.trim() != "0")
+        && std::env::var("I95_PREWARM_BIG_O1").map_or(true, |v| v.trim() != "0")
+        && std::env::var("I95_PREWARM_BIG_O1_CACHED").map_or(true, |v| v.trim() != "0")
         && fs::metadata(path).map(|m| m.len()).unwrap_or(0)
-            > std::env::var("NEONBRIDGE_PREWARM_BIG_DXIL_KB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(2048) << 10)
+            > std::env::var("I95_PREWARM_BIG_DXIL_KB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(2048) << 10)
 }
 
-/// NEONBRIDGE_PREWARM_KEEP_SLOW_O0 (default on, =0 off): a prewarm -O1
+/// I95_PREWARM_KEEP_SLOW_O0 (default on, =0 off): a prewarm -O1
 /// upgrade of a cached -O0 entry that times out keeps that entry and marks it
 /// `<key>.o1slow`, instead of compiling -O0 again, and later prewarms leave it.
 /// prewarm186 and prewarm191 sat at 3737/3740 for minutes on 93247fa6,
@@ -80,7 +80,7 @@ fn upgrading_o0(path: &Path) -> bool {
 /// each was taken up for the big -O1 upgrade, ran out its 600 s, then spent
 /// up to 600 s more on -O0 again (in-process dxc, ~1 GB each), and every prewarm repeated it.
 fn keep_slow_o0() -> bool {
-    std::env::var("NEONBRIDGE_PREWARM_KEEP_SLOW_O0").map_or(true, |v| v.trim() != "0")
+    std::env::var("I95_PREWARM_KEEP_SLOW_O0").map_or(true, |v| v.trim() != "0")
 }
 
 /// The private commit of `pid` and, with `children`, of the processes it
@@ -124,7 +124,7 @@ fn private_bytes(pid: u32, children: bool) -> u64 {
 
 /// Whether a translation job may start beside `running` others: this
 /// worker's private bytes, with its xshader and dxc, where the translations'
-/// memory goes, are under NEONBRIDGE_WORKER_CEILING_GB (8; 0 off), or none
+/// memory goes, are under I95_WORKER_CEILING_GB (8; 0 off), or none
 /// runs. Ported from five-star-recomp fec516c and 36c506c (GPL-3.0,
 /// CompileBudget.RoomForPrograms), with credit. The title's private bytes are
 /// left out: they are its own and the driver's (test140 had 19.8 GB), and
@@ -133,7 +133,7 @@ fn private_bytes(pid: u32, children: bool) -> u64 {
 fn room_for_programs(running: usize) -> bool {
     static CEILING: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
     let ceiling = *CEILING.get_or_init(|| {
-        std::env::var("NEONBRIDGE_WORKER_CEILING_GB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(8) << 30
+        std::env::var("I95_WORKER_CEILING_GB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(8) << 30
     });
     if running == 0 || ceiling == 0 {
         return true;
@@ -157,7 +157,7 @@ fn room_for_programs(running: usize) -> bool {
     static HELD: AtomicUsize = AtomicUsize::new(0);
     let n = HELD.fetch_add(1, Ordering::Relaxed) + 1;
     if n == 1 || n.is_power_of_two() {
-        println!("[launch] shaders: a translation waits: the shader worker with its xshader and dxc holds {} MiB private, over NEONBRIDGE_WORKER_CEILING_GB={} ({running} running, {n} waits so far)",
+        println!("[launch] shaders: a translation waits: the shader worker with its xshader and dxc holds {} MiB private, over I95_WORKER_CEILING_GB={} ({running} running, {n} waits so far)",
             total >> 20, ceiling >> 30);
     }
     false
@@ -544,7 +544,7 @@ thread_local! {
 
 /// shader-worker.log: one line per dxc compile (key, ms, HLSL bytes) and
 /// the slowest ten at the end, so a prewarm's dxc time can be measured per
-/// program (the xshader TB_* switch comparisons). NEONBRIDGE_DXC_TIMES_LOG=0
+/// program (the xshader TB_* switch comparisons). I95_DXC_TIMES_LOG=0
 /// leaves the per-compile lines out.
 static COMPILE_LOG: std::sync::Mutex<Option<fs::File>> = std::sync::Mutex::new(None);
 
@@ -574,7 +574,7 @@ fn note_times(outcome: &Outcome, key: &str) {
         DXC_MS.fetch_add(ms, Ordering::Relaxed);
         DXC_N.fetch_add(1, Ordering::Relaxed);
         HLSL_BYTES.fetch_add(bytes, Ordering::Relaxed);
-        if std::env::var("NEONBRIDGE_DXC_TIMES_LOG").as_deref() != Ok("0") {
+        if std::env::var("I95_DXC_TIMES_LOG").as_deref() != Ok("0") {
             compile_log(&format!("dxc {key}: {ms} ms, HLSL {bytes} bytes"));
         }
         let mut slow = SLOWEST_DXC.lock().unwrap_or_else(|e| e.into_inner());
@@ -606,7 +606,7 @@ fn job_times(workers: usize) -> String {
 }
 
 /// Prewarm jobs under way: key -> (started, the dxc/xshader child's pid).
-/// The prewarm's watchdog ends a job past NEONBRIDGE_PREWARM_JOB_S (660, past the big programs' 600 s dxc; 0
+/// The prewarm's watchdog ends a job past I95_PREWARM_JOB_S (660, past the big programs' 600 s dxc; 0
 /// off): the last --prewarm sat at 1704/1705 for over 10 minutes on one
 /// program (fe9c9850..., 3.4 MB of HLSL in dxc) until it was killed by hand.
 static PREWARM_JOBS: std::sync::Mutex<Option<std::collections::HashMap<String, (std::time::Instant, Option<u32>)>>> = std::sync::Mutex::new(None);
@@ -617,7 +617,7 @@ thread_local! {
 }
 
 fn prewarm_job_secs() -> u64 {
-    std::env::var("NEONBRIDGE_PREWARM_JOB_S").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(660)
+    std::env::var("I95_PREWARM_JOB_S").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(660)
 }
 
 fn prewarm_job(key: Option<&str>) {
@@ -665,7 +665,7 @@ fn prewarm_watchdog() -> Vec<String> {
         let Some(id) = pid.take() else { continue };
         let _ = crate::runtimes::command("taskkill").args(["/F", "/T", "/PID", &id.to_string()]).stdout(Stdio::null()).stderr(Stdio::null()).status();
         PREWARM_STUCK.lock().unwrap_or_else(|e| e.into_inner()).push((key.clone(), secs));
-        out.push(format!("prewarm: {key} ran {secs} s, ended (pid {id}); later prewarms skip it (NEONBRIDGE_PREWARM_JOB_S={limit}; NEONBRIDGE_DXC_RETRY_FAILED=1 retries)"));
+        out.push(format!("prewarm: {key} ran {secs} s, ended (pid {id}); later prewarms skip it (I95_PREWARM_JOB_S={limit}; I95_DXC_RETRY_FAILED=1 retries)"));
     }
     out
 }
@@ -710,9 +710,9 @@ fn run_until(cmd: &mut Command, timeout: Duration, give_up: impl Fn() -> bool) -
             Ok(None) if start.elapsed() > timeout => {
                 // Said, so a tool left running past its time shows whether the
                 // kill was tried and what it returned (the master saw six dxc.exe
-                // well past 120 s in prewarm174b). NEONBRIDGE_TOOL_KILL_LOG=0 off.
+                // well past 120 s in prewarm174b). I95_TOOL_KILL_LOG=0 off.
                 let killed = child.kill();
-                if std::env::var("NEONBRIDGE_TOOL_KILL_LOG").as_deref() != Ok("0") {
+                if std::env::var("I95_TOOL_KILL_LOG").as_deref() != Ok("0") {
                     println!("[launch] tool pid {} past {} s: kill {}", child.id(), timeout.as_secs(),
                         killed.as_ref().map_or_else(|e| format!("failed: {e}"), |_| "sent".into()));
                 }
@@ -787,8 +787,8 @@ fn bind_cache(tools: &Tools, cache_root: &Path, private: &Path) -> Result<(Tools
         if let Some(max) = host_wave_max(cache_root) {
             victory_shader::emit::set_host_max_wave(max);
             fp.update(format!("-W{max}").as_bytes());
-            // NEONBRIDGE_ZTRX_WAVE64_REFUSE (ztrx.rs) sends WaveSize(64) entries to ours.
-            if max == 32 && std::env::var("NEONBRIDGE_ZTRX_WAVE64_REFUSE").as_deref() != Ok("0") {
+            // I95_ZTRX_WAVE64_REFUSE (ztrx.rs) sends WaveSize(64) entries to ours.
+            if max == 32 && std::env::var("I95_ZTRX_WAVE64_REFUSE").as_deref() != Ok("0") {
                 fp.update(b"-R64");
             }
         }
@@ -814,28 +814,28 @@ fn bind_cache(tools: &Tools, cache_root: &Path, private: &Path) -> Result<(Tools
     if let Some(dll) = tools.dxc.parent().map(|d| d.join("dxil.dll")) && let Ok(bytes) = fs::read(dll) {
         dxc_fp.update(sha256(&bytes).as_bytes());
     }
-    let dxil = (std::env::var("NEONBRIDGE_DXIL_REUSE").as_deref() != Ok("0"))
+    let dxil = (std::env::var("I95_DXIL_REUSE").as_deref() != Ok("0"))
         .then(|| cache_root.join("dxil").join(hex(&dxc_fp.finalize())))
         .filter(|d| fs::create_dir_all(d).is_ok());
     Ok((Tools { xshader, source_key: tools.source_key.clone(), dxc: tools.dxc.clone(), defines, dxil }, cache))
 }
 
 /// The shader cache root, one folder with every runtime's cache:
-/// %LOCALAPPDATA%\6ixpack\cache\neonbridge-own. The old
+/// %LOCALAPPDATA%\i95\cache\i95-own. The old
 /// %TEMP%\tuxbox_shader_cache is moved there once by rename (same drive, no
 /// copy); a failed rename keeps using it where it is. The first call sets
-/// NEONBRIDGE_SHADER_ROOT, which d3d12_xs (shader_cache::root) and the
-/// launcher's children read. A set NEONBRIDGE_SHADER_ROOT wins;
-/// NEONBRIDGE_SHADER_ROOT_MOVE=0 keeps the old %TEMP% root.
+/// I95_SHADER_ROOT, which d3d12_xs (shader_cache::root) and the
+/// launcher's children read. A set I95_SHADER_ROOT wins;
+/// I95_SHADER_ROOT_MOVE=0 keeps the old %TEMP% root.
 pub fn cache_root() -> PathBuf {
     static ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     ROOT.get_or_init(|| {
         let old = std::env::temp_dir().join("tuxbox_shader_cache");
-        let root = match std::env::var_os("NEONBRIDGE_SHADER_ROOT").filter(|v| !v.is_empty()) {
+        let root = match std::env::var_os("I95_SHADER_ROOT").filter(|v| !v.is_empty()) {
             Some(r) => PathBuf::from(r),
-            None if std::env::var("NEONBRIDGE_SHADER_ROOT_MOVE").as_deref() == Ok("0") => old,
+            None if std::env::var("I95_SHADER_ROOT_MOVE").as_deref() == Ok("0") => old,
             None => {
-                let new = crate::data_dir().join("cache").join("neonbridge-own");
+                let new = crate::data_dir().join("cache").join("i95-own");
                 if old.is_dir() && !new.exists() {
                     let _ = fs::create_dir_all(new.parent().unwrap_or(&new));
                     match fs::rename(&old, &new) {
@@ -847,7 +847,7 @@ pub fn cache_root() -> PathBuf {
             }
         };
         // SAFETY: set once, early, before the launcher starts its threads' children.
-        unsafe { std::env::set_var("NEONBRIDGE_SHADER_ROOT", &root) };
+        unsafe { std::env::set_var("I95_SHADER_ROOT", &root) };
         root
     }).clone()
 }
@@ -860,9 +860,9 @@ const KEEP_RUNTIME: usize = 4;
 /// in it bumps its modified time), then deletes all but the KEEP_RUNTIME
 /// newest, on a thread of its own. The dxil\ cache is untouched, so a
 /// pruned toolchain coming back re-translates but reuses dxc's output.
-/// NEONBRIDGE_SHADER_PRUNE=0 keeps them all.
+/// I95_SHADER_PRUNE=0 keeps them all.
 fn prune_runtime(cache_root: &Path, current: &Path) {
-    if std::env::var("NEONBRIDGE_SHADER_PRUNE").as_deref() == Ok("0") {
+    if std::env::var("I95_SHADER_PRUNE").as_deref() == Ok("0") {
         return;
     }
     let mark = current.join(".in-use");
@@ -877,7 +877,7 @@ fn prune_runtime(cache_root: &Path, current: &Path) {
     }
     dirs.sort_by(|a, b| b.0.cmp(&a.0));
     let old: Vec<PathBuf> = dirs.into_iter().skip(KEEP_RUNTIME).map(|d| d.1).filter(|d| d != current).collect();
-    println!("[shaders] pruning {} old toolchain cache folders (keeping the {KEEP_RUNTIME} newest; NEONBRIDGE_SHADER_PRUNE=0 keeps all)", old.len());
+    println!("[shaders] pruning {} old toolchain cache folders (keeping the {KEEP_RUNTIME} newest; I95_SHADER_PRUNE=0 keeps all)", old.len());
     std::thread::spawn(move || {
         for d in old {
             let _ = fs::remove_dir_all(&d);
@@ -889,7 +889,7 @@ fn prune_runtime(cache_root: &Path, current: &Path) {
 /// Reused carries the xshader milliseconds of a translation whose HLSL dxc had compiled before.
 enum Outcome { Compiled(u64, u64), Reused(u64), Cached, Unsupported(String), Failed(String) }
 
-/// NEONBRIDGE_RETRY_LADDER (default on, =0 one try): a program xshader
+/// I95_RETRY_LADDER (default on, =0 one try): a program xshader
 /// refuses or dxc rejects with a compile error is tried again down a ladder
 /// of safer forms, each in an xshader process of its own with the knobs of
 /// that step (the in-process translator shares one environment), and the
@@ -915,7 +915,7 @@ thread_local! {
 }
 
 fn retry_ladder() -> bool {
-    std::env::var("NEONBRIDGE_RETRY_LADDER").as_deref() != Ok("0")
+    std::env::var("I95_RETRY_LADDER").as_deref() != Ok("0")
 }
 
 fn compile(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path, session: &Path, o0_first: bool, cancel: Option<&AtomicBool>) -> Outcome {
@@ -935,7 +935,7 @@ fn compile(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path, ses
         LADDER_STEP.with(|s| s.set(None));
         if matches!(next, Outcome::Compiled(..) | Outcome::Reused(..)) {
             let _ = fs::remove_file(cache.join(format!("{key}.unsupported")));
-            println!("[launch] shaders: {key} compiled on retry ladder step '{name}' after: {} (NEONBRIDGE_RETRY_LADDER=0 off)", why.lines().next().unwrap_or(""));
+            println!("[launch] shaders: {key} compiled on retry ladder step '{name}' after: {} (I95_RETRY_LADDER=0 off)", why.lines().next().unwrap_or(""));
             return next;
         }
     }
@@ -1103,7 +1103,7 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
                 }
                 crate::xshader_lib::Outcome::Failed(msg) => return Err(format!("xshader failed (1): {msg}")),
                 crate::xshader_lib::Outcome::Deferred =>
-                    return Err("xshader: left to the title's request at the prewarm's end (NEONBRIDGE_PREWARM_TAIL_S)".into()),
+                    return Err("xshader: left to the title's request at the prewarm's end (I95_PREWARM_TAIL_S)".into()),
                 crate::xshader_lib::Outcome::Fallback(why) => {
                     static SAID: std::sync::Once = std::sync::Once::new();
                     SAID.call_once(|| println!("[launch] shaders: in-process xshader fell back to the xshader process: {why} (more may follow unlogged)"));
@@ -1114,7 +1114,7 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         if !inproc { match run_until(crate::runtimes::command(&tools.xshader).envs(step.unwrap_or(&[]).iter().copied()).arg(&cooked).args(&flags).arg("--hlsl-out").arg(&hlsl)
             .arg("--profile-out").arg(&profile), Duration::from_secs(120), || cancel.is_some_and(|c| c.load(Ordering::Acquire))) {
             Err(ToolError::Other(msg)) if msg == "timed out" && cancel.is_some_and(|c| c.load(Ordering::Acquire)) =>
-                return Err("xshader: left to the title's request at the prewarm's end (NEONBRIDGE_PREWARM_TAIL_S)".into()),
+                return Err("xshader: left to the title's request at the prewarm's end (I95_PREWARM_TAIL_S)".into()),
             Ok(()) => {}
             Err(ToolError::Exit(XSHADER_UNSUPPORTED_HLSL, msg)) => {
                 if step.is_none() {
@@ -1153,7 +1153,7 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         // (normalised_hlsl): an xshader change to its comments alone (each
         // instruction is annotated with its address and disassembly) or to
         // its layout no longer sends every program back through dxc.
-        // NEONBRIDGE_DXIL_REUSE_NORMALISED=0 keys by the exact text only.
+        // I95_DXIL_REUSE_NORMALISED=0 keys by the exact text only.
         let source = tools.dxil.as_ref().and_then(|_| fs::read(&hlsl).ok());
         let key_path = |text: &[u8], prefix: &str| tools.dxil.as_ref().map(|dir| {
             let mut key = Sha256::new();
@@ -1164,7 +1164,7 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         });
         let reused = source.as_deref().and_then(|s| key_path(s, ""));
         let normalised = source.as_deref()
-            .filter(|_| std::env::var("NEONBRIDGE_DXIL_REUSE_NORMALISED").as_deref() != Ok("0"))
+            .filter(|_| std::env::var("I95_DXIL_REUSE_NORMALISED").as_deref() != Ok("0"))
             .and_then(|s| key_path(&normalised_hlsl(s), "n-"));
         let stored = |path: &PathBuf| -> Option<Vec<u8>> {
             let (bytes, sum) = (fs::read(path).ok()?, fs::read(path.with_extension("sha256")).ok()?);
@@ -1243,8 +1243,8 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         LAST_HLSL.with(|b| b.set(fs::metadata(&hlsl).map(|m| m.len()).unwrap_or(0)));
         // test112: dxc was 98% of shader time (401 s for 252 compiles, one took
         // 92 s), starving pipelines the title waited on. -O1 now gets
-        // NEONBRIDGE_DXC_O1_SECS (10) before the -O0 retry, not 120.
-        let o1_secs = std::env::var("NEONBRIDGE_DXC_O1_SECS").ok().and_then(|v| v.trim().parse().ok()).filter(|&s| s > 0)
+        // I95_DXC_O1_SECS (10) before the -O0 retry, not 120.
+        let o1_secs = std::env::var("I95_DXC_O1_SECS").ok().and_then(|v| v.trim().parse().ok()).filter(|&s| s > 0)
             .unwrap_or(if PREWARM_ONLY.load(Ordering::Relaxed) { 120 } else { 10 });
         // test130/131 died at the scene load (the title's own watchdog, game
         // +0x23cf620 "GPU Loc Sig") with its render jobs blocked in pipeline
@@ -1254,8 +1254,8 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         // -O1 65 s vs -O0 8.3 s. A request a title thread waits on (its
         // urgent/ marker, d3d12_xs writes it) goes straight to -O0, and an -O1
         // pass under way ends when the marker appears.
-        // NEONBRIDGE_DXC_URGENT_O0=0 keeps -O1 first for every request.
-        let urgent_o0 = std::env::var("NEONBRIDGE_DXC_URGENT_O0").as_deref() != Ok("0");
+        // I95_DXC_URGENT_O0=0 keeps -O1 first for every request.
+        let urgent_o0 = std::env::var("I95_DXC_URGENT_O0").as_deref() != Ok("0");
         let marker = session.join("urgent").join(key);
         let urgent = || urgent_o0 && marker.exists();
         // The prewarm compiles at -O0 straight away: the f95f59a cold prewarm
@@ -1268,7 +1268,7 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         // (`.dxcfail`), so the same HLSL is not sent to dxc again on every
         // launch (test152 sat at 1336/1338 on two programs a full prewarm of
         // the same rev had already timed out on); changed HLSL is a new path.
-        // NEONBRIDGE_DXC_RETRY_FAILED=1 retries them.
+        // I95_DXC_RETRY_FAILED=1 retries them.
         // Only a compile error is kept: dxc's own "error:" text on stderr. A
         // kill (taskkill while a prewarm stops: exit 1, empty stderr), a
         // timeout or a silent exit is not a verdict on the HLSL; marks written
@@ -1279,8 +1279,8 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         if let Some(reason) = failed_mark.as_ref().and_then(|p| fs::read_to_string(p).ok()) {
             if !compile_error(&reason) {
                 let _ = failed_mark.as_ref().map(fs::remove_file);
-            } else if std::env::var("NEONBRIDGE_DXC_RETRY_FAILED").as_deref() != Ok("1") {
-                return Err(format!("{} (kept from an earlier run for this HLSL; NEONBRIDGE_DXC_RETRY_FAILED=1 retries)", reason.trim()));
+            } else if std::env::var("I95_DXC_RETRY_FAILED").as_deref() != Ok("1") {
+                return Err(format!("{} (kept from an earlier run for this HLSL; I95_DXC_RETRY_FAILED=1 retries)", reason.trim()));
             }
         }
         let cancelled = || cancel.is_some_and(|c| c.load(Ordering::Acquire));
@@ -1289,20 +1289,20 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
                 let _ = fs::write(p, reason);
             }
         };
-        // NEONBRIDGE_PREWARM_BIG_O1 (default on, =0 off): the prewarm compiles
-        // big HLSL (over NEONBRIDGE_PREWARM_BIG_HLSL_KB, 2048) at -O1 with
-        // NEONBRIDGE_PREWARM_BIG_DXC_S (600) even while prewarm_o0 is on; -O0
+        // I95_PREWARM_BIG_O1 (default on, =0 off): the prewarm compiles
+        // big HLSL (over I95_PREWARM_BIG_HLSL_KB, 2048) at -O1 with
+        // I95_PREWARM_BIG_DXC_S (600) even while prewarm_o0 is on; -O0
         // only after an -O1 timeout or a dxc crash/out-of-memory. prewarm182:
         // the six heavy programs (13755448, bda8b02e, 93247fa6, fe9c9850,
         // a640d8aa, b413657f) went to -O0 at 4.0-4.5 MiB of DXIL and the
         // driver took ~9 GiB of arena on one; -O1 gives 0.93 MB in 72 s
         // (13755448), and the background upgrade never reached them.
         let big_o1 = PREWARM_ONLY.load(Ordering::Relaxed)
-            && std::env::var("NEONBRIDGE_PREWARM_BIG_O1").map_or(true, |v| v.trim() != "0")
+            && std::env::var("I95_PREWARM_BIG_O1").map_or(true, |v| v.trim() != "0")
             && fs::metadata(&hlsl).map(|m| m.len()).unwrap_or(0)
-                > std::env::var("NEONBRIDGE_PREWARM_BIG_HLSL_KB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(2048) << 10;
+                > std::env::var("I95_PREWARM_BIG_HLSL_KB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(2048) << 10;
         let (o0_first, o1_secs) = if big_o1 {
-            (false, std::env::var("NEONBRIDGE_PREWARM_BIG_DXC_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(600).max(o1_secs))
+            (false, std::env::var("I95_PREWARM_BIG_DXC_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(600).max(o1_secs))
         } else {
             (o0_first, o1_secs)
         };
@@ -1316,23 +1316,23 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         let compiled = match first {
             Err(ToolError::Other(msg)) if msg == "timed out" && !cancelled() => {
                 let _ = fs::remove_file(&output);
-                // NEONBRIDGE_PREWARM_KEEP_SLOW_O0: the -O0 DXIL this upgrade
+                // I95_PREWARM_KEEP_SLOW_O0: the -O0 DXIL this upgrade
                 // started from is still the cache entry; keep it, mark it, skip dxc.
                 if PREWARM_ONLY.load(Ordering::Relaxed) && keep_slow_o0() && crate::dxil_upgrade::marker(&dest).exists()
                     && let (Ok(bytes), Ok(sum)) = (fs::read(&dest), fs::read(&checksum))
                     && sum == sha256(&bytes).as_bytes() {
-                    let _ = fs::write(dest.with_extension("o1slow"), format!("-O1 timed out after {o1_secs} s; -O0 kept (NEONBRIDGE_PREWARM_KEEP_SLOW_O0=0 retries)
+                    let _ = fs::write(dest.with_extension("o1slow"), format!("-O1 timed out after {o1_secs} s; -O0 kept (I95_PREWARM_KEEP_SLOW_O0=0 retries)
 "));
                     publish(&bytes)?;
                     return Ok(Outcome::Cached);
                 }
                 dxil_o0 = true;
-                // The prewarm gives big programs (over NEONBRIDGE_PREWARM_BIG_HLSL_KB
-                // of HLSL, 2048) NEONBRIDGE_PREWARM_BIG_DXC_S (600; 0 keeps 120) at
+                // The prewarm gives big programs (over I95_PREWARM_BIG_HLSL_KB
+                // of HLSL, 2048) I95_PREWARM_BIG_DXC_S (600; 0 keeps 120) at
                 // -O0, so they land in the cache once: prewarm176's six over 2 MB
                 // were killed at 120 s and left to the run's binds.
-                let big_kb = std::env::var("NEONBRIDGE_PREWARM_BIG_HLSL_KB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(2048);
-                let big_s = std::env::var("NEONBRIDGE_PREWARM_BIG_DXC_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(600);
+                let big_kb = std::env::var("I95_PREWARM_BIG_HLSL_KB").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(2048);
+                let big_s = std::env::var("I95_PREWARM_BIG_DXC_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(600);
                 let o0_secs = if PREWARM_ONLY.load(Ordering::Relaxed) && big_s > 0
                     && fs::metadata(&hlsl).map(|m| m.len()).unwrap_or(0) > big_kb << 10 { big_s.max(120) } else { 120 };
                 dxc("-O0", o0_secs, &cancelled)
@@ -1342,9 +1342,9 @@ fn compile_once(source: &Path, key: &str, ext: &str, tools: &Tools, cache: &Path
         match compiled {
             Ok(()) => {}
             Err(ToolError::Other(msg)) if msg == "timed out" && cancelled() =>
-                return Err("dxc: left to the title's request at the prewarm's end (NEONBRIDGE_PREWARM_TAIL_S)".into()),
+                return Err("dxc: left to the title's request at the prewarm's end (I95_PREWARM_TAIL_S)".into()),
             Err(ToolError::Exit(_, _)) | Err(ToolError::Other(_)) if prewarm_stuck(key).is_some() => {
-                let reason = format!("error: dxc ended by the prewarm watchdog after {} s (NEONBRIDGE_PREWARM_JOB_S)", prewarm_stuck(key).unwrap_or(0));
+                let reason = format!("error: dxc ended by the prewarm watchdog after {} s (I95_PREWARM_JOB_S)", prewarm_stuck(key).unwrap_or(0));
                 keep_failure(&reason);
                 return Err(reason);
             }
@@ -1439,14 +1439,14 @@ fn archive_request(path: &Path, name: &str, archive: &Path) {
 /// census and offline traces reading seen/ get the request's bytes (they were
 /// 0-byte name markers; only the name was ever read here). A directory
 /// request (a link pair) or a failed link keeps the empty marker.
-/// NEONBRIDGE_SEEN_LINKS=0 writes empty markers only.
+/// I95_SEEN_LINKS=0 writes empty markers only.
 fn mark_seen(archive: &Path, name: &str) {
     let Some(seen) = archive.parent().map(|r| r.join("seen")) else { return };
     let (src, dst) = (archive.join(name), seen.join(name));
     if fs::metadata(&dst).is_ok_and(|m| m.len() > 0) {
         return;
     }
-    let linked = std::env::var("NEONBRIDGE_SEEN_LINKS").as_deref() != Ok("0")
+    let linked = std::env::var("I95_SEEN_LINKS").as_deref() != Ok("0")
         && fs::metadata(&src).is_ok_and(|m| m.is_file())
         && { let _ = fs::remove_file(&dst); fs::hard_link(&src, &dst).is_ok() };
     if !linked && fs::symlink_metadata(&dst).is_err() {
@@ -1500,7 +1500,7 @@ fn with_root(shader: &[u8], count: usize, root: &[u8]) -> Vec<u8> {
     out
 }
 
-/// NEONBRIDGE_SKIP_BARE_MESH (default on, =0 off): a mesh or amplification
+/// I95_SKIP_BARE_MESH (default on, =0 off): a mesh or amplification
 /// program with no RTS0 is not prewarmed bare. xshader needs the pipeline's
 /// root for those stages (hlsl/mesh.rs "mesh root signature missing"), and
 /// d3d12_xs always sends a mesh stage with its pipeline root appended
@@ -1512,7 +1512,7 @@ fn with_root(shader: &[u8], count: usize, root: &[u8]) -> Vec<u8> {
 /// (leonida d3d12_vulkan_device.cpp:11866, five-star-recomp
 /// BindlessRootSignature.cs:14, xcl pso.rs:927).
 fn skip_bare_mesh() -> bool {
-    std::env::var("NEONBRIDGE_SKIP_BARE_MESH").as_deref() != Ok("0")
+    std::env::var("I95_SKIP_BARE_MESH").as_deref() != Ok("0")
 }
 
 fn bare_mesh(data: &[u8]) -> bool {
@@ -1525,7 +1525,7 @@ fn bare_mesh(data: &[u8]) -> bool {
 const SHARED_ROOT_STAGES: [u16; 7] = [0, 1, 2, 3, 4, 13, 14];
 const MAX_SHARED_ROOTS: usize = 4;
 
-/// NEONBRIDGE_ZTRX_HEAP (default on, =0 off): a ztrx translation gets the
+/// I95_ZTRX_HEAP (default on, =0 off): a ztrx translation gets the
 /// `<key>.heap` reflection our xshader makes of the same program (the
 /// in-process translation only, no dxc), so the runtime's shadow UAV re-mark
 /// sees its heap writes. The reflection names title sources (root constant
@@ -1533,7 +1533,7 @@ const MAX_SHARED_ROOTS: usize = 4;
 /// same title heap index. ztrx has no reflection of its own to copy.
 /// prewarm189: 3469 .ztrx and no .heap for any of them in the cache.
 fn ztrx_heap(tools: &Tools, cooked: &Path, cache: &Path, key: &str) {
-    if std::env::var("NEONBRIDGE_ZTRX_HEAP").as_deref() == Ok("0") {
+    if std::env::var("I95_ZTRX_HEAP").as_deref() == Ok("0") {
         return;
     }
     let dll = tools.xshader.with_file_name(crate::xshader_lib::DLL);
@@ -1553,7 +1553,7 @@ fn ztrx_heap(tools: &Tools, cooked: &Path, cache: &Path, key: &str) {
 /// Windows, renaming over a file a reader holds open is a sharing
 /// violation), that file is the same bytes: the staging copy is dropped and
 /// the published one used (VIctory-zhai 37e90b3, after fxceless 43f465b,
-/// credit). NEONBRIDGE_CACHE_REUSE_PUBLISHED=0 fails as before.
+/// credit). I95_CACHE_REUSE_PUBLISHED=0 fails as before.
 fn publish_file(tmp: &Path, dest: &Path) -> std::io::Result<()> {
     let mut result = fs::rename(tmp, dest);
     // A reader holding `dest` open: retry briefly before judging.
@@ -1566,7 +1566,7 @@ fn publish_file(tmp: &Path, dest: &Path) -> std::io::Result<()> {
     }
     match result {
         // Only when the published copy holds the same bytes: keys like `<key>.cso` are not content-addressed (-O0 vs -O1).
-        Err(e) if dest.is_file() && std::env::var("NEONBRIDGE_CACHE_REUSE_PUBLISHED").as_deref() != Ok("0")
+        Err(e) if dest.is_file() && std::env::var("I95_CACHE_REUSE_PUBLISHED").as_deref() != Ok("0")
             && fs::read(tmp).ok().is_some_and(|t| fs::read(dest).ok().is_some_and(|d| d == t)) => {
             let _ = fs::remove_file(tmp);
             static N: AtomicUsize = AtomicUsize::new(0);
@@ -1745,8 +1745,8 @@ fn idle_priority() {
 fn seen_prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers: usize, stats: &Stats,
     seen: &std::collections::HashSet<String>, deadline: std::time::Instant, log: &(dyn Fn(String) + Sync), stop: Option<&AtomicBool>) {
             let started = std::time::Instant::now();
-            prewarm(tools, cache, archive, scratch, workers, stats, Some(seen), if stop.is_some() { "seen prewarm in the background (NEONBRIDGE_BLOCKING_PREWARM=1 waits for it)" } else { "seen prewarm" }, deadline, log, stop);
-            log(format!("seen prewarm: {} programs the title asked for before, {} translated, {} with dxc output reused ({} matched only without comments and spacing), {} already cached, in {:.1} s (NEONBRIDGE_PREWARM_SEEN=0 off)",
+            prewarm(tools, cache, archive, scratch, workers, stats, Some(seen), if stop.is_some() { "seen prewarm in the background (I95_BLOCKING_PREWARM=1 waits for it)" } else { "seen prewarm" }, deadline, log, stop);
+            log(format!("seen prewarm: {} programs the title asked for before, {} translated, {} with dxc output reused ({} matched only without comments and spacing), {} already cached, in {:.1} s (I95_PREWARM_SEEN=0 off)",
                 seen.len(), stats.prewarmed.load(Ordering::Relaxed), stats.reused.load(Ordering::Relaxed), NORMALISED_REUSES.load(Ordering::Relaxed),
                 stats.cached.load(Ordering::Relaxed), started.elapsed().as_secs_f64()));
             let o0 = O0_REUSES.load(Ordering::Relaxed);
@@ -1764,10 +1764,10 @@ fn seen_prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, wor
 static EXIT_DONE: AtomicUsize = AtomicUsize::new(0);
 static EXIT_TAKEN: AtomicBool = AtomicBool::new(false);
 
-/// NEONBRIDGE_PREWARM_HARD_EXIT (default on, =0 off): an explicit --prewarm
+/// I95_PREWARM_HARD_EXIT (default on, =0 off): an explicit --prewarm
 /// gets a timer thread of its own that ends the process (TerminateProcess)
 /// once every program is taken and none has finished for
-/// NEONBRIDGE_PREWARM_TAIL_EXIT_S (60) of wall clock. prewarm194 and
+/// I95_PREWARM_TAIL_EXIT_S (60) of wall clock. prewarm194 and
 /// prewarm195 (b4994d1, with 900d443's in-loop exit) sat at 4002/4005,
 /// 0.0/s, for over 10 minutes; neither logged a tail line or a single
 /// 10 s summary, so the progress loop that held those checks was not
@@ -1775,13 +1775,13 @@ static EXIT_TAKEN: AtomicBool = AtomicBool::new(false);
 /// line goes to stderr, and the exit does not wait on stdout or other threads.
 /// Cache entries are published by rename, so nothing is left half written.
 fn prewarm_exit_watch(total: usize) -> bool {
-    if !PREWARM_ONLY.load(Ordering::Relaxed) || std::env::var("NEONBRIDGE_PREWARM_HARD_EXIT").is_ok_and(|v| v.trim() == "0") {
+    if !PREWARM_ONLY.load(Ordering::Relaxed) || std::env::var("I95_PREWARM_HARD_EXIT").is_ok_and(|v| v.trim() == "0") {
         return false;
     }
-    let secs = std::env::var("NEONBRIDGE_PREWARM_TAIL_EXIT_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).filter(|&s| s > 0).unwrap_or(60);
+    let secs = std::env::var("I95_PREWARM_TAIL_EXIT_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).filter(|&s| s > 0).unwrap_or(60);
     EXIT_DONE.store(0, Ordering::Relaxed);
     EXIT_TAKEN.store(false, Ordering::Relaxed);
-    thread::Builder::new().name("neonbridge-prewarm-exit".into()).spawn(move || {
+    thread::Builder::new().name("i95-prewarm-exit".into()).spawn(move || {
         let mut last = (usize::MAX, std::time::Instant::now());
         loop {
             thread::sleep(Duration::from_secs(1));
@@ -1797,7 +1797,7 @@ fn prewarm_exit_watch(total: usize) -> bool {
                 use std::io::Write;
                 let mut e = std::io::stderr();
                 let _ = writeln!(e, "
-[launch] prewarm: {n}/{total} done, none finished for {secs} s with every program taken; the other {} are left to the title's requests; ending the process (NEONBRIDGE_PREWARM_HARD_EXIT=0 waits)", total - n);
+[launch] prewarm: {n}/{total} done, none finished for {secs} s with every program taken; the other {} are left to the title's requests; ending the process (I95_PREWARM_HARD_EXIT=0 waits)", total - n);
                 let _ = e.flush();
                 unsafe {
                     use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
@@ -1828,7 +1828,7 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
     }).collect();
     let skipped_bare = skipped_bare.into_inner();
     if skipped_bare > 0 {
-        println!("[launch] {label}: {skipped_bare} bare mesh/amplification programs skipped: d3d12_xs sends those with the pipeline root (NEONBRIDGE_SKIP_BARE_MESH=0 prewarms them)");
+        println!("[launch] {label}: {skipped_bare} bare mesh/amplification programs skipped: d3d12_xs sends those with the pipeline root (I95_SKIP_BARE_MESH=0 prewarms them)");
     }
     if jobs.is_empty() || fs::create_dir_all(scratch).is_err() {
         println!("[launch] {label}: nothing to do ({} programs matched in {}, scratch {})", jobs.len(), archive.display(), scratch.display());
@@ -1840,25 +1840,25 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
     let finished = AtomicBool::new(false);
     let workers_done = AtomicUsize::new(0);
     // Set once every program is taken and the last ones have run
-    // NEONBRIDGE_PREWARM_TAIL_S (20; 0 waits for all) more: their dxc is ended and
+    // I95_PREWARM_TAIL_S (20; 0 waits for all) more: their dxc is ended and
     // the title asks for them while it runs, so a few stragglers never hold the launch.
     let tail = AtomicBool::new(false);
-    let tail_secs = std::env::var("NEONBRIDGE_PREWARM_TAIL_S").ok().and_then(|v| v.trim().parse::<u64>().ok())
-        // NEONBRIDGE_PREWARM_ONLY_TAIL (default on, =0 waits for all as
+    let tail_secs = std::env::var("I95_PREWARM_TAIL_S").ok().and_then(|v| v.trim().parse::<u64>().ok())
+        // I95_PREWARM_ONLY_TAIL (default on, =0 waits for all as
         // before): an explicit --prewarm stops after 60 s of tail too; the
         // stragglers compile on the title's request. prewarm186/191 sat at
         // 3737/3740 for many minutes on three heavy -O0 compiles.
         .unwrap_or(if !PREWARM_ONLY.load(Ordering::Relaxed) { 20 }
-            else if std::env::var("NEONBRIDGE_PREWARM_ONLY_TAIL").map_or(true, |v| v.trim() != "0") { 60 } else { 0 });
+            else if std::env::var("I95_PREWARM_ONLY_TAIL").map_or(true, |v| v.trim() != "0") { 60 } else { 0 });
     let tail_exit = PREWARM_ONLY.load(Ordering::Relaxed)
-        && std::env::var("NEONBRIDGE_PREWARM_TAIL_EXIT").map_or(true, |v| v.trim() != "0");
-    let tail_exit_secs = std::env::var("NEONBRIDGE_PREWARM_TAIL_EXIT_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(60);
+        && std::env::var("I95_PREWARM_TAIL_EXIT").map_or(true, |v| v.trim() != "0");
+    let tail_exit_secs = std::env::var("I95_PREWARM_TAIL_EXIT_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(60);
     let total = jobs.len();
     let say = |line: String| {
         println!("[launch] {line}");
         log(line);
     };
-    say(format!("{label}: {total} programs to translate {} (stops taking new ones {} s from now; NEONBRIDGE_PREWARM_MAX_S)",
+    say(format!("{label}: {total} programs to translate {} (stops taking new ones {} s from now; I95_PREWARM_MAX_S)",
         if stop.is_some() { "while the game runs" } else { "before the game starts" }, deadline.saturating_duration_since(std::time::Instant::now()).as_secs()));
     let started = std::time::Instant::now();
     let _hard_exit = prewarm_exit_watch(total);
@@ -1877,9 +1877,9 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
                 for line in prewarm_watchdog() {
                     say(format!("{label}: {line}"));
                 }
-                // NEONBRIDGE_PREWARM_TAIL_EXIT (default on, =0 off): an explicit
+                // I95_PREWARM_TAIL_EXIT (default on, =0 off): an explicit
                 // --prewarm ends the process once no program has finished for
-                // NEONBRIDGE_PREWARM_TAIL_EXIT_S (60) past its tail. prewarm194
+                // I95_PREWARM_TAIL_EXIT_S (60) past its tail. prewarm194
                 // (d0942ea) sat at 4002/4005, 0.0/s, for over 10 minutes with
                 // dxc running: in-process dxc compiles past their time are
                 // abandoned, not ended, and count against the worker room, so
@@ -1892,7 +1892,7 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
                         last_done = (n, std::time::Instant::now());
                     } else if n < total && last_done.1.elapsed() >= Duration::from_secs(tail_exit_secs) {
                         crate::progress::finish();
-                        say(format!("{label}: {n}/{total} done; {} still compiling, none finished for {tail_exit_secs} s; exiting, the title compiles them when it asks (NEONBRIDGE_PREWARM_TAIL_EXIT=0 waits)",
+                        say(format!("{label}: {n}/{total} done; {} still compiling, none finished for {tail_exit_secs} s; exiting, the title compiles them when it asks (I95_PREWARM_TAIL_EXIT=0 waits)",
                             total - n));
                         say(format!("{label}: {}", job_peaks()));
                         std::process::exit(0);
@@ -1901,7 +1901,7 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
                 if tail_secs > 0 && next.load(Ordering::Relaxed) >= total && !tail.load(Ordering::Relaxed) {
                     let at = *taken_at.get_or_insert_with(std::time::Instant::now);
                     if at.elapsed() >= Duration::from_secs(tail_secs) {
-                        say(format!("{label}: the last {} programs left to the title's requests after {tail_secs} s (NEONBRIDGE_PREWARM_TAIL_S)", running.load(Ordering::Relaxed)));
+                        say(format!("{label}: the last {} programs left to the title's requests after {tail_secs} s (I95_PREWARM_TAIL_S)", running.load(Ordering::Relaxed)));
                         tail.store(true, Ordering::Release);
                     }
                 }
@@ -1943,9 +1943,9 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
                         && !(tail_exit && tail.load(Ordering::Acquire)) {
                         thread::sleep(Duration::from_millis(250));
                     }
-                    // NEONBRIDGE_PREWARM_TAIL_EXIT: a job still waiting for room at the tail is left to the title.
+                    // I95_PREWARM_TAIL_EXIT: a job still waiting for room at the tail is left to the title.
                     if tail_exit && tail.load(Ordering::Acquire) {
-                        stats.note("failed", "left to the title's request at the prewarm's end (NEONBRIDGE_PREWARM_TAIL_S)");
+                        stats.note("failed", "left to the title's request at the prewarm's end (I95_PREWARM_TAIL_S)");
                         stats.failed.fetch_add(1, Ordering::Relaxed);
                         done.fetch_add(1, Ordering::Relaxed);
                         continue;
@@ -1956,9 +1956,9 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
                     // without counting the job or the worker: the progress loop
                     // then waited for `finished` forever (the last --prewarm sat
                     // at 1704/1705 with fe9c9850's work dir left behind). It is a
-                    // failure of that program now. NEONBRIDGE_PREWARM_CATCH_PANIC=0
+                    // failure of that program now. I95_PREWARM_CATCH_PANIC=0
                     // lets it unwind as before.
-                    let outcome = if std::env::var("NEONBRIDGE_PREWARM_CATCH_PANIC").as_deref() == Ok("0") {
+                    let outcome = if std::env::var("I95_PREWARM_CATCH_PANIC").as_deref() == Ok("0") {
                         compile(path, key, ext, tools, cache, scratch, prewarm_o0(), Some(&tail))
                     } else {
                         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| compile(path, key, ext, tools, cache, scratch, prewarm_o0(), Some(&tail))))
@@ -2004,7 +2004,7 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
     crate::progress::finish();
     let n = done.load(Ordering::Relaxed);
     if n < total {
-        say(format!("{label}: stopped at NEONBRIDGE_PREWARM_MAX_S with {n}/{total} done in {:.0} s; the other {} are translated when the title asks for them",
+        say(format!("{label}: stopped at I95_PREWARM_MAX_S with {n}/{total} done in {:.0} s; the other {} are translated when the title asks for them",
             started.elapsed().as_secs_f64(), total - n));
     } else {
         say(format!("{label}: all {total} done in {:.0} s", started.elapsed().as_secs_f64()));
@@ -2014,7 +2014,7 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
     {
         let stuck = PREWARM_STUCK.lock().unwrap_or_else(|e| e.into_inner());
         if !stuck.is_empty() {
-            say(format!("{label}: {} program(s) ended by the watchdog (NEONBRIDGE_PREWARM_JOB_S): {}", stuck.len(),
+            say(format!("{label}: {} program(s) ended by the watchdog (I95_PREWARM_JOB_S): {}", stuck.len(),
                 stuck.iter().map(|(k, s)| format!("{k} ({s} s)")).collect::<Vec<_>>().join(", ")));
         }
     }
@@ -2028,10 +2028,10 @@ fn prewarm(tools: &Tools, cache: &Path, archive: &Path, scratch: &Path, workers:
 /// prewarm compiles -O0 by default: the test169 prewarm spent 99% of its
 /// time in -O1 passes of up to 120 s (41 s a compile, one timed out) for
 /// DXIL the driver optimises again. With the upgrade off
-/// (NEONBRIDGE_DXC_UPGRADE=0) it keeps -O1. NEONBRIDGE_PREWARM_DXC_O0=0
+/// (I95_DXC_UPGRADE=0) it keeps -O1. I95_PREWARM_DXC_O0=0
 /// keeps -O1 first.
 fn prewarm_o0() -> bool {
-    match std::env::var("NEONBRIDGE_PREWARM_DXC_O0").as_deref() {
+    match std::env::var("I95_PREWARM_DXC_O0").as_deref() {
         Ok("0") => false,
         Ok("1") => true,
         _ => crate::dxil_upgrade::enabled(),
@@ -2043,9 +2043,9 @@ fn prewarm_o0() -> bool {
 /// every core but two (test143: 8 of 16 threads gave about 1.8 programs a
 /// second, ten minutes for a changed translator). While the game runs the
 /// title needs the cores, so its requests keep at most 8 as before.
-/// NEONBRIDGE_SHADER_THREADS sets both.
+/// I95_SHADER_THREADS sets both.
 fn worker_counts() -> (usize, usize) {
-    if let Some(n) = std::env::var("NEONBRIDGE_SHADER_THREADS").ok().and_then(|v| v.trim().parse::<usize>().ok()).filter(|&n| n > 0) {
+    if let Some(n) = std::env::var("I95_SHADER_THREADS").ok().and_then(|v| v.trim().parse::<usize>().ok()).filter(|&n| n > 0) {
         return (n, n);
     }
     let cores = thread::available_parallelism().map_or(4, |n| n.get());
@@ -2053,11 +2053,11 @@ fn worker_counts() -> (usize, usize) {
 }
 
 /// How long the prewarm may hold the launch, both passes together
-/// (NEONBRIDGE_PREWARM_MAX_S, 600; 0 no limit). After an xshader change every
+/// (I95_PREWARM_MAX_S, 600; 0 no limit). After an xshader change every
 /// cached translation is stale and the full archive is ~80k programs: test142
 /// sat 15 minutes in the prewarm with no output and the game not started.
 fn prewarm_deadline() -> std::time::Instant {
-    let secs = std::env::var("NEONBRIDGE_PREWARM_MAX_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(600);
+    let secs = std::env::var("I95_PREWARM_MAX_S").ok().and_then(|v| v.trim().parse::<u64>().ok()).unwrap_or(600);
     let secs = if secs == 0 { 10 * 365 * 24 * 3600 } else { secs };
     std::time::Instant::now() + Duration::from_secs(secs)
 }
@@ -2084,7 +2084,7 @@ impl Worker {
         let stop = Arc::new(AtomicBool::new(false));
         let stats = Arc::new(Stats::default());
         let (prewarm_workers, workers) = worker_counts();
-        log(format!("shader workers: {prewarm_workers} for the prewarm, {workers} while the game runs (NEONBRIDGE_SHADER_THREADS sets both)"));
+        log(format!("shader workers: {prewarm_workers} for the prewarm, {workers} while the game runs (I95_SHADER_THREADS sets both)"));
         let archive = cache_root.join("requests");
         let _ = fs::create_dir_all(&archive);
         // test113-116 all said "0 prewarmed, N compiled, 0 from cache": runs
@@ -2093,17 +2093,17 @@ impl Worker {
         // the world's pipelines waited on hundreds of compiles. The programs
         // the title asked for before (a few hundred) are translated first,
         // whatever TUXBOX_PREWARM says; with an unchanged toolchain they are
-        // cache hits. NEONBRIDGE_PREWARM_SEEN=0 turns it off.
+        // cache hits. I95_PREWARM_SEEN=0 turns it off.
         let deadline = prewarm_deadline();
         // Tests start at once (user order): outside --prewarm the seen prewarm
         // no longer holds the launch. It runs in the background thread below,
         // at idle priority and paused while the title waits on a shader, and
         // the title's own requests compile at -O0 the moment it asks (the
         // upgrade queue raises them to -O1 between runs).
-        // NEONBRIDGE_BLOCKING_PREWARM=1 prewarms before the game as before.
-        let blocking = PREWARM_ONLY.load(Ordering::Relaxed) || std::env::var("NEONBRIDGE_BLOCKING_PREWARM").as_deref() == Ok("1");
+        // I95_BLOCKING_PREWARM=1 prewarms before the game as before.
+        let blocking = PREWARM_ONLY.load(Ordering::Relaxed) || std::env::var("I95_BLOCKING_PREWARM").as_deref() == Ok("1");
         let _ = URGENT_DIR.set(session_dir.join("urgent"));
-        let seen_on = std::env::var("NEONBRIDGE_PREWARM_SEEN").as_deref() != Ok("0");
+        let seen_on = std::env::var("I95_PREWARM_SEEN").as_deref() != Ok("0");
         if seen_on && blocking {
             let seen = seen_requests(&cache_root, &archive);
             seen_prewarm(&tools, &cache, &archive, &private.join("prewarm-seen"), prewarm_workers, &stats, &seen, deadline, &log, None);
@@ -2129,7 +2129,7 @@ impl Worker {
                 let forever = std::time::Instant::now() + Duration::from_secs(10 * 365 * 24 * 3600);
                 if let Some(seen) = &seen_later {
                     // test159 printed no seen-prewarm line at all: say that it starts, and with how many.
-                    println!("[launch] seen prewarm in the background: {} programs the title asked for before (NEONBRIDGE_BLOCKING_PREWARM=1 waits for them)", seen.len());
+                    println!("[launch] seen prewarm in the background: {} programs the title asked for before (I95_BLOCKING_PREWARM=1 waits for them)", seen.len());
                     seen_prewarm(&tools, &cache, &archive, &seen_scratch, n, &stats, seen, forever, &*log, Some(&stop));
                 }
                 if !full || stop.load(Ordering::Acquire) {
@@ -2146,9 +2146,9 @@ impl Worker {
             // hundreds of background requests in directory order. A key the
             // title waits on has a marker in urgent/ (d3d12_xs writes it);
             // those requests go first, and a scan stops to start over as soon
-            // as one appears. NEONBRIDGE_URGENT_SHADERS=0 keeps directory order.
+            // as one appears. I95_URGENT_SHADERS=0 keeps directory order.
             let urgent_dir = session_dir.join("urgent");
-            let urgent_on = std::env::var("NEONBRIDGE_URGENT_SHADERS").as_deref() != Ok("0");
+            let urgent_on = std::env::var("I95_URGENT_SHADERS").as_deref() != Ok("0");
             let urgent_keys = |busy: &std::collections::HashSet<String>| -> Vec<String> {
                 if !urgent_on { return Vec::new(); }
                 // A marker whose request is gone (served before the marker was
@@ -2208,8 +2208,8 @@ impl Worker {
                         // was gone, and its `.failed` marker told the title to give
                         // up on a shader that had compiled (test167: 13 "cannot find
                         // the file" failures, 47 prepared pixel shaders missing).
-                        // NEONBRIDGE_REQUEST_RECHECK=0 takes it as before.
-                        if !path.exists() && std::env::var("NEONBRIDGE_REQUEST_RECHECK").as_deref() != Ok("0") {
+                        // I95_REQUEST_RECHECK=0 takes it as before.
+                        if !path.exists() && std::env::var("I95_REQUEST_RECHECK").as_deref() != Ok("0") {
                             busy.lock().unwrap().remove(&name);
                             continue;
                         }
@@ -2218,7 +2218,7 @@ impl Worker {
                             static SERVED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
                             let n = SERVED.fetch_add(1, Ordering::Relaxed) + 1;
                             if n <= 8 || n.is_power_of_two() {
-                                log(format!("urgent Xbox shader {key}: a title thread waits on it, served ahead of the queue ({n} so far; NEONBRIDGE_URGENT_SHADERS=0 off)"));
+                                log(format!("urgent Xbox shader {key}: a title thread waits on it, served ahead of the queue ({n} so far; I95_URGENT_SHADERS=0 off)"));
                             }
                         }
                         active.fetch_add(1, Ordering::AcqRel);
@@ -2238,7 +2238,7 @@ impl Worker {
                                 Outcome::Reused(xs) => {
                                     let n = st.reused.fetch_add(1, Ordering::Relaxed) + 1;
                                     if n <= 8 || n.is_power_of_two() {
-                                        log(format!("Xbox shader {key}: xshader {xs} ms, its HLSL compiled before: dxc skipped ({n} so far, {} of them matched only without comments and spacing; NEONBRIDGE_DXIL_REUSE=0 off)",
+                                        log(format!("Xbox shader {key}: xshader {xs} ms, its HLSL compiled before: dxc skipped ({n} so far, {} of them matched only without comments and spacing; I95_DXIL_REUSE=0 off)",
                                             NORMALISED_REUSES.load(Ordering::Relaxed)));
                                     }
                                 }
@@ -2247,7 +2247,7 @@ impl Worker {
                                 Outcome::Failed(m) => { st.failed.fetch_add(1, Ordering::Relaxed); log(format!("Xbox shader {key}: {m}")); }
                             }
                             if matches!(outcome, Outcome::Unsupported(_) | Outcome::Failed(_)) {
-                                // The reply carries the reason on one line (NEONBRIDGE_FAILED_REASON=0
+                                // The reply carries the reason on one line (I95_FAILED_REASON=0
                                 // writes it empty): test182's 12 title waits logged "no reason
                                 // recorded" while the reason (dxc: shared memory 32776 > 32768) sat
                                 // only in the launcher log.
@@ -2256,7 +2256,7 @@ impl Worker {
                                     Outcome::Failed(m) => m.clone(),
                                     _ => String::new(),
                                 };
-                                let why = if std::env::var("NEONBRIDGE_FAILED_REASON").as_deref() == Ok("0") { String::new() }
+                                let why = if std::env::var("I95_FAILED_REASON").as_deref() == Ok("0") { String::new() }
                                     else { why.lines().map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join("; ") };
                                 let _ = fs::write(session.join(format!("{key}.failed")), why.as_bytes());
                                 // Keep refused programs as a corpus for translator work offline.

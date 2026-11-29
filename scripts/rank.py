@@ -28,7 +28,7 @@ OURS=dict(cta=P(10),rtx3060=P(15.5),gtx1060es=P(7.2),amdbetter=W(),altracing=P(5
  minivi=P(0),victory4gb=P(6.75),neptune=P(14,0,.25,.55),kitty6=P(20.5,0,.25,.25),karamelo=P(11),coolfox12=P(7.7),
  apexvi=P(7,0,.25,.55),nvidiart=P(21.9),nvidia8gb=P(9),nvidiafg=P(11),grimkaaah=P(24.3,0,.25,.25),pilotebox=P(21),victorious=P(30,0,.25,.55),danzi=P(11,.1,.25,.55),mandyport=P(7),lowstutter=P(0),amd4k=P(14.5),hydra=P(19),viport=P(0),rorodev=P(8),lite=P(16),el1xr=P(24.4,0,.25,.55),skornuta=P(10.5),bigcheese=P(17),mangrove=P(2.5,0,.25,.25))
 rows=[]
-for f in glob.glob('vendor/*/NEONBRIDGE.toml'):
+for f in glob.glob('vendor/*/I95.toml'):
     n=f.replace('\\','/').split('/')[-2]; t=open(f,encoding='utf-8').read()
     if re.search(r'^pin = true',t,re.M) and n not in OURS: continue   # pinned local runtimes rank only with i95's own data (cta)
     u=re.search(r'^upstream = "https://github.com/([^"]+)"',t,re.M).group(1)

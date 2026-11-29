@@ -1,5 +1,5 @@
 name: Hardware report
-description: Made by `neonbridge --report`; your PC, the runtime and its last run
+description: Made by `i95 --report`; your PC, the runtime and its last run
 title: "[Hardware] "
 labels: [hardware-report]
 body:

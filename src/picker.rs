@@ -1,6 +1,6 @@
 //! The launcher window: quiet near-black greys with small pink and cyan
 //! accents. Shown when the launcher starts without --game; the last picks
-//! are remembered. NEONBRIDGE_PICKER=0 keeps the old behaviour (print the
+//! are remembered. I95_PICKER=0 keeps the old behaviour (print the
 //! usage instead).
 //!
 //! Left, the runtimes as rows (name, version, a dot: green once a run of it
@@ -393,12 +393,12 @@ thread_local! {
 /// The Advanced window's switches: (remembered key, variable, label, default).
 /// Each is written to its variable as 1 or 0 at Play.
 const TOGGLES: &[(&str, &str, &str, bool)] = &[
-    ("overlay", "NEONBRIDGE_RUNTIME_OVERLAY", "Runtime's own overlay (its fps / debug counters)", true),
-    ("controls", "NEONBRIDGE_CONTROLS", "Controls overlay (F1 shows / hides)", true),
-    ("shared", "NEONBRIDGE_SHARED", "One save folder for every victory runtime", false),
-    ("savelog", "NEONBRIDGE_LOG", "Save a log of each run", false),
-    ("runtimelog", "NEONBRIDGE_RUNTIME_LOG", "Extra runtime logging (VICTORY_LOG / RUST_LOG info)", false),
-    ("diag", "NEONBRIDGE_DIAG", "Diagnostics (DRED breadcrumbs, separate debug build)", false),
+    ("overlay", "I95_RUNTIME_OVERLAY", "Runtime's own overlay (its fps / debug counters)", true),
+    ("controls", "I95_CONTROLS", "Controls overlay (F1 shows / hides)", true),
+    ("shared", "I95_SHARED", "One save folder for every victory runtime", false),
+    ("savelog", "I95_LOG", "Save a log of each run", false),
+    ("runtimelog", "I95_RUNTIME_LOG", "Extra runtime logging (VICTORY_LOG / RUST_LOG info)", false),
+    ("diag", "I95_DIAG", "Diagnostics (DRED breadcrumbs, separate debug build)", false),
 ];
 
 /// Remembered state, else the variable, else the default.
@@ -856,7 +856,7 @@ fn refill_presets(want: Option<&str>) {
 }
 
 fn rows() -> Vec<Row> {
-    // The top 7 leaders only; i95's own build stays reachable with --runtime neonbridge-own.
+    // The top 7 leaders only; i95's own build stays reachable with --runtime i95-own.
     let names = crate::runtimes::names();
     let mut rows: Vec<Row> = names
         .into_iter()
@@ -870,7 +870,7 @@ fn rows() -> Vec<Row> {
             };
             let licence = ["GPL-3.0", "GPL-2.0", "MIT", "Apache-2.0"].iter().find(|l| about.contains(*l)).map_or("-".to_owned(), |l| (*l).to_owned());
             let upstream = fs::read_to_string(crate::runtimes::vendor().join(&n).join("UPSTREAM")).ok().and_then(|u| u.lines().next().map(|l| l.trim().chars().take(12).collect())).unwrap_or_else(|| "-".into());
-            let repo = fs::read_to_string(crate::runtimes::vendor().join(&n).join("NEONBRIDGE.toml")).ok().and_then(|t| {
+            let repo = fs::read_to_string(crate::runtimes::vendor().join(&n).join("I95.toml")).ok().and_then(|t| {
                 t.lines().find_map(|l| l.strip_prefix("upstream = \"").and_then(|r| r.split('"').next()).filter(|u| u.starts_with("https://")).map(str::to_owned))
             });
             Row { frames: crate::runtimes::last_run_frames(&n), missing: crate::runtimes::missing(&n), updated: crate::runtimes::field(&n, "updated").unwrap_or_else(|| "-".into()), stars: crate::runtimes::field(&n, "stars").unwrap_or_else(|| "-".into()), gpu: crate::runtimes::field(&n, "gpu").unwrap_or_default(), fork: crate::runtimes::fork(&n).unwrap_or_else(|| "Own engine".into()), about: about.to_ascii_lowercase(), name: n, title: name_part, version, licence, upstream, repo }
@@ -915,7 +915,7 @@ fn remembered_preset(name: &str) -> Option<String> {
 }
 
 /// Install... for the PC GDK: asks first, then fetches Microsoft's GDK
-/// release (about 1.4 GB) into %LOCALAPPDATA%\6ixpack\gdk on a thread of
+/// release (about 1.4 GB) into %LOCALAPPDATA%\i95\gdk on a thread of
 /// its own, and re-checks the runtimes when it is done.
 fn install_gdk(hwnd: HWND) {
     let text = wide(&format!(
@@ -1475,7 +1475,7 @@ fn options_window(owner: HWND, title: &str, body: &str) {
             _ => unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
         }
     }
-    let class = wide("NeonbridgeOptions");
+    let class = wide("I95Options");
     let instance = unsafe { GetModuleHandleW(null()) };
     let mut wc: WNDCLASSW = unsafe { std::mem::zeroed() };
     wc.lpfnWndProc = Some(proc);
@@ -1622,7 +1622,7 @@ fn storage_window(owner: HWND) {
             _ => unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) },
         }
     }
-    let class = wide("NeonbridgeStorage");
+    let class = wide("I95Storage");
     let instance = unsafe { GetModuleHandleW(null()) };
     let mut wc: WNDCLASSW = unsafe { std::mem::zeroed() };
     wc.lpfnWndProc = Some(proc);
@@ -1806,7 +1806,7 @@ unsafe extern "system" fn advanced_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lp
 /// The Advanced window, made hidden at start (its options are part of every
 /// pick).
 fn create_advanced(owner: HWND, memory: &[(String, String)]) {
-    let class = wide("NeonbridgeAdvanced");
+    let class = wide("I95Advanced");
     let instance = unsafe { GetModuleHandleW(null()) };
     let mut wc: WNDCLASSW = unsafe { std::mem::zeroed() };
     wc.lpfnWndProc = Some(advanced_proc);
@@ -1860,12 +1860,12 @@ pub fn pick() -> Option<Pick> {
         message(null_mut(), &format!("No runtimes found in {}. Unpack the full i95 release (its vendor folder holds them).", crate::runtimes::vendor().display()), MB_ICONWARNING);
         return None;
     }
-    // The last pick, else NEONBRIDGE_RUNTIME, else the top-ranked runtime.
-    let want = get("runtime").map(|r| crate::runtimes::alias(&r)).or_else(|| std::env::var("NEONBRIDGE_RUNTIME").ok().filter(|v| !v.trim().is_empty()).map(|v| crate::runtimes::name(Some(&v)))).unwrap_or_else(|| rows[0].name.clone());
+    // The last pick, else I95_RUNTIME, else the top-ranked runtime.
+    let want = get("runtime").map(|r| crate::runtimes::alias(&r)).or_else(|| std::env::var("I95_RUNTIME").ok().filter(|v| !v.trim().is_empty()).map(|v| crate::runtimes::name(Some(&v)))).unwrap_or_else(|| rows[0].name.clone());
     let sel = rows.iter().position(|r| r.name == want).unwrap_or(0);
     STATE.with(|s| *s.borrow_mut() = Some(State { all: rows.clone(), filter: 0, search: String::new(), rows, sel, hover: Hit::None, presets: Vec::new(), preset: 0, game: detect_game(), targets: Vec::new(), scroll: 0, row_h: ROW, view_h: 0, thumb_grab: None }));
 
-    let class = wide("NeonbridgePicker");
+    let class = wide("I95Picker");
     let title = wide("i95");
     let instance = unsafe { GetModuleHandleW(null()) };
     let mut wc: WNDCLASSW = unsafe { std::mem::zeroed() };
@@ -1894,7 +1894,7 @@ pub fn pick() -> Option<Pick> {
         unsafe { DestroyWindow(hwnd) };
         return None;
     }
-    if std::env::var("NEONBRIDGE_PICKER_ADVANCED").is_ok_and(|v| v.trim() == "1") {
+    if std::env::var("I95_PICKER_ADVANCED").is_ok_and(|v| v.trim() == "1") {
         show_advanced();
     }
     let mut msg: MSG = unsafe { std::mem::zeroed() };
@@ -1916,7 +1916,7 @@ mod tests {
 
     #[test]
     fn folder_exe_and_config_resolve_to_the_package_folder() {
-        let dir = std::env::temp_dir().join("neonbridge_picker_resolve");
+        let dir = std::env::temp_dir().join("i95_picker_resolve");
         let _ = std::fs::create_dir_all(&dir);
         std::fs::write(dir.join("Game.exe"), b"").unwrap();
         std::fs::write(dir.join("MicrosoftGame.Config"), b"").unwrap();

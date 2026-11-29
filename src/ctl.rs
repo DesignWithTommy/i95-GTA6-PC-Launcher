@@ -1,11 +1,11 @@
-//! `neonbridge ctl <command>`: talk to the running game through the local
+//! `i95 ctl <command>`: talk to the running game through the local
 //! named pipe \\.\pipe\tuxbox-ctl that the d3d12 provider serves (no network).
 use std::error::Error;
 use std::ffi::OsString;
 use std::io::{Read, Write};
 use std::time::{Duration, Instant};
 
-pub(crate) const USAGE: &str = "usage: neonbridge ctl <command>   (talks to the running game; local pipe only)
+pub(crate) const USAGE: &str = "usage: i95 ctl <command>   (talks to the running game; local pipe only)
   status                 fps, frame split, GPU latency, hot threads, audio counters
   log [N] [filter]       the last N (default 40) log lines containing the filter
   stack                  every thread's stack now
@@ -34,7 +34,7 @@ pub(crate) fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
             // 231 = all pipe instances busy (another request is being served).
             Err(e) if e.raw_os_error() == Some(231) && Instant::now() < deadline => std::thread::sleep(Duration::from_millis(50)),
             Err(e) if e.raw_os_error() == Some(2) => {
-                return Err("no running game is listening on \\\\.\\pipe\\tuxbox-ctl (start it with neonbridge; TUXBOX_CTL=0 turns the channel off)".into());
+                return Err("no running game is listening on \\\\.\\pipe\\tuxbox-ctl (start it with i95; TUXBOX_CTL=0 turns the channel off)".into());
             }
             Err(e) => return Err(format!("\\\\.\\pipe\\tuxbox-ctl: {e}").into()),
         }

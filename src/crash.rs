@@ -1,7 +1,7 @@
 //! Why a run ended: after every run the launcher reads the run's log for the
 //! known ways a runtime or the game stops and writes one plain answer to
 //! `<cache>\last-crash.txt` (also printed, and put in `--report`).
-//! NEONBRIDGE_CRASH_EXPLAIN=0 turns it off.
+//! I95_CRASH_EXPLAIN=0 turns it off.
 //!
 //! What it knows, newest evidence first:
 //! - an unhandled exception (its code named: the game's own breakpoint, a bad
@@ -109,7 +109,7 @@ pub fn explain(lines: &[String]) -> Option<String> {
 /// a stale one), prints it, and returns it.
 pub fn after_run(name: &str, cache: &std::path::Path, lines: &[String]) -> Option<String> {
     let file = cache.join("last-crash.txt");
-    if std::env::var("NEONBRIDGE_CRASH_EXPLAIN").is_ok_and(|v| v.trim() == "0") {
+    if std::env::var("I95_CRASH_EXPLAIN").is_ok_and(|v| v.trim() == "0") {
         // Off: still no stale answer from an earlier run left behind.
         let _ = std::fs::remove_file(&file);
         return None;

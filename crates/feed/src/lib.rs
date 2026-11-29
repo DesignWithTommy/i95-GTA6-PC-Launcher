@@ -1,6 +1,6 @@
 //! The game feed: the running game's picture, shared over Tailscale.
 //!
-//! Started by the launcher with NEONBRIDGE_FEED=1. The game's D3D12 provider
+//! Started by the launcher with I95_FEED=1. The game's D3D12 provider
 //! (TUXBOX_FEED=1, present/feed.rs) copies presented frames into shared memory
 //! while someone is watching; this crate serves them on 127.0.0.1:<port> as
 //! H.264 in fragmented MP4 (ffmpeg, NVENC when it works, else x264) played in a
@@ -25,21 +25,21 @@ mod tunnel;
 use std::path::PathBuf;
 
 /// The shared-memory name the game's provider writes frames to.
-pub const FRAMES_NAME: &str = r"Local\NeonbridgeFeed";
+pub const FRAMES_NAME: &str = r"Local\I95Feed";
 
 #[derive(Clone, Debug)]
 pub struct Settings {
-    /// NEONBRIDGE_FEED_PORT (8788; RuneLink's dashboard has 8787).
+    /// I95_FEED_PORT (8788; RuneLink's dashboard has 8787).
     pub port: u16,
-    /// NEONBRIDGE_FEED_LINK: tailscale (default), cloudflared or none.
+    /// I95_FEED_LINK: tailscale (default), cloudflared or none.
     pub link: String,
-    /// NEONBRIDGE_FEED_HOST: the Tailscale node name (neonbridge).
+    /// I95_FEED_HOST: the Tailscale node name (i95).
     pub host: String,
-    /// NEONBRIDGE_FEED_FPS (30, 1-60).
+    /// I95_FEED_FPS (30, 1-60).
     pub fps: u32,
-    /// NEONBRIDGE_FEED_WIDTH (1280, 160-1920): frames are scaled down to at most this.
+    /// I95_FEED_WIDTH (1280, 160-1920): frames are scaled down to at most this.
     pub width: u32,
-    /// NEONBRIDGE_FEED_KBPS (4000): the H.264 rate cap.
+    /// I95_FEED_KBPS (4000): the H.264 rate cap.
     pub kbps: u32,
 }
 
@@ -47,16 +47,16 @@ impl Settings {
     pub fn from_env() -> Self {
         let var = |k: &str| std::env::var(k).ok().map(|v| v.trim().to_owned()).filter(|v| !v.is_empty());
         let num = |k: &str, d: u32, lo: u32, hi: u32| var(k).and_then(|v| v.parse().ok()).unwrap_or(d).clamp(lo, hi);
-        let host = var("NEONBRIDGE_FEED_HOST")
+        let host = var("I95_FEED_HOST")
             .filter(|v| v.len() <= 40 && v.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'))
-            .unwrap_or_else(|| "neonbridge".into());
+            .unwrap_or_else(|| "i95".into());
         Self {
-            port: num("NEONBRIDGE_FEED_PORT", 8788, 1024, 65535) as u16,
-            link: var("NEONBRIDGE_FEED_LINK").unwrap_or_else(|| "tailscale".into()).to_ascii_lowercase(),
+            port: num("I95_FEED_PORT", 8788, 1024, 65535) as u16,
+            link: var("I95_FEED_LINK").unwrap_or_else(|| "tailscale".into()).to_ascii_lowercase(),
             host,
-            fps: num("NEONBRIDGE_FEED_FPS", 30, 1, 60),
-            width: num("NEONBRIDGE_FEED_WIDTH", 1280, 160, 1920),
-            kbps: num("NEONBRIDGE_FEED_KBPS", 4000, 300, 50_000),
+            fps: num("I95_FEED_FPS", 30, 1, 60),
+            width: num("I95_FEED_WIDTH", 1280, 160, 1920),
+            kbps: num("I95_FEED_KBPS", 4000, 300, 50_000),
         }
     }
 }
@@ -67,7 +67,7 @@ pub fn watch_pid(pid: u32) {
 }
 
 pub fn enabled() -> bool {
-    std::env::var("NEONBRIDGE_FEED").is_ok_and(|v| v.trim() == "1")
+    std::env::var("I95_FEED").is_ok_and(|v| v.trim() == "1")
 }
 
 /// The environment the game needs for the feed tap.
@@ -76,10 +76,10 @@ pub fn game_env() -> Vec<(String, String)> {
 }
 
 /// Where the password and the Tailscale login live: outside the repo, under
-/// %LOCALAPPDATA%\6ixpack\feed (never committed).
+/// %LOCALAPPDATA%\i95\feed (never committed).
 pub(crate) fn state_dir() -> PathBuf {
     let base = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("6ixpack").join("feed")
+    base.join("i95").join("feed")
 }
 
 /// A feed line on the launcher's stdout, and appended to feed.log in the state
@@ -109,7 +109,7 @@ pub fn start(settings: Settings) {
                 tunnel::start(&settings);
             }
             Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => say(format!(
-                "127.0.0.1:{} is already in use: another feed (neonbridge --feed-only?) serves it, and this game's frames reach it", settings.port)),
+                "127.0.0.1:{} is already in use: another feed (i95 --feed-only?) serves it, and this game's frames reach it", settings.port)),
             Err(e) => say(format!("could not listen on 127.0.0.1:{} ({e}); no feed this run", settings.port)),
         }
     });

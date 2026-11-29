@@ -1,0 +1,352 @@
+# ScarlettPort's victory runtime (engine). Its second runtime, runtime/xcl, is a distinct
+# playable path (scripts/setup.ps1:15 `cargo build --release` in runtime\xcl -> runtime\xcl\target\release\xcl.exe,
+# scripts/play.ps1:34 `xcl run <game>` with XCL_DXC_THREADS=4, XCL_NO_WATCHDOG=1, XCL_PRESS_FILE); not modelled here.
+name = "scarlettport"
+fork = "victory-fork"
+gpu = "NVIDIA"   # the card it is tuned for (README "Tuned for"; the picker's filter)
+rank = 77   # i95 rank: score 55.6 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+about = "ScarlettPort c74db40 (GPL-3.0): about 7 to 8 fps in the world with a warm cache on 0.5.2, Series S, RTX 3060; not yet run here"
+upstream = "https://github.com/ZigZagBoi1/ScarlettPort"
+updated = "2026-11-29 00:34"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 1672   # GitHub stars when last checked
+# scripts/setup-scarlett.ps1:18,21 (run in engine; --manifest-path keeps that workspace's own target dir)
+build = ["cargo", "rustc", "--manifest-path", "engine/Cargo.toml", "--release", "-p", "scarlett", "--bin", "scarlett", "--features", "diagnostics", "--locked", "--", "-C", "link-arg=/EXPORT:D3D12SDKVersion,DATA", "-C", "link-arg=/EXPORT:D3D12SDKPath,DATA"]
+watch = ["engine/apps", "engine/crates", "engine/Cargo.toml", "engine/Cargo.lock"]
+exe = "engine/target/release/scarlett.exe"   # scripts/play-scarlett.ps1:42
+# I95_DIAG (on unless 0): the author's diagnostics build, used in place of build/exe; [] = none.
+diag_build = []   # its default build already has --features diagnostics (play-scarlett.ps1 build, as above): nothing else to switch
+cwd = "engine/target/release"
+run = ["run", "{game_exe}", "--execute", "--console", "series-s"]   # play-scarlett.ps1:24,45,88
+prewarm = ["shaders", "{game}"]   # play-scarlett.ps1 (4866673): scarlett shaders <game>, then warm
+game_env = "SCARLETT_GAME_DIR"       # play-scarlett.ps1:50
+cache_env = "SCARLETT_CACHE_DIR"   # i95: this runtime's own %LOCALAPPDATA%\i95\scarlettport\cache (translators differ)
+agility = true                      # setup-scarlett.ps1:27-38 (Agility 1.614.1 into <exe dir>\D3D12)
+
+# options: KEY=values (default X): text. Env names grepped from the Rust source (first read site); defaults "unset" unless noted
+options = [
+  "--console=series-s|series-x (default series-x; play script sets series-s): console profile the title sees, play-scarlett.ps1:24",
+  "--unimplemented=trap (default trap): what unimplemented imports do, apps/scarlett/src/main.rs",
+  "--strict=true|false (default false): disable host pass-through",
+  "-AutoInput=true|false (default false): play-scarlett.ps1:26 sets SCARLETT_AUTO_INPUT=1",
+  "-NoOwnUpscaler=true|false (default false): play-scarlett.ps1:28 skips SCARLETT_OWN_UPSCALER=1",
+  "-KeepWatchdog=true|false (default false): play-scarlett.ps1:30 skips SCARLETT_NO_WATCHDOG=1",
+  "-FastBoot=true|false (default false): play-scarlett.ps1:32 sets SCARLETT_FAST_BOOT=1 (testing only)",
+  "-SaveSlot=<name> (default unset): play-scarlett.ps1:34 sets SCARLETT_SAVE_SLOT",
+  "-Precompile=true|false (default false): play-scarlett.ps1:36 reruns precompile-graphics",
+  "-SkipPrecompile=true|false (default false): play-scarlett.ps1:38 skips precompile-graphics",
+  "game_dir=<path> (default unset): engine/scarlett.example.toml [paths]",
+  "runtime=victory|xcl (default victory): ScarlettPort also ships runtime/xcl (scripts/setup.ps1, scripts/play.ps1)",
+  "SCARLETT_ACTIVATE_RAYS=<value> (default off [=0 on]): read at engine/crates/scarlett-gpu/src/pipeline/make.rs:69",
+  "SCARLETT_ALIAS_COPY=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/resource.rs:1227",
+  "SCARLETT_AMBIENT_FILL=<value> (default unset): read at engine/crates/scarlett-gpu/src/draw.rs:3049",
+  "SCARLETT_AMBIENT_FILL_MIN_WIDTH=<value> (default 1024): read at engine/crates/scarlett-gpu/src/draw.rs:3070",
+  "SCARLETT_AMBIENT_STUB=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:193",
+  "SCARLETT_ASK_ONCE=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/watch.rs:165",
+  "SCARLETT_AUDIO_CAPTURE=<value> (default off [any value on]): read at engine/crates/scarlett-hle/src/modules/audio/capture.rs:69",
+  "SCARLETT_AUDIO_CAPTURE_OF=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/audio/capture.rs:49",
+  "SCARLETT_AUTO_INPUT=<value> (default off [any value on]; play script sets 1 with -AutoInput, play-scarlett.ps1:65): read at engine/crates/scarlett-hle/src/modules/gameinput.rs:728",
+  "SCARLETT_BARRIER_HAZARD=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:1960",
+  "SCARLETT_BARRIER_LITERAL=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:1977",
+  "SCARLETT_BARRIER_MERGE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:1921",
+  "SCARLETT_BARRIER_TEST=<value> (default off [groups|indirect|both]): read at engine/crates/scarlett-gpu/src/copystat.rs:237",
+  "SCARLETT_BCPACK_CASES=<value> (default unset): read at engine/crates/scarlett-formats/src/bcpack.rs:1577",
+  "SCARLETT_BCPACK_TABLES=<value> (default unset): read at engine/crates/scarlett-formats/src/bcpack.rs:1576",
+  "SCARLETT_BVH_BUILDER=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/pipeline.rs:405",
+  "SCARLETT_BVH_QUARANTINE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/pipeline.rs:381",
+  "SCARLETT_CACHE_DIR=<value> (default <default dir>/cache): read at engine/crates/scarlett-core/src/config.rs:93",
+  "SCARLETT_CAPTURE=<value> (default unset): read at engine/crates/scarlett-gpu/src/capture.rs:15",
+  "SCARLETT_CAPTURE_EVERY=<value> (default 0): read at engine/crates/scarlett-gpu/src/capture.rs:26",
+  "SCARLETT_CAPTURE_FRAMES=<value> (default unset): read at engine/crates/scarlett-gpu/src/capture.rs:33",
+  "SCARLETT_CAPTURE_MENUS=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/capture.rs:163",
+  "SCARLETT_CAPTURE_WORLD=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/capture.rs:129",
+  "SCARLETT_CAPTURE_WORLD_ALSO=<value> (default unset): read at engine/crates/scarlett-gpu/src/capture.rs:51",
+  "SCARLETT_CARD_BUFFERS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/shadow.rs:235",
+  "SCARLETT_CARD_BUFFERS_MB=<value> (default adapter-sized): read at engine/crates/scarlett-gpu/src/shadow.rs:294",
+  "SCARLETT_CARD_BUFFERS_MIN_MB=<value> (default adapter-sized): read at engine/crates/scarlett-gpu/src/shadow.rs:293",
+  "SCARLETT_CARD_REHASH_RUNS=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:1700",
+  "SCARLETT_CARD_WINDOWS_MB=<value> (default 0): read at engine/crates/scarlett-gpu/src/shadow.rs:396",
+  "SCARLETT_CLAMP_LIGHT_RESTORE=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/draw.rs:207",
+  "SCARLETT_CLAMP_SCOPED=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/indirect.rs:326",
+  "SCARLETT_CLZERO_ASK=<value> (default on [=1 off]): read at engine/crates/victory-loader/src/console_insn.rs:28",
+  "SCARLETT_COMMITTED_QUERY=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/texture.rs:1260",
+  "SCARLETT_CONFIG=<value> (default victory.toml): read at engine/crates/scarlett-core/src/config.rs:52",
+  "SCARLETT_CONSOLE_DXC=<value> (default unset): read at engine/crates/victory-shader/src/emit/diff_tests.rs:655",
+  "SCARLETT_COPY_ASK=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:6768",
+  "SCARLETT_COPY_BACK_ASYNC=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/readback.rs:37",
+  "SCARLETT_COPY_BACK_ASYNC_LAG=<value> (default 1): read at engine/crates/scarlett-gpu/src/host.rs:2982",
+  "SCARLETT_COPY_BACK_ONLY_READBACK=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/readback.rs:68",
+  "SCARLETT_COPY_FAST=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/regions.rs:32",
+  "SCARLETT_COPY_MODE=<value> (default normal [plain|none]): read at engine/crates/scarlett-gpu/src/copystat.rs:141",
+  "SCARLETT_COPY_PREFETCH=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/regions.rs:388",
+  "SCARLETT_CRASH_SAVE=<value> (default unset): read at engine/apps/scarlett/src/run.rs:190",
+  "SCARLETT_CUT_WAITS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/queue.rs:110",
+  "SCARLETT_CUT_WRITES=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/list.rs:2364",
+  "SCARLETT_D3D12_BACKGROUND=<value> (default driver default [=0 sets background mode]): read at engine/crates/scarlett-gpu/src/host.rs:642",
+  "SCARLETT_D3D12_DEBUG=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/host.rs:578",
+  "SCARLETT_D3D12_DRED=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/host.rs:1393",
+  "SCARLETT_D3D12_GBV=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/host.rs:589",
+  "SCARLETT_D3D12_WARP=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/host.rs:618",
+  "SCARLETT_DATA_DIR=<value> (default <default dir>/data): read at engine/crates/scarlett-core/src/config.rs:96",
+  "SCARLETT_DEPTH_BOUNDS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/pipeline/host.rs:1024",
+  "SCARLETT_DEPTH_TWINS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/resource.rs:447",
+  "SCARLETT_DIFF_ONLY=<value> (default unset): read at engine/crates/victory-shader/src/emit/diff_tests.rs:775",
+  "SCARLETT_DIRECT_WRITES=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/host.rs:6918",
+  "SCARLETT_DISPLAY_MODE=<value> (default unset): read at engine/crates/scarlett-gpu/src/dxgi.rs:230",
+  "SCARLETT_DS_BUFFER_MB=<value> (default 192): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:94",
+  "SCARLETT_DS_CACHE_MB=<value> (default 0): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:91",
+  "SCARLETT_DS_COALESCE_KB=<value> (default 2048): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:86",
+  "SCARLETT_DS_DECODE_THREADS=<value> (default cpus-4 [min 2]): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:88",
+  "SCARLETT_DS_GAP_KB=<value> (default 256): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:87",
+  "SCARLETT_DS_MAX_JOBS=<value> (default 4096): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:92",
+  "SCARLETT_DS_PIPELINE=<value> (default 1): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:83",
+  "SCARLETT_DS_QD=<value> (default 64): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:84",
+  "SCARLETT_DS_QD_FILE=<value> (default 16): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:85",
+  "SCARLETT_DS_STAGING_MB=<value> (default 128): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:95",
+  "SCARLETT_DS_UNBUFFERED=<value> (default 1): read at engine/crates/scarlett-hle/src/modules/dstorage/pipeline.rs:90",
+  "SCARLETT_DUMP_FRAMES=<value> (default unset): read at engine/crates/scarlett-gpu/src/capture.rs:362",
+  "SCARLETT_DUMP_MATCH=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:634",
+  "SCARLETT_DUMP_TARGETS=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/capture.rs:373",
+  "SCARLETT_DXIL=<value> (default unset): read at engine/crates/victory-shader/src/emit/validator.rs:122",
+  "SCARLETT_EARLY_WORKERS=<value> (default workers/4 [min 1; 0 no limit]): read at engine/crates/scarlett-gpu/src/pipeline/make.rs:512",
+  "SCARLETT_EMIT_DUMP=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:825",
+  "SCARLETT_EXIT_CHILD=<value> (default off [any value on]): read at engine/crates/victory-loader/src/threads.rs:407",
+  "SCARLETT_EXPOSURE_STUB=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:244",
+  "SCARLETT_EXPOSURE_STUB_HASHES=<value> (default unset): read at engine/crates/scarlett-gpu/src/shader_cache.rs:248",
+  "SCARLETT_EXPOSURE_STUB_VALUE=<value> (default exposure::VALUE): read at engine/crates/scarlett-gpu/src/shader_cache.rs:257",
+  "SCARLETT_F16_NEAREST=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:118",
+  "SCARLETT_F3_VIEW_FIX=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:2646",
+  "SCARLETT_FAIL_DUMP=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:663",
+  "SCARLETT_FAST_BOOT=<value> (default off [truthy on]; play script sets 1 with -FastBoot, play-scarlett.ps1:60): read at engine/crates/scarlett-core/src/fastboot.rs:46",
+  "SCARLETT_FAST_BOOT_MAX_FRAMES=<value> (default unlimited): read at engine/crates/scarlett-core/src/fastboot.rs:97",
+  "SCARLETT_FAST_BOOT_MAX_S=<value> (default 420): read at engine/crates/scarlett-core/src/fastboot.rs:102",
+  "SCARLETT_FAST_HASH=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/memcopy.rs:47",
+  "SCARLETT_FENCE_PRECISE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:2811",
+  "SCARLETT_GAME_DIR=<value> (default unset; play script sets -Game, play-scarlett.ps1:50): read at engine/crates/scarlett-core/src/config.rs:100",
+  "SCARLETT_GPU_TIMING=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/host.rs:1408",
+  "SCARLETT_GROUP_SYNC=<value> (default 2): read at engine/crates/victory-shader/src/emit/mod.rs:178",
+  "SCARLETT_GUARD_ASK=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/watch.rs:433",
+  "SCARLETT_GUARD_HOLES=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/watch.rs:513",
+  "SCARLETT_HEAP_MAP=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:234",
+  "SCARLETT_HEAP_PAD_NULL=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:1100",
+  "SCARLETT_HEAP_RECHECK=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/draw.rs:520",
+  "SCARLETT_HEAP_TEXTURES=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/draw.rs:1694",
+  "SCARLETT_HEAP_WINDOW=<value> (default 131072): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:223",
+  "SCARLETT_HOST_MAX_WAVE=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:165",
+  "SCARLETT_HOST_WAVE=<value> (default unset): read at engine/apps/scarlett/src/main.rs:219",
+  "SCARLETT_INDIRECT_MERGE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/draw.rs:189",
+  "SCARLETT_INDIRECT_WINDOW=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/draw.rs:290",
+  "SCARLETT_INDIRECT_WINDOW_MOST=<value> (default 4096): read at engine/crates/scarlett-gpu/src/draw.rs:171",
+  "SCARLETT_INPLACE=<value> (default 0): read at engine/crates/scarlett-gpu/src/inplace.rs:90",
+  "SCARLETT_INPLACE_MB=<value> (default 4096): read at engine/crates/scarlett-gpu/src/inplace.rs:98",
+  "SCARLETT_INPLACE_PROBE=<value> (default 0): read at engine/crates/scarlett-gpu/src/inplace.rs:63",
+  "SCARLETT_INPLACE_PROBE_MB=<value> (default 64): read at engine/crates/scarlett-gpu/src/inplace.rs:987",
+  "SCARLETT_JOIN_COPIES=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:3664",
+  "SCARLETT_KBM=<value> (default 1): read at engine/crates/scarlett-core/src/kbm.rs:532",
+  "SCARLETT_KBM_SCRIPT=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/gameinput.rs:1953",
+  "SCARLETT_KEEP_SNAPSHOTS=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/mem2.rs:43",
+  "SCARLETT_KEEP_SNAPSHOTS_MB=<value> (default 256): read at engine/crates/scarlett-gpu/src/shadow.rs:1647",
+  "SCARLETT_KEEP_VIEWS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:3173",
+  "SCARLETT_KEYMAP=<value> (default unset): read at engine/crates/scarlett-core/src/kbm.rs:550",
+  "SCARLETT_KEYS=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/gameinput.rs:1893",
+  "SCARLETT_KNOWN_WRITES=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/memcopy.rs:35",
+  "SCARLETT_LATE_WAIT=<value> (default 0 [3 when SCARLETT_RELAY is on]): read at engine/crates/scarlett-gpu/src/host.rs:2073",
+  "SCARLETT_LATE_WAITS=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/frame.rs:166",
+  "SCARLETT_LATE_WAIT_LISTS=<value> (default 128): read at engine/crates/scarlett-gpu/src/host.rs:2301",
+  "SCARLETT_LATE_WAIT_WRITES=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/host.rs:2311",
+  "SCARLETT_LAZY_PRELUDE=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/host.rs:949",
+  "SCARLETT_LAZY_TEXTURES=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/resource.rs:1269",
+  "SCARLETT_LIBRARY_HANDLE=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/pipeline/library.rs:90",
+  "SCARLETT_LIBRARY_LOCK=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/pipeline/library.rs:427",
+  "SCARLETT_LIBRARY_MAP=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/pipeline/library.rs:81",
+  "SCARLETT_LIBRARY_TRIM=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/pipeline/library.rs:370",
+  "SCARLETT_LINK_PAIRS=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:391",
+  "SCARLETT_LIST_POOL=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/list.rs:336",
+  "SCARLETT_LOG=<value> (default RUST_LOG, else built-in level): read at engine/crates/scarlett-core/src/logging.rs:29",
+  "SCARLETT_MAPPED_BY_PAGE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/texture.rs:1352",
+  "SCARLETT_MAPPING_RANGES=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/watch.rs:751",
+  "SCARLETT_MEM2_GPU_ONLY_NOSNAP=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/mem2.rs:35",
+  "SCARLETT_MEM2_GPU_ONLY_NOVIEW=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/translate.rs:58",
+  "SCARLETT_MEM2_PAGE_REHASH=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/mem2.rs:21",
+  "SCARLETT_MEMORY_MAP=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/copystat.rs:487",
+  "SCARLETT_MEMWAIT_SAMEQUEUE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:2867",
+  "SCARLETT_MESH_OUTPUT_STRICT=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:117",
+  "SCARLETT_MESH_TEST=<value> (default off [skip|scissor]): read at engine/crates/scarlett-gpu/src/draw.rs:410",
+  "SCARLETT_MOUSE_INVERT_Y=<value> (default 0): read at engine/crates/scarlett-core/src/kbm.rs:544",
+  "SCARLETT_MOUSE_SENS=<value> (default 1.0): read at engine/crates/scarlett-core/src/kbm.rs:538",
+  "SCARLETT_NO_WATCHDOG=<value> (default off [any value on]; play script sets 1, play-scarlett.ps1:52): read at engine/crates/victory-loader/src/hooks.rs:15",
+  "SCARLETT_NULL_MAGENTA=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:3260",
+  "SCARLETT_OWN_UPSCALER=<value> (default on [=0 off]; play script sets 1, play-scarlett.ps1:51): read at engine/crates/victory-loader/src/hooks.rs:70",
+  "SCARLETT_PACE=<value> (default 0): read at engine/crates/scarlett-core/src/pace.rs:42",
+  "SCARLETT_PACE_FEEDBACK=<value> (default SCARLETT_PACE [or on with latency]): read at engine/crates/scarlett-core/src/pace.rs:51",
+  "SCARLETT_PACE_FPS=<value> (default unset): read at engine/crates/scarlett-core/src/pace.rs:43",
+  "SCARLETT_PACE_INPUT=<value> (default SCARLETT_PACE): read at engine/crates/scarlett-core/src/pace.rs:50",
+  "SCARLETT_PACE_LATENCY=<value> (default 0): read at engine/crates/scarlett-core/src/pace.rs:46",
+  "SCARLETT_PACE_STATS=<value> (default 0 [on with any pace option]): read at engine/crates/scarlett-core/src/pace.rs:52",
+  "SCARLETT_PACE_TEARING=<value> (default 0): read at engine/crates/scarlett-core/src/pace.rs:49",
+  "SCARLETT_PAGEMAP_RUNS=<value> (default off [=1 on]): read at engine/crates/scarlett-hle/src/modules/xmem.rs:841",
+  "SCARLETT_PAIRS=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:180",
+  "SCARLETT_PC_DXC=<value> (default unset): read at engine/crates/scarlett-gpu/src/pipeline/host.rs:1289",
+  "SCARLETT_PHYS_COMMIT=<value> (default off [=1 on]): read at engine/crates/scarlett-hle/src/modules/xmem.rs:856",
+  "SCARLETT_PIPELINE_GATE_S=<value> (default 120): read at engine/crates/scarlett-gpu/src/pipeline/make.rs:194",
+  "SCARLETT_PIPELINE_WAIT_MS=<value> (default 500; play script sets 0, play-scarlett.ps1:59): read at engine/crates/scarlett-gpu/src/pipeline/make.rs:161",
+  "SCARLETT_PIPELINE_WAIT_SHARED=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/pipeline/make.rs:280",
+  "SCARLETT_PLACED_FILLER=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/resource.rs:2111",
+  "SCARLETT_PRECOMPILED_DUMP=<value> (default unset): read at engine/crates/scarlett-gpu/src/pipeline/precompiled.rs:277",
+  "SCARLETT_PRECOMPILED_GRAPHICS=<value> (default off [=1 on]; play script sets unset [left off, play-scarlett.ps1:58]): read at engine/crates/scarlett-gpu/src/pipeline/precompiled.rs:138",
+  "SCARLETT_PRECOMPILED_PSO=<value> (default real [off|stub]): read at engine/crates/scarlett-gpu/src/pipeline/precompiled.rs:120",
+  "SCARLETT_PRESS_FILE=<value> (default unset; play script sets <repo>/press.txt, play-scarlett.ps1:63): read at engine/crates/scarlett-hle/src/modules/gameinput.rs:638",
+  "SCARLETT_PROFILE=<value> (default off [set: every 4]): read at engine/crates/scarlett-gpu/src/profile.rs:53",
+  "SCARLETT_PSO_CACHE=<value> (default unset): read at engine/crates/victory-game/src/pso_state.rs:603",
+  "SCARLETT_PSO_SHARE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/pipeline/library.rs:860",
+  "SCARLETT_QUEUE_WAIT=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/queue.rs:72",
+  "SCARLETT_RAYTRACING=<value> (default on [off|0|false|no]): read at engine/crates/scarlett-gpu/src/device.rs:342",
+  "SCARLETT_READ_BACK=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/list.rs:1305",
+  "SCARLETT_READ_SETTLE_PRECISE=<value> (default off [=1 on]; play script sets 1, play-scarlett.ps1:57): read at engine/crates/scarlett-gpu/src/host.rs:2933",
+  "SCARLETT_REBAR=<value> (default 0): read at engine/crates/scarlett-gpu/src/rebar.rs:127",
+  "SCARLETT_REBAR_MB=<value> (default card budget/4 [max 4096; 256 unknown]): read at engine/crates/scarlett-gpu/src/rebar.rs:141",
+  "SCARLETT_REF_PS=<value> (default unset): read at engine/crates/victory-shader/src/emit/mod.rs:1391",
+  "SCARLETT_REF_VS=<value> (default unset): read at engine/crates/victory-shader/src/emit/mod.rs:1392",
+  "SCARLETT_RELAUNCHED_FROM=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/lifecycle.rs:325",
+  "SCARLETT_RELAY=<value> (default 0; play script sets 2, play-scarlett.ps1:55): read at engine/crates/scarlett-gpu/src/mem2.rs:39",
+  "SCARLETT_RENDER_SCALE=<value> (default unset): read at engine/crates/victory-loader/src/hooks.rs:67",
+  "SCARLETT_ROOT_SRV_DIRECT=<value> (default on [any value off]): read at engine/crates/scarlett-gpu/src/pipeline/host.rs:393",
+  "SCARLETT_ROOT_UAV_MB=<value> (default unlimited): read at engine/crates/scarlett-gpu/src/draw.rs:1311",
+  "SCARLETT_ROOT_VIEW_MB=<value> (default unlimited): read at engine/crates/scarlett-gpu/src/draw.rs:567",
+  "SCARLETT_RT_MISS=<value> (default off [=1 on]): read at engine/crates/victory-shader/src/resource.rs:71",
+  "SCARLETT_RT_RESOLVE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/pipeline/make.rs:82",
+  "SCARLETT_SAVE_CHILD=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/xgamesave.rs:1153",
+  "SCARLETT_SAVE_OP=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/xgamesave.rs:1153",
+  "SCARLETT_SAVE_SLOT=<value> (default default; play script sets -SaveSlot, play-scarlett.ps1:61): read at engine/crates/scarlett-core/src/saves.rs:27",
+  "SCARLETT_SAVE_STOP=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/xgamesave.rs:1101",
+  "SCARLETT_SCISSOR_TEST=<value> (default off [full on]): read at engine/crates/scarlett-gpu/src/draw.rs:401",
+  "SCARLETT_SCRATCH_POOL=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/host.rs:1511",
+  "SCARLETT_SHADER_CACHE_KEY=<value> (default source hash [exe]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:60",
+  "SCARLETT_SHADER_CENSUS=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:777",
+  "SCARLETT_SHADER_LOOP_LIMIT=<value> (default 1048576): read at engine/crates/scarlett-gpu/src/shader_cache.rs:120",
+  "SCARLETT_SHADER_OPT=<value> (default 0): read at engine/crates/victory-shader/src/emit/mod.rs:207",
+  "SCARLETT_SHADER_SAVE=<value> (default unset): read at engine/crates/scarlett-gpu/src/pipeline.rs:171",
+  "SCARLETT_SHADER_SOURCE_HASH=<value> (default unset): read at engine/crates/victory-shader/src/lib.rs:31",
+  "SCARLETT_SHADOWMASK_STUB=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:194",
+  "SCARLETT_SKIP_CUTSCENES=<value> (default off [truthy on]): read at engine/crates/scarlett-core/src/fastboot.rs:64",
+  "SCARLETT_SKIP_FILE=<value> (default unset): read at engine/crates/scarlett-gpu/src/pipeline.rs:588",
+  "SCARLETT_SKIP_PIPELINES=<value> (default unset): read at engine/crates/scarlett-gpu/src/pipeline.rs:584",
+  "SCARLETT_SPLASH=<value> (default on [0|off|false|no]): read at engine/crates/scarlett-core/src/splash.rs:50",
+  "SCARLETT_SPLASH_MAX_S=<value> (default 180): read at engine/crates/scarlett-core/src/splash.rs:55",
+  "SCARLETT_SPLIT_WAITS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/queue.rs:91",
+  "SCARLETT_STACKS=<value> (default unset): read at engine/crates/victory-loader/src/stacks.rs:27",
+  "SCARLETT_STAGING_IDLE_FRAMES=<value> (default 4): read at engine/crates/scarlett-gpu/src/texture.rs:516",
+  "SCARLETT_STALE_TEXTURES=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:445",
+  "SCARLETT_STRICT_JOINS=<value> (default off [any value on]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:116",
+  "SCARLETT_SWEEP=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/host.rs:194",
+  "SCARLETT_SYNC_PRECISE=<value> (default off [=1 on]; play script sets 1, play-scarlett.ps1:56): read at engine/crates/scarlett-gpu/src/host.rs:1888",
+  "SCARLETT_TABLED_TEXTURES=<value> (default on [=1 off]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:507",
+  "SCARLETT_TEST_NO_GPU=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:560",
+  "SCARLETT_TEST_TITLES=<value> (default unset): read at engine/crates/scarlett-core/src/config.rs:87",
+  "SCARLETT_TEXTURE_BUDGET_MB=<value> (default unset): read at engine/crates/scarlett-gpu/src/resource.rs:1397",
+  "SCARLETT_TEXTURE_COPY=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/texture.rs:460",
+  "SCARLETT_TEXTURE_GATE_S=<value> (default 60): read at engine/crates/scarlett-gpu/src/draw.rs:477",
+  "SCARLETT_TEXTURE_GUARD=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/texture.rs:803",
+  "SCARLETT_TEXTURE_HASH_EVERY=<value> (default 8): read at engine/crates/scarlett-gpu/src/memcopy.rs:53",
+  "SCARLETT_TEXTURE_NO_WAIT=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/texture.rs:398",
+  "SCARLETT_TEXTURE_OVERLAP=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/memcopy.rs:41",
+  "SCARLETT_TEXTURE_SWEEP=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/resource.rs:1442",
+  "SCARLETT_TITLE_MEM_STATS=<value> (default off [=1 on]): read at engine/crates/scarlett-hle/src/modules/xmem.rs:1494",
+  "SCARLETT_TRAIL=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/host.rs:272",
+  "SCARLETT_TRANSLATE_ONLY=<value> (default unset): read at engine/apps/scarlett/src/translate.rs:563",
+  "SCARLETT_TRANSLATE_STUB=<value> (default off [any value on]): read at engine/apps/scarlett/src/translate.rs:578",
+  "SCARLETT_TRAP_LOG=<value> (default unset): read at engine/crates/victory-loader/src/thunks.rs:160",
+  "SCARLETT_UNWATCHED_FRAMES=<value> (default 1): read at engine/crates/scarlett-gpu/src/draw.rs:1638",
+  "SCARLETT_VIEW_EXTENT=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:2475",
+  "SCARLETT_VIEW_INLINE=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/descriptor.rs:400",
+  "SCARLETT_VIEW_LIMIT=<value> (default unset): read at engine/apps/scarlett/src/main.rs:215",
+  "SCARLETT_WAIT_ASK=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/list.rs:2047",
+  "SCARLETT_WAIT_FORCE=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/queue.rs:120",
+  "SCARLETT_WARP=<value> (default off [=1 on]): read at engine/crates/victory-shader/src/emit/diff_tests.rs:1177",
+  "SCARLETT_WATCH=<value> (default unset): read at engine/apps/scarlett/src/run.rs:210",
+  "SCARLETT_WAVE_DEEP_SKIPS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:112",
+  "SCARLETT_WAVE_DEEP_SKIPS_NOT=<value> (default unset): read at engine/crates/victory-shader/src/emit/per_program.rs:67",
+  "SCARLETT_WAVE_DEEP_SKIPS_ONLY=<value> (default unset): read at engine/crates/victory-shader/src/emit/per_program.rs:68",
+  "SCARLETT_WAVE_LOCAL=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:115",
+  "SCARLETT_WAVE_OWN_BITS=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:113",
+  "SCARLETT_WAVE_WHY=<value> (default off [any value on]): read at engine/crates/victory-shader/src/emit/lower.rs:1506",
+  "SCARLETT_WAVE_WIDE=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/shader_cache.rs:111",
+  "SCARLETT_WIDE_BACK=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/mem2.rs:45",
+  "SCARLETT_WIDE_MERGE=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:1718",
+  "SCARLETT_WIDE_REFRESH=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/host.rs:6505",
+  "SCARLETT_WINDOW_KB=<value> (default 4096): read at engine/crates/scarlett-gpu/src/shadow.rs:3307",
+  "SCARLETT_WINDOW_TAILS=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/shadow.rs:3346",
+  "SCARLETT_WRITE_SKIP=<value> (default on [=0 off]): read at engine/crates/scarlett-gpu/src/draw.rs:143",
+  "SCARLETT_WRITE_VIEWS=<value> (default off [=1 on]): read at engine/crates/scarlett-gpu/src/descriptor/host.rs:3201",
+  "SCARLETT_XMA_DUMP=<value> (default unset): read at engine/crates/scarlett-hle/src/modules/audio.rs:636",
+  "SCARLETT_XMA_REFERENCE=<value> (default unset): read at engine/crates/scarlett-formats/src/xma.rs:1208",
+  "SCARLETT_XMA_STREAMS=<value> (default unset): read at engine/crates/scarlett-formats/src/xma.rs:1163",
+]
+setup = [
+  "agility: powershell -NoProfile -Command \"New-Item -ItemType Directory -Force engine\\target\\release\\D3D12 | Out-Null; Copy-Item $env:LOCALAPPDATA\\i95\\agility-1.614.1\\*.dll engine\\target\\release\\D3D12\"",
+  # agility is pre-staged by the step above (local copy); setup-scarlett.ps1:27-38 then finds it in place
+  "build: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\setup-scarlett.ps1 -SkipPrecompile [asks first: download]",
+  "xcl-runtime: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\setup.ps1 [asks first: download]",
+]
+# play-scarlett.ps1's settings, as its author runs it, when a run names no --preset or --set.
+default_preset = "play"
+preset_play = ["SCARLETT_OWN_UPSCALER=1", "SCARLETT_NO_WATCHDOG=1", "SCARLETT_RELAY=2", "SCARLETT_PIPELINE_WAIT_MS=0", "SCARLETT_COPY_BACK_ONLY_READBACK=1", "--console=series-s"]
+# vitoriabr README.md:108-115 fastest measured preset, plus ScarlettPort's own opt-in copy switches
+# (readback.rs:37 COPY_BACK_ASYNC, readback.rs:68 COPY_BACK_ONLY_READBACK, regions.rs:388 COPY_PREFETCH)
+preset_fast = ["SCARLETT_OWN_UPSCALER=1", "SCARLETT_NO_WATCHDOG=1", "SCARLETT_RELAY=2", "SCARLETT_PIPELINE_WAIT_MS=0", "SCARLETT_TEXTURE_NO_WAIT=1", "SCARLETT_CARD_BUFFERS_MB=6144", "SCARLETT_WIDE_REFRESH=1", "SCARLETT_WIDE_MERGE=1", "SCARLETT_JOIN_COPIES=1", "SCARLETT_DISPLAY_MODE=1920x1080", "SCARLETT_COPY_BACK_ASYNC=1", "SCARLETT_COPY_PREFETCH=1", "SCARLETT_COPY_BACK_ONLY_READBACK=1", "--console=series-s"]
+preset_autoinput = ["SCARLETT_AUTO_INPUT=1"]
+preset_fastboot = ["SCARLETT_FAST_BOOT=1"]
+preset_series_x = ["--console=series-x"]
+preset_16gb_ram = ["--console=series-s", "SCARLETT_THIN_THREADS=6", "SCARLETT_UNDER_THREADS=4", "SCARLETT_LAND_THREADS=3", "SCARLETT_MAP_THREADS=1", "SCARLETT_PIPELINE_WORKERS=2", "SCARLETT_SNAPSHOT_POOL=256", "SCARLETT_KEEP_SNAPSHOTS_MB=64", "SCARLETT_DSTORAGE_STAGING_MB=128", "SCARLETT_TEXTURE_STAGE_MB=128"]   # ours: Series S with fewer worker threads and smaller snapshot/staging pools, for 16 GB PCs (only the switches this tree reads); untested
+preset_4060 = ["--console=series-s", "SCARLETT_THIN_THREADS=6", "SCARLETT_UNDER_THREADS=4", "SCARLETT_LAND_THREADS=3", "SCARLETT_MAP_THREADS=1", "SCARLETT_PIPELINE_WORKERS=2", "SCARLETT_SNAPSHOT_POOL=256", "SCARLETT_KEEP_SNAPSHOTS_MB=64", "SCARLETT_DSTORAGE_STAGING_MB=128", "SCARLETT_TEXTURE_STAGE_MB=128", "SCARLETT_CARD_BUFFERS_MIN_KB=64", "SCARLETT_CARD_BUFFERS_MB=1024", "SCARLETT_CARD_WINDOWS_MB=512", "SCARLETT_TEXTURE_BUDGET_MB=4096", "SCARLETT_OUTPUT=1920x1080"]   # ours: 8 GB card + 16 GB RAM, Vice-Tay's 4060 profile (~16 fps here) cut to the switches this tree reads; untested on this runtime
+preset_low_vram = ["--console=series-s", "SCARLETT_LEVELS_ON_DEMAND=1", "SCARLETT_TEXTURE_BUDGET_MB=4096"]   # ours: mip levels loaded on demand (PercyScarlett: ~3 GB less video memory) on Series S; untested
+preset_warm_all = ["SCARLETT_EARLY_ALL=1", "SCARLETT_PIPELINE_BOOK=1"]   # ours: every pipeline built when the title creates it and recorded for later runs; first run slower, later runs stutter less; untested
+preset_ray_tracing = ["SCARLETT_BVH_BUILDER=1"]   # play-scarlett.ps1:125
+preset_look = ["SCARLETT_LOOK=1", "SCARLETT_SHADER_FIXES=1"]   # play-scarlett.ps1:86, presets.rs:15
+preset_no_own_upscaler = ["SCARLETT_OWN_UPSCALER="]   # play-scarlett.ps1:54
+preset_keep_watchdog = ["SCARLETT_NO_WATCHDOG="]   # play-scarlett.ps1:55
+preset_experimental = ["SCARLETT_INDIRECT_KEEP=1", "SCARLETT_TABLED_SKIP_FRAMES=2", "SCARLETT_LOAD_UNPACED=1", "SCARLETT_PREFETCH=1", "SCARLETT_PIPELINE_BOOK=1"]   # presets.rs:72-82
+[env]   # scripts/play-scarlett.ps1 (4866673): its Stable preset (CAND4)
+SCARLETT_DATA_DIR = "%LOCALAPPDATA%\\i95\\save"   # i95: one save/settings folder for the victory family (storage/settings identical across trees)
+SCARLETT_OWN_UPSCALER = "1"
+SCARLETT_NO_WATCHDOG = "1"
+SCARLETT_RELAY = "2"
+SCARLETT_PIPELINE_WAIT_MS = "0"
+SCARLETT_AMBIENT_AIR = "1.5"
+SCARLETT_TEXTURE_NO_WAIT = "1"
+SCARLETT_WIDE_BACK = "1"
+SCARLETT_CARD_REHASH_RUNS = "1"
+SCARLETT_JOIN_COPIES = "1"
+SCARLETT_INDIRECT_WINDOW = "1"
+SCARLETT_RELAY_COPY = "1"
+SCARLETT_CARD_STEPS = "2"
+SCARLETT_INDIRECT_BATCH = "2"
+SCARLETT_MAP_THREADS = "1"
+SCARLETT_CARD_AWAKE = "1"
+SCARLETT_SHOW_AFTER = "1"
+SCARLETT_AMBIENT = "0.8"
+SCARLETT_THIN = "1"
+SCARLETT_JOIN_PARTS = "8"
+SCARLETT_UPLOAD_AHEAD = "1"
+SCARLETT_LEVELS_ON_DEMAND = "1"
+SCARLETT_CARD_BUFFERS_MIN_KB = "64"
+SCARLETT_PRESS_FILE = "{press}"      # play-scarlett.ps1:63
+
+# Keyboard as the gamepad, shown by the controls overlay (F1). From
+# engine/crates/scarlett-core/src/kbm.rs COMMON + ON_FOOT ([controls] enabled by default);
+# a real controller plays as well.
+[controls]
+left_stick = "W A S D"
+right_stick = "Mouse"
+a = "Shift / Enter"
+b = "Backspace / Esc"
+x = "Space"
+y = "E / F"
+lb = "Q"
+rb = "R"
+lt = "Right mouse"
+rt = "Left mouse"
+ls = "Ctrl"
+rs = "C / Middle mouse"
+dpad = "Arrows / Wheel up-down"
+view = "Tab"
+menu = "P"

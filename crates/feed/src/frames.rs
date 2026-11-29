@@ -117,10 +117,10 @@ pub(crate) fn published() -> u64 {
 }
 
 // ---- Window capture: the launcher's loader and any runtime's game window ----
-// Runtimes other than neonbridge-own have no frame tap, and the loader is the
+// Runtimes other than i95-own have no frame tap, and the loader is the
 // launcher's own window, so the feed also captures the largest visible
 // top-level window of the launcher or a watched game process (PrintWindow with
-// PW_RENDERFULLCONTENT). NEONBRIDGE_FEED_WINDOWS=0 turns this off.
+// PW_RENDERFULLCONTENT). I95_FEED_WINDOWS=0 turns this off.
 
 static PIDS: std::sync::Mutex<Vec<u32>> = std::sync::Mutex::new(Vec::new());
 static WIN_NUMBER: AtomicU64 = AtomicU64::new(1 << 62);
@@ -135,7 +135,7 @@ pub fn watch_pid(pid: u32) {
 }
 
 fn windows_on() -> bool {
-    std::env::var("NEONBRIDGE_FEED_WINDOWS").map_or(true, |v| v.trim() != "0")
+    std::env::var("I95_FEED_WINDOWS").map_or(true, |v| v.trim() != "0")
 }
 
 /// Game frames published within the last second win over window capture.
@@ -174,9 +174,9 @@ fn target_window() -> Option<windows_sys::Win32::Foundation::HWND> {
     (!c.best.is_null()).then_some(c.best)
 }
 
-/// NEONBRIDGE_FEED_SCREEN=1: show the whole leftmost monitor instead of one window.
+/// I95_FEED_SCREEN=1: show the whole leftmost monitor instead of one window.
 fn screen_on() -> bool {
-    std::env::var("NEONBRIDGE_FEED_SCREEN").is_ok_and(|v| v.trim() == "1")
+    std::env::var("I95_FEED_SCREEN").is_ok_and(|v| v.trim() == "1")
 }
 
 fn left_monitor() -> windows_sys::Win32::Foundation::RECT {

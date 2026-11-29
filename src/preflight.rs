@@ -3,7 +3,7 @@
 //! Shader Model 6.6, mesh shaders, 64- or 32-lane waves) and look at RAM and free disk,
 //! so "the game draws nothing" becomes a named problem with a fix. Read-only.
 //!
-//! `neonbridge --check` prints it all; runs print only problems (NEONBRIDGE_PREFLIGHT=0 off).
+//! `i95 --check` prints it all; runs print only problems (I95_PREFLIGHT=0 off).
 
 use std::path::Path;
 

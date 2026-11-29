@@ -1,9 +1,9 @@
 //! The viewer page, the login page and the web app manifest.
 
-pub(crate) const MANIFEST: &str = r##"{"name":"Neonbridge","short_name":"Neonbridge","display":"standalone","background_color":"#08090c","theme_color":"#08090c","start_url":"./"}"##;
+pub(crate) const MANIFEST: &str = r##"{"name":"i95","short_name":"i95","display":"standalone","background_color":"#08090c","theme_color":"#08090c","start_url":"./"}"##;
 
 pub(crate) const LOGIN: &str = r##"<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Neonbridge feed</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>i95 feed</title>
 <meta name="theme-color" content="#08090c"><link rel="manifest" href="manifest.json">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
@@ -14,7 +14,7 @@ input{font:inherit;padding:12px;border-radius:10px;border:1px solid #2c303b;back
 button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:#ff2e88;color:#fff;cursor:pointer}
 button:disabled{opacity:.6}.err{color:#ff7a90;font-size:14px;min-height:1em}
 </style></head><body><form id="f">
-<h1 id="t">Neonbridge feed</h1><p id="d">Enter the password to watch.</p>
+<h1 id="t">i95 feed</h1><p id="d">Enter the password to watch.</p>
 <input id="p1" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
 <input id="p2" type="password" autocomplete="new-password" placeholder="Confirm password" aria-label="Confirm password" hidden>
 <input id="p3" type="text" autocomplete="one-time-code" placeholder="Setup code (printed by the launcher)" aria-label="Setup code" hidden>
@@ -34,7 +34,7 @@ $('f').onsubmit=async e=>{e.preventDefault();$('e').textContent='';
 </script></body></html>"##;
 
 pub(crate) const PAGE: &str = r##"<!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Neonbridge feed</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>i95 feed</title>
 <meta name="theme-color" content="#08090c"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.json">
 <style>
@@ -55,7 +55,7 @@ button{font:inherit;font-weight:600;padding:8px 12px;border:1px solid #2c303b;bo
 @keyframes glint{to{left:200px}}
 @media (prefers-reduced-motion:reduce){.track i{animation:none;left:65px}}
 </style></head><body>
-<div class="wait" id="wait" role="status" aria-live="polite"><b>NEONBRIDGE</b><div class="track"><i></i></div>
+<div class="wait" id="wait" role="status" aria-live="polite"><b>I95</b><div class="track"><i></i></div>
 <p>Waiting for the game&hellip;</p><small id="ws">Checking&hellip;</small></div>
 <div class="screen" id="screen"><video id="vid" muted playsinline autoplay></video><img id="shot" alt="Game feed" hidden></div>
 <div class="bar" id="bar"><span class="st" id="st">Connecting...</span><button id="pip">PiP</button><button id="fs">Full screen</button></div>

@@ -3,26 +3,26 @@
 //! Most VIctory forks key every cached shader on the bytes of victory.exe
 //! (victory-gpu shader_cache.rs build()), so any rebuild (a patch, a new
 //! folder, a new toolchain) translated every shader again. For the build,
-//! i95 makes that read take `neonbridge-key.bin` beside the exe when
+//! i95 makes that read take `i95-key.bin` beside the exe when
 //! it is there: a copy of the exe the cache was made with. So a rebuilt exe
 //! makes exactly the old keys. The first build of a runtime with no earlier
 //! exe keys on itself. The edit is put back after the build, like the
-//! patches. NEONBRIDGE_SHADER_KEY_FIX=0 turns it off.
+//! patches. I95_SHADER_KEY_FIX=0 turns it off.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 /// The exe read, however each fork words the statement around it.
 const LINE: &str = "std::env::current_exe().and_then(std::fs::read)";
-const WITH: &str = "std::env::current_exe().and_then(|e| std::fs::read(e.with_file_name(\"neonbridge-key.bin\")).or_else(|_| std::fs::read(&e)))";
+const WITH: &str = "std::env::current_exe().and_then(|e| std::fs::read(e.with_file_name(\"i95-key.bin\")).or_else(|_| std::fs::read(&e)))";
 /// Belobug's form (it may borrow another build's exe first).
 const LINE2: &str = "other.map_or_else(std::env::current_exe, Ok).and_then(std::fs::read)";
-const WITH2: &str = "other.map_or_else(std::env::current_exe, Ok).and_then(|e| std::fs::read(e.with_file_name(\"neonbridge-key.bin\")).or_else(|_| std::fs::read(&e)))";
-pub const KEY_BIN: &str = "neonbridge-key.bin";
+const WITH2: &str = "other.map_or_else(std::env::current_exe, Ok).and_then(|e| std::fs::read(e.with_file_name(\"i95-key.bin\")).or_else(|_| std::fs::read(&e)))";
+pub const KEY_BIN: &str = "i95-key.bin";
 
 pub fn on() -> bool {
-    // Off by default: NEONBRIDGE_SHADER_KEY_FIX=1 turns it on.
-    std::env::var("NEONBRIDGE_SHADER_KEY_FIX").is_ok_and(|v| v.trim() == "1")
+    // Off by default: I95_SHADER_KEY_FIX=1 turns it on.
+    std::env::var("I95_SHADER_KEY_FIX").is_ok_and(|v| v.trim() == "1")
 }
 
 /// The exe-keyed shader_cache.rs files under a runtime's tree.
