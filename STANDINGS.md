@@ -77,36 +77,36 @@ i95 ranks every runtime itself, with [PortWatch VI](https://portwatch-vi.xyz/)'s
 | 66 | 56.5 | [victory-amd](https://github.com/myokex/victory-amd) | AMD | 2 to 3 fps in the world over 8-minute runs, RTX 4070 | — |
 | 67 | 56.5 | [CCS03](https://github.com/JozefDeTremmerie/CCS03) | NVIDIA 8 GB | Lucia's prologue played to chapter 1 | — |
 | 68 | 56.5 | [CTA](https://github.com/DesignWithTommy/ClaudeTheftAuto) | NVIDIA 8 GB | i95's own runtime for the RTX 4060: rewrites the game's hottest stores live; steady frame 95 to 105 ms (~10 fps) | — |
-| 69 | 56.5 | [Dark-Victory](https://github.com/darksidexc/Dark-Victory-RX6600-I714700KF-VI) | AMD 8 GB | About 10 fps on an RX 6600 | — |
-| 70 | 56.5 | [Leonida](https://github.com/ProjectLeonidaL/leonida) | Any | About 10 fps in the first rooms with its newer switches | — |
-| 71 | 56.5 | [mangrove](https://github.com/Joaco9020/mangrove) | NVIDIA 8 GB | 2.5 fps in the prologue, RTX 3070 | — |
-| 72 | 56.1 | [victory-nvidia-8gb](https://github.com/soldsawn/victory-nvidia-8gb) | NVIDIA 8 GB | Tuned for 8 GB NVIDIA | — |
-| 73 | 56.1 | [RasterForge](https://github.com/DamiMV3/VIctory-Project-RasterForge) | NVIDIA | 9 fps in one logged scene, RTX 4060 | — |
-| 74 | 55.8 | [rodrion-vi](https://github.com/Paradoxo321/rodrion-vi) | AMD | 8.0 fps real (16.9 shown with frame generation), RX 6600, 720p | — |
-| 75 | 55.8 | [rorodev6/victory](https://github.com/rorodev6/victory) | NVIDIA | 7-9 fps in the prologue | — |
-| 76 | 55.7 | [cool-fox-12gb](https://github.com/miaohaixiang1-netizen/cool-fox-12gb) | NVIDIA 8-12 GB | cool_fox with VIctory-NVIDIA's 8 GB patches | — |
-| 77 | 55.6 | [ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort) | NVIDIA | About 7 to 8 fps in the world with a warm cache on 0.5.2, Series S, RTX 3060 | ✅ 3D at 2 to 3 fps |
-| 78 | 55.5 | [VIctory-GTX1060-ES](https://github.com/Lanza17/VIctory-GTX1060-ES) | NVIDIA 6 GB | Ultra Potato mode for a GTX 1060 6 GB and 16 GB RAM: 6 to 8.4 fps in the prison, peaks of 10 | — |
-| 79 | 55.5 | [mandy-port](https://github.com/bolado-dev/mandy-port) | NVIDIA 8 GB | ~7 fps in the world, aiming at 15 | — |
-| 80 | 55.4 | [victory-4gb](https://github.com/Dathinel/victory-4gb) | NVIDIA 4 GB | 6.5 to 7 fps in open-world free play on a 4 GB RTX 3050 Laptop | — |
-| 81 | 55 | [LNX-victory](https://github.com/Linox-IDK/LNX-victory) | NVIDIA 8 GB | Prison yard at about 4 fps | — |
-| 82 | 54.6 | [VIctory-Sh1t-GPU-NVIDIA](https://github.com/Viva-La-Vice/VIctory-Sh1t-GPU-NVIDIA) | NVIDIA | ~4-5 fps (230 ms median) on a 4 GB Quadro T1000 | — |
-| 83 | 54.5 | [victory-amd r13](https://github.com/tinygusie2/victory-amd) | AMD | About 3-5 fps in the open world on an RX 9060 XT | — |
-| 84 | 54.5 | [M1LK](https://github.com/3cvil/M1LK) | NVIDIA 8 GB | Tuned for 8 GB VRAM and 16 GB RAM: playable at about 4 fps on an RTX 4060 Laptop 8 GB | — |
-| 85 | 54.1 | [darkworldhm](https://github.com/darkworldhm/victory-fork-darkworldhm) | NVIDIA | A snapshot of victory-fork with its own changes: 2 to 4 fps in the world, RTX 4070 | — |
-| 86 | 54.1 | [victory-fork](https://github.com/fxceless/victory-fork) | NVIDIA | Its ray-tracing builder is now its default: 0.2 to 3 fps with ray-traced shadows and… | ✅ Intro at 30 fps, 3D scene ~1 fps |
-| 87 | 53.8 | [victory-amd (ezbyDev)](https://github.com/ezbyDev/victory-amd) | AMD | 1-3 fps in 3D, RX 9060 XT | — |
-| 88 | 53.8 | [victory-rx580](https://github.com/bymsec/victory-rx580) | Any (no mesh shaders) | Runs on GPUs without mesh shaders: the whole city draws on an RX 580 8 GB, at about 2 fps; not playable | — |
-| 89 | 53.5 | [VIctory](https://github.com/Marvisak/VIctory) | Any | The opening mission at about 1 fps on an RX 6700 XT, "not playable" | — |
-| 90 | 53.1 | [VIctory-NVIDIA-LowStutter](https://github.com/tiadiff/VIctory-NVIDIA-LowStutter) | NVIDIA | No fps reported; fewer pipeline stalls | — |
-| 91 | 53.1 | [MiniVI](https://github.com/Androtim/MiniVI) | Any 8 GB | Built for 8 GB VRAM and 16-32 GB RAM, with an F3 FPS/VRAM overlay | — |
-| 92 | 53.1 | [VIPort](https://github.com/DesertGamer/VIPort) | any | Boots and runs menus at 30 fps; world not yet playable | — |
-| 93 | 40 | [VIctory AMD But Better](https://github.com/skbenni/victory-amd-but-better) | AMD | CGBJ, Belobug and XCL work combined for AMD, tested on an RX 6800; no fps reported | — |
-| 94 | 40 | [victory-amd (eikkapine)](https://github.com/eikkapine/victory-amd) | AMD | AMD RDNA 2-4 port with FSR; no fps reported | — |
-| 95 | 40 | [KaynVI](https://github.com/caionickpi/kaynvi-fork-gta6) | AMD 8 GB | For mid-range cards up to 8 GB (RX 7600); no fps reported | — |
-| 96 | 40 | [Victory-nvidia-soldier16](https://github.com/soldier162/Victory-nvidia-soldier16) | NVIDIA | VIctory-NVIDIA for 12 GB RTX 50 and ultrawide; no fps of its own | — |
-| 97 | 40 | [VictorEZ](https://github.com/SeggsHaver/VictorEZ) | NVIDIA | VIctory-NVIDIA with opt-in speed switches; no fps of its own | — |
-| 98 | 35 | [XCL](https://github.com/xcl-dev/xcl) | Any | Compatibility layer: 30 fps in the menus, ~5 fps in the 3D world with its NVIDIA branch (RTX 5090), not playable yet | — |
+| 68 | 56.5 | [Dark-Victory](https://github.com/darksidexc/Dark-Victory-RX6600-I714700KF-VI) | AMD 8 GB | About 10 fps on an RX 6600 | — |
+| 69 | 56.5 | [Leonida](https://github.com/ProjectLeonidaL/leonida) | Any | About 10 fps in the first rooms with its newer switches | — |
+| 70 | 56.5 | [mangrove](https://github.com/Joaco9020/mangrove) | NVIDIA 8 GB | 2.5 fps in the prologue, RTX 3070 | — |
+| 71 | 56.1 | [victory-nvidia-8gb](https://github.com/soldsawn/victory-nvidia-8gb) | NVIDIA 8 GB | Tuned for 8 GB NVIDIA | — |
+| 72 | 56.1 | [RasterForge](https://github.com/DamiMV3/VIctory-Project-RasterForge) | NVIDIA | 9 fps in one logged scene, RTX 4060 | — |
+| 73 | 55.8 | [rodrion-vi](https://github.com/Paradoxo321/rodrion-vi) | AMD | 8.0 fps real (16.9 shown with frame generation), RX 6600, 720p | — |
+| 74 | 55.8 | [rorodev6/victory](https://github.com/rorodev6/victory) | NVIDIA | 7-9 fps in the prologue | — |
+| 75 | 55.7 | [cool-fox-12gb](https://github.com/miaohaixiang1-netizen/cool-fox-12gb) | NVIDIA 8-12 GB | cool_fox with VIctory-NVIDIA's 8 GB patches | — |
+| 76 | 55.6 | [ScarlettPort](https://github.com/ZigZagBoi1/ScarlettPort) | NVIDIA | About 7 to 8 fps in the world with a warm cache on 0.5.2, Series S, RTX 3060 | ✅ 3D at 2 to 3 fps |
+| 77 | 55.5 | [VIctory-GTX1060-ES](https://github.com/Lanza17/VIctory-GTX1060-ES) | NVIDIA 6 GB | Ultra Potato mode for a GTX 1060 6 GB and 16 GB RAM: 6 to 8.4 fps in the prison, peaks of 10 | — |
+| 78 | 55.5 | [mandy-port](https://github.com/bolado-dev/mandy-port) | NVIDIA 8 GB | ~7 fps in the world, aiming at 15 | — |
+| 79 | 55.4 | [victory-4gb](https://github.com/Dathinel/victory-4gb) | NVIDIA 4 GB | 6.5 to 7 fps in open-world free play on a 4 GB RTX 3050 Laptop | — |
+| 80 | 55 | [LNX-victory](https://github.com/Linox-IDK/LNX-victory) | NVIDIA 8 GB | Prison yard at about 4 fps | — |
+| 81 | 54.6 | [VIctory-Sh1t-GPU-NVIDIA](https://github.com/Viva-La-Vice/VIctory-Sh1t-GPU-NVIDIA) | NVIDIA | ~4-5 fps (230 ms median) on a 4 GB Quadro T1000 | — |
+| 82 | 54.5 | [victory-amd r13](https://github.com/tinygusie2/victory-amd) | AMD | About 3-5 fps in the open world on an RX 9060 XT | — |
+| 83 | 54.5 | [M1LK](https://github.com/3cvil/M1LK) | NVIDIA 8 GB | Tuned for 8 GB VRAM and 16 GB RAM: playable at about 4 fps on an RTX 4060 Laptop 8 GB | — |
+| 84 | 54.1 | [darkworldhm](https://github.com/darkworldhm/victory-fork-darkworldhm) | NVIDIA | A snapshot of victory-fork with its own changes: 2 to 4 fps in the world, RTX 4070 | — |
+| 85 | 54.1 | [victory-fork](https://github.com/fxceless/victory-fork) | NVIDIA | Its ray-tracing builder is now its default: 0.2 to 3 fps with ray-traced shadows and… | ✅ Intro at 30 fps, 3D scene ~1 fps |
+| 86 | 53.8 | [victory-amd (ezbyDev)](https://github.com/ezbyDev/victory-amd) | AMD | 1-3 fps in 3D, RX 9060 XT | — |
+| 87 | 53.8 | [victory-rx580](https://github.com/bymsec/victory-rx580) | Any (no mesh shaders) | Runs on GPUs without mesh shaders: the whole city draws on an RX 580 8 GB, at about 2 fps; not playable | — |
+| 88 | 53.5 | [VIctory](https://github.com/Marvisak/VIctory) | Any | The opening mission at about 1 fps on an RX 6700 XT, "not playable" | — |
+| 89 | 53.1 | [VIctory-NVIDIA-LowStutter](https://github.com/tiadiff/VIctory-NVIDIA-LowStutter) | NVIDIA | No fps reported; fewer pipeline stalls | — |
+| 90 | 53.1 | [MiniVI](https://github.com/Androtim/MiniVI) | Any 8 GB | Built for 8 GB VRAM and 16-32 GB RAM, with an F3 FPS/VRAM overlay | — |
+| 91 | 53.1 | [VIPort](https://github.com/DesertGamer/VIPort) | any | Boots and runs menus at 30 fps; world not yet playable | — |
+| 92 | 40 | [VIctory AMD But Better](https://github.com/skbenni/victory-amd-but-better) | AMD | CGBJ, Belobug and XCL work combined for AMD, tested on an RX 6800; no fps reported | — |
+| 93 | 40 | [victory-amd (eikkapine)](https://github.com/eikkapine/victory-amd) | AMD | AMD RDNA 2-4 port with FSR; no fps reported | — |
+| 94 | 40 | [KaynVI](https://github.com/caionickpi/kaynvi-fork-gta6) | AMD 8 GB | For mid-range cards up to 8 GB (RX 7600); no fps reported | — |
+| 95 | 40 | [Victory-nvidia-soldier16](https://github.com/soldier162/Victory-nvidia-soldier16) | NVIDIA | VIctory-NVIDIA for 12 GB RTX 50 and ultrawide; no fps of its own | — |
+| 96 | 40 | [VictorEZ](https://github.com/SeggsHaver/VictorEZ) | NVIDIA | VIctory-NVIDIA with opt-in speed switches; no fps of its own | — |
+| 97 | 35 | [XCL](https://github.com/xcl-dev/xcl) | Any | Compatibility layer: 30 fps in the menus, ~5 fps in the 3D world with its NVIDIA branch (RTX 5090), not playable yet | — |
 | – | – | VIctory-Belobug-AMD (removed) | AMD | 5 to 8 fps over a 15-minute drive, RX 7900 XTX | ❌ Removed from the loader: the author's GitHub account was… |
 | – | – | VIctory-7900XTX (removed) | AMD | 13 to 17 fps in a city street at Series X 1440p, RX 7900 XTX | ❌ Removed from the loader: the author's GitHub account was… |
 | – | – | Vertex (removed) | NVIDIA | "Not playable yet." 6.9 fps median in a 25-minute run, RTX 5070 | ❌ Removed from the loader: the author deleted or hid the… |
