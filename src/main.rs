@@ -1471,9 +1471,18 @@ fn restore(game: &Path) -> Result<(), Box<dyn Error>> {
     let list = fs::read_to_string(game.join(STAGED)).map_err(|_| format!("nothing staged in {}", game.display()))?;
     let backup = game.join(BACKUP);
     let (mut removed, mut put_back) = (0, 0);
-    for name in list.lines().filter(|l| !l.is_empty()).map(|l| l.split('\t').next().unwrap_or(l)) {
-        if fs::remove_file(game.join(name)).is_ok() {
+    // Lines whose DLL could not be removed (locked by a closing game or a
+    // pipeline child) stay listed, so the next restore tries again.
+    let mut left = Vec::new();
+    for line in list.lines().filter(|l| !l.is_empty()) {
+        let name = line.split('\t').next().unwrap_or(line);
+        let path = game.join(name);
+        if fs::remove_file(&path).is_ok() {
             removed += 1;
+        } else if path.exists() {
+            println!("[launch] {name} is in use; it stays listed and is removed next time");
+            left.push(line);
+            continue;
         }
         // The newest backup: the highest `<name>.N`, else `<name>`.
         let newest = (1..).map(|i| backup.join(format!("{name}.{i}"))).take_while(|p| p.exists()).last().unwrap_or_else(|| backup.join(name));
@@ -1481,8 +1490,12 @@ fn restore(game: &Path) -> Result<(), Box<dyn Error>> {
             put_back += 1;
         }
     }
-    fs::remove_file(game.join(STAGED))?;
-    let _ = fs::remove_dir(&backup);
+    if left.is_empty() {
+        fs::remove_file(game.join(STAGED))?;
+        let _ = fs::remove_dir(&backup);
+    } else {
+        fs::write(game.join(STAGED), left.join("\n") + "\n")?;
+    }
     println!("[launch] removed {removed} providers, restored {put_back} original files");
     Ok(())
 }
@@ -1953,7 +1966,7 @@ fn pe_imports(p: &Path) -> Option<Vec<String>> {
     let mut d = offset(import_rva)?;
     while let Some(name_rva) = u32_at(d + 12).filter(|&n| n != 0) {
         let o = offset(name_rva)?;
-        let end = b[o..].iter().position(|&c| c == 0)?;
+        let end = b.get(o..)?.iter().position(|&c| c == 0)?;
         names.push(String::from_utf8_lossy(&b[o..o + end]).into_owned());
         d += 20;
     }
@@ -2053,7 +2066,9 @@ fn job_self() {
             return;
         }
         let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
-        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        // BREAKAWAY_OK: the restart after a self-update leaves the job, or the
+        // old i95's exit (the job's last handle) would kill the new one.
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | JOB_OBJECT_LIMIT_BREAKAWAY_OK;
         if SetInformationJobObject(job, JobObjectExtendedLimitInformation, (&info as *const JOBOBJECT_EXTENDED_LIMIT_INFORMATION).cast(), size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32) != 0 {
             AssignProcessToJobObject(job, GetCurrentProcess());
         }
