@@ -1506,18 +1506,25 @@ const ST_DELETE: usize = 2;
 const ST_OPEN: usize = 3;
 const ST_TOTAL: usize = 4;
 const WM_SIZES: u32 = WM_APP + 21;
+const WM_DEL_PROGRESS: u32 = WM_APP + 22;
+const WM_DEL_DONE: u32 = WM_APP + 23;
+const OLD_RED: COLORREF = rgb(255, 82, 82);
+/// ODT_LISTBOX (Win32_UI_Controls, not a feature here).
+const ODT_LIST: u32 = 2;
 
 thread_local! {
     static STORAGE: RefCell<Vec<crate::storage::Entry>> = const { RefCell::new(Vec::new()) };
+    /// The list's rows: an entry's index, or None for the OLD FILES: heading.
+    static ROWS: RefCell<Vec<Option<usize>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Which listing the size posts belong to (a delete starts a new one).
 static STORAGE_GEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-
-fn storage_line(e: &crate::storage::Entry, done: bool) -> Vec<u16> {
-    let size = if done { crate::storage::human(e.bytes) } else { "\u{2026}".into() };
-    wide(&format!("{size:>9}    {}", e.label))
-}
+/// The running delete: bytes gone, bytes picked, and whether one runs.
+static DEL_DONE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static DEL_TOTAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+static DELETING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static DEL_ERRORS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 /// The folders show at once; their sizes are walked on a thread (caches run to
 /// hundreds of thousands of files) and fill in one by one.
@@ -1525,10 +1532,17 @@ fn storage_refresh(win: HWND) {
     let list = unsafe { GetDlgItem(win, ST_LIST as i32) };
     unsafe { SendMessageW(list, LB_RESETCONTENT, 0, 0) };
     let v = crate::storage::entries();
-    for e in &v {
-        let w = storage_line(e, false);
-        unsafe { SendMessageW(list, LB_ADDSTRING, 0, w.as_ptr() as LPARAM) };
+    let mut rows = Vec::new();
+    for (i, e) in v.iter().enumerate() {
+        if e.old && (i == 0 || !v[i - 1].old) {
+            rows.push(None);
+        }
+        rows.push(Some(i));
     }
+    for _ in &rows {
+        unsafe { SendMessageW(list, LB_ADDSTRING, 0, 0) };
+    }
+    ROWS.with(|r| *r.borrow_mut() = rows);
     let t = wide(if v.is_empty() { "Nothing stored yet." } else { "Measuring\u{2026}" });
     unsafe { SetWindowTextW(GetDlgItem(win, ST_TOTAL as i32), t.as_ptr()) };
     let paths: Vec<PathBuf> = v.iter().map(|e| e.path.clone()).collect();
@@ -1547,7 +1561,116 @@ fn storage_refresh(win: HWND) {
     });
 }
 
-/// Storage...: every folder i95 keeps (sizes, biggest first), opened or deleted one at a time.
+/// The picked rows' entries (the heading row is never one).
+fn storage_picked(hwnd: HWND) -> Vec<(String, PathBuf, u64)> {
+    let list = unsafe { GetDlgItem(hwnd, ST_LIST as i32) };
+    let n = unsafe { SendMessageW(list, LB_GETSELCOUNT, 0, 0) };
+    if n <= 0 {
+        return Vec::new();
+    }
+    let mut idx = vec![0i32; n as usize];
+    let got = unsafe { SendMessageW(list, LB_GETSELITEMS, n as usize, idx.as_mut_ptr() as LPARAM) };
+    idx.truncate(got.max(0) as usize);
+    let rows = ROWS.with(|r| r.borrow().clone());
+    STORAGE.with(|s| {
+        let s = s.borrow();
+        idx.iter().filter_map(|&i| rows.get(i as usize).copied().flatten()).filter_map(|e| s.get(e)).map(|e| (e.label.clone(), e.path.clone(), e.bytes)).collect()
+    })
+}
+
+fn draw_storage_row(d: &DRAWITEMSTRUCT) {
+    if d.itemID == u32::MAX {
+        return;
+    }
+    let (dc, r) = (d.hDC, d.rcItem);
+    let row = ROWS.with(|rows| rows.borrow().get(d.itemID as usize).copied());
+    let selected = d.itemState & ODS_SELECTED != 0;
+    match row {
+        Some(None) => {
+            fill_rect(dc, r, PANEL);
+            fonts(|f| text(dc, "OLD FILES:", rect(r.left + 10, r.top, r.right - 10, r.bottom), OLD_RED, f.strong, DT_LEFT | DT_VCENTER | DT_SINGLELINE));
+        }
+        Some(Some(i)) => {
+            fill_rect(dc, r, if selected { ROW_ON } else { PANEL });
+            let Some((label, bytes, old)) = STORAGE.with(|s| s.borrow().get(i).map(|e| (e.label.clone(), e.bytes, e.old))) else { return };
+            let size = if bytes > 0 { crate::storage::human(bytes) } else { "\u{2026}".into() };
+            fonts(|f| {
+                text(dc, &size, rect(r.left + 10, r.top, r.left + 90, r.bottom), if old { OLD_RED } else { SUB }, f.body, DT_RIGHT | DT_VCENTER | DT_SINGLELINE);
+                text(dc, &label, rect(r.left + 110, r.top, r.right - 10, r.bottom), if old { OLD_RED } else { TEXT }, f.body, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+            });
+            if selected {
+                fill_rect(dc, rect(r.left, r.top, r.left + 3, r.bottom), if old { OLD_RED } else { PINK });
+            }
+        }
+        None => fill_rect(dc, r, PANEL),
+    }
+}
+
+fn storage_bar(hwnd: HWND) -> RECT {
+    let mut c: RECT = unsafe { std::mem::zeroed() };
+    unsafe { GetClientRect(hwnd, &mut c) };
+    rect(16, 37, c.right - 16, 41)
+}
+
+/// The delete bar under the total line: pink as bytes go.
+fn paint_storage(hwnd: HWND) {
+    let mut ps: PAINTSTRUCT = unsafe { std::mem::zeroed() };
+    let dc = unsafe { BeginPaint(hwnd, &mut ps) };
+    let bar = storage_bar(hwnd);
+    fill_rect(dc, bar, BACKGROUND);
+    if DELETING.load(std::sync::atomic::Ordering::SeqCst) {
+        fill_rect(dc, bar, BORDER);
+        let (done, total) = (DEL_DONE.load(std::sync::atomic::Ordering::SeqCst), DEL_TOTAL.load(std::sync::atomic::Ordering::SeqCst));
+        let frac = if total > 0 { (done as f64 / total as f64).min(1.0) } else { 0.0 };
+        let x = bar.left + ((bar.right - bar.left) as f64 * frac) as i32;
+        fill_rect(dc, rect(bar.left, bar.top, x, bar.bottom), PINK);
+    }
+    unsafe { EndPaint(hwnd, &ps) };
+}
+
+fn storage_status(hwnd: HWND) {
+    let (done, total) = (DEL_DONE.load(std::sync::atomic::Ordering::SeqCst), DEL_TOTAL.load(std::sync::atomic::Ordering::SeqCst));
+    let t = if total > 0 {
+        format!("Deleting\u{2026} {} of {} ({:.0}%)", crate::storage::human(done), crate::storage::human(total), (done as f64 / total as f64 * 100.0).min(100.0))
+    } else {
+        format!("Deleting\u{2026} {}", crate::storage::human(done))
+    };
+    let w = wide(&t);
+    unsafe { SetWindowTextW(GetDlgItem(hwnd, ST_TOTAL as i32), w.as_ptr()) };
+    let bar = storage_bar(hwnd);
+    unsafe { InvalidateRect(hwnd, &bar, 0) };
+}
+
+/// Deletes the picked folders on a thread, posting progress as files go.
+fn storage_delete(hwnd: HWND, picked: Vec<(String, PathBuf, u64)>) {
+    use std::sync::atomic::Ordering::SeqCst;
+    DEL_DONE.store(0, SeqCst);
+    DEL_TOTAL.store(picked.iter().map(|p| p.2).sum(), SeqCst);
+    DELETING.store(true, SeqCst);
+    DEL_ERRORS.lock().unwrap().clear();
+    unsafe { windows_sys::Win32::UI::Input::KeyboardAndMouse::EnableWindow(GetDlgItem(hwnd, ST_DELETE as i32), 0) };
+    storage_status(hwnd);
+    let h = hwnd as isize;
+    std::thread::spawn(move || {
+        let mut last = std::time::Instant::now();
+        for (_, p, _) in &picked {
+            let r = crate::storage::delete(p, &mut |n| {
+                DEL_DONE.fetch_add(n, SeqCst);
+                if last.elapsed().as_millis() >= 50 {
+                    last = std::time::Instant::now();
+                    unsafe { PostMessageW(h as HWND, WM_DEL_PROGRESS, 0, 0) };
+                }
+            });
+            if let Err(e) = r {
+                DEL_ERRORS.lock().unwrap().push(e);
+            }
+        }
+        unsafe { PostMessageW(h as HWND, WM_DEL_DONE, 0, 0) };
+    });
+}
+
+/// Storage...: every folder i95 keeps (sizes), old leftovers in red under
+/// OLD FILES:; pick several (Ctrl/Shift) and delete them at once.
 fn storage_window(owner: HWND) {
     unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
         match msg {
@@ -1556,66 +1679,106 @@ fn storage_window(owner: HWND) {
                 if listing != STORAGE_GEN.load(std::sync::atomic::Ordering::SeqCst) {
                     return 0;
                 }
-                let list = GetDlgItem(hwnd, ST_LIST as i32);
                 let total = STORAGE.with(|s| {
                     let mut s = s.borrow_mut();
                     if let Some(e) = s.get_mut(i) {
                         e.bytes = lparam as u64;
-                        let sel = SendMessageW(list, LB_GETCURSEL, 0, 0);
-                        let w = storage_line(e, true);
-                        SendMessageW(list, LB_DELETESTRING, i, 0);
-                        SendMessageW(list, LB_INSERTSTRING, i, w.as_ptr() as LPARAM);
-                        if sel >= 0 {
-                            SendMessageW(list, LB_SETCURSEL, sel as usize, 0);
-                        }
                     }
-                    (i + 1 == s.len()).then(|| s.iter().map(|e| e.bytes).sum::<u64>())
+                    (i + 1 == s.len()).then(|| (s.iter().map(|e| e.bytes).sum::<u64>(), s.iter().filter(|e| e.old).map(|e| e.bytes).sum::<u64>()))
                 });
-                if let Some(total) = total {
-                    let t = wide(&format!("{} in all. A deleted build is rebuilt, and a cache refilled, the next time it is needed.", crate::storage::human(total)));
+                InvalidateRect(GetDlgItem(hwnd, ST_LIST as i32), null(), 0);
+                if let Some((total, old)) = total
+                    && !DELETING.load(std::sync::atomic::Ordering::SeqCst)
+                {
+                    let olds = if old > 0 { format!(" ({} of it old files)", crate::storage::human(old)) } else { String::new() };
+                    let t = wide(&format!("{} in all{olds}. Ctrl or Shift picks several. A deleted build is rebuilt, and a cache refilled, when next needed.", crate::storage::human(total)));
                     SetWindowTextW(GetDlgItem(hwnd, ST_TOTAL as i32), t.as_ptr());
                 }
                 0
             },
+            WM_DEL_PROGRESS => {
+                storage_status(hwnd);
+                0
+            }
+            WM_DEL_DONE => unsafe {
+                storage_status(hwnd);
+                DELETING.store(false, std::sync::atomic::Ordering::SeqCst);
+                InvalidateRect(hwnd, null(), 0);
+                windows_sys::Win32::UI::Input::KeyboardAndMouse::EnableWindow(GetDlgItem(hwnd, ST_DELETE as i32), 1);
+                let errs = std::mem::take(&mut *DEL_ERRORS.lock().unwrap());
+                if !errs.is_empty() {
+                    message(hwnd, &format!("Not all of it was deleted (a running game may hold files):\n\n{}", errs.join("\n")), MB_ICONWARNING);
+                }
+                storage_refresh(hwnd);
+                0
+            },
+            WM_PAINT => {
+                paint_storage(hwnd);
+                0
+            }
             WM_CTLCOLORSTATIC | WM_CTLCOLORLISTBOX => unsafe {
                 let st = msg == WM_CTLCOLORSTATIC;
                 SetTextColor(wparam as HDC, if st { SUB } else { TEXT });
                 SetBkColor(wparam as HDC, if st { BACKGROUND } else { PANEL });
                 (if st { brushes().0 } else { brushes().1 }) as LRESULT
             },
+            WM_MEASUREITEM => {
+                let m = unsafe { &mut *(lparam as *mut MEASUREITEMSTRUCT) };
+                if m.CtlType == ODT_LIST {
+                    m.itemHeight = 24;
+                }
+                1
+            }
             WM_DRAWITEM => {
-                draw_button(unsafe { &*(lparam as *const DRAWITEMSTRUCT) });
+                let d = unsafe { &*(lparam as *const DRAWITEMSTRUCT) };
+                if d.CtlType == ODT_LIST { draw_storage_row(d) } else { draw_button(d) }
                 1
             }
             WM_COMMAND => {
-                let id = wparam & 0xffff;
-                // BN_CLICKED only: owner-drawn buttons also send BN_DOUBLECLICKED, which
-                // would ask a second time, about whatever row is selected after the refresh.
-                if (wparam >> 16) & 0xffff != 0 {
-                    return 0;
-                }
-                let sel = unsafe { SendMessageW(GetDlgItem(hwnd, ST_LIST as i32), LB_GETCURSEL, 0, 0) };
-                let picked = STORAGE.with(|s| if sel >= 0 { s.borrow().get(sel as usize).map(|e| (e.label.clone(), e.path.clone(), e.bytes)) } else { None });
-                match (id, picked) {
-                    (ST_OPEN, Some((_, p, _))) => {
-                        let _ = crate::runtimes::command("explorer").arg(&p).spawn();
-                    }
-                    (ST_DELETE, Some((label, p, b))) => {
-                        let q = wide(&format!("Delete {label} ({})?\n\n{}\n\nThis cannot be undone. A deleted build is rebuilt, and a cache refilled, the next time it is needed.", crate::storage::human(b), p.display()));
-                        let t = wide("i95");
-                        if unsafe { MessageBoxW(hwnd, q.as_ptr(), t.as_ptr(), MB_YESNO | MB_ICONWARNING) } == IDYES {
-                            if let Err(e) = crate::storage::delete(&p) {
-                                message(hwnd, &format!("Not all of it was deleted (a running game may hold files): {e}"), MB_ICONWARNING);
+                let (id, code) = (wparam & 0xffff, (wparam >> 16) & 0xffff);
+                if id == ST_LIST {
+                    // LBN_SELCHANGE: the OLD FILES: heading never stays picked.
+                    if code == LBN_SELCHANGE as usize {
+                        let list = unsafe { GetDlgItem(hwnd, ST_LIST as i32) };
+                        let heads: Vec<usize> = ROWS.with(|r| r.borrow().iter().enumerate().filter(|(_, x)| x.is_none()).map(|(i, _)| i).collect());
+                        for i in heads {
+                            if unsafe { SendMessageW(list, LB_GETSEL, i, 0) } > 0 {
+                                unsafe { SendMessageW(list, LB_SETSEL, 0, i as LPARAM) };
                             }
-                            storage_refresh(hwnd);
                         }
                     }
-                    (ST_OPEN | ST_DELETE, None) => message(hwnd, "Pick a folder in the list first.", MB_ICONINFORMATION),
+                    return 0;
+                }
+                // BN_CLICKED only: owner-drawn buttons also send BN_DOUBLECLICKED, which
+                // would ask a second time, about whatever row is selected after the refresh.
+                if code != 0 {
+                    return 0;
+                }
+                let picked = storage_picked(hwnd);
+                match id {
+                    ST_OPEN if !picked.is_empty() => {
+                        let _ = crate::runtimes::command("explorer").arg(&picked[0].1).spawn();
+                    }
+                    ST_DELETE if !picked.is_empty() && !DELETING.load(std::sync::atomic::Ordering::SeqCst) => {
+                        let bytes: u64 = picked.iter().map(|p| p.2).sum();
+                        let names: Vec<String> = picked.iter().take(12).map(|p| format!("\u{2022} {}", p.0)).collect();
+                        let more = if picked.len() > 12 { format!("\n\u{2026} and {} more", picked.len() - 12) } else { String::new() };
+                        let what = if picked.len() == 1 { format!("Delete {}", picked[0].0) } else { format!("Delete these {} folders", picked.len()) };
+                        let q = wide(&format!("{what} ({})?\n\n{}{more}\n\nThis cannot be undone. A deleted build is rebuilt, and a cache refilled, the next time it is needed.", crate::storage::human(bytes), names.join("\n")));
+                        let t = wide("i95");
+                        if unsafe { MessageBoxW(hwnd, q.as_ptr(), t.as_ptr(), MB_YESNO | MB_ICONWARNING) } == IDYES {
+                            storage_delete(hwnd, picked);
+                        }
+                    }
+                    ST_OPEN | ST_DELETE if picked.is_empty() => message(hwnd, "Pick a folder in the list first.", MB_ICONINFORMATION),
                     _ => {}
                 }
                 0
             }
             WM_CLOSE => unsafe {
+                if DELETING.load(std::sync::atomic::Ordering::SeqCst) {
+                    return 0;
+                }
                 DestroyWindow(hwnd);
                 0
             },
@@ -1650,7 +1813,7 @@ fn storage_window(owner: HWND) {
     unsafe { GetClientRect(win, &mut c) };
     let (w, h) = (c.right, c.bottom);
     child(win, "STATIC", "", 0, (16, 14, w - 32, 22), ST_TOTAL);
-    child(win, "LISTBOX", "", WS_VSCROLL | WS_TABSTOP | (LBS_NOTIFY | LBS_NOINTEGRALHEIGHT) as u32, (16, 44, w - 32, h - 44 - 64), ST_LIST);
+    child(win, "LISTBOX", "", WS_VSCROLL | WS_TABSTOP | (LBS_NOTIFY | LBS_NOINTEGRALHEIGHT | LBS_EXTENDEDSEL | LBS_OWNERDRAWFIXED) as u32, (16, 46, w - 32, h - 46 - 64), ST_LIST);
     button(win, "Open folder", (w - 16 - 120 - 12 - 120, h - 52, 120, 36), ST_OPEN);
     button(win, "Delete\u{2026}", (w - 16 - 120, h - 52, 120, 36), ST_DELETE);
     storage_refresh(win);

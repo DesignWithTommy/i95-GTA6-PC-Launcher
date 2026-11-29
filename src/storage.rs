@@ -9,6 +9,21 @@ pub struct Entry {
     pub label: String,
     pub path: PathBuf,
     pub bytes: u64,
+    /// Left over from an older i95 (renamed or removed folders): shown in red under OLD FILES.
+    pub old: bool,
+}
+
+/// Folders older i95 builds made that nothing uses now.
+const OLD_DIRS: &[&str] = &["i95-own", "i95-own-rev", "neonbridge-own", "neonbridge-own-rev", "tuxbox", "tuxbox-rev", "rev-build", "nvoptimized", "rx580kz", "belobug"];
+
+/// %LOCALAPPDATA%ixpack, i95's data folder before it was renamed i95.
+fn old_pack() -> Option<PathBuf> {
+    let p = PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("6ixpack");
+    (p.is_dir() && p != crate::runtimes::pack_dir()).then_some(p)
+}
+
+fn is_old(name: &str) -> bool {
+    OLD_DIRS.iter().any(|d| d.eq_ignore_ascii_case(name))
 }
 
 /// Never listed: game saves and i95's own setup.
@@ -38,8 +53,9 @@ pub fn entries() -> Vec<Entry> {
         .filter(|e| !KEEP.iter().any(|k| e.file_name().to_string_lossy().eq_ignore_ascii_case(k)))
         .map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
+            let old = is_old(&name);
             let label = if names.iter().any(|n| *n == name) { format!("{} (build and caches)", crate::runtimes::title(&name)) } else { name };
-            Entry { bytes: 0, path: e.path(), label }
+            Entry { bytes: 0, path: e.path(), label, old }
         })
         .filter(|e: &Entry| e.path.file_name().is_none_or(|n| n != "src"))
         .collect();
@@ -48,16 +64,33 @@ pub fn entries() -> Vec<Entry> {
         let dir = d.file_name().unwrap_or_default().to_string_lossy().into_owned();
         let (name, commit) = dir.rsplit_once('-').unwrap_or((&dir, ""));
         let now = std::fs::read_to_string(crate::runtimes::vendor().join(name).join("UPSTREAM")).ok().is_some_and(|u| !commit.is_empty() && u.trim().starts_with(commit));
-        let label = format!("{name} source {commit}{}", if now { "" } else { " (old commit, safe to delete)" });
-        v.push(Entry { label, path: d, bytes: 0 });
+        let label = format!("{name} source {commit}{}", if now { "" } else { " (old commit)" });
+        v.push(Entry { label, path: d, bytes: 0, old: !now });
+    }
+    // Old caches inside cache\ (the removed i95-own build's).
+    for d in OLD_DIRS {
+        let p = pack.join("cache").join(d);
+        if p.is_dir() {
+            v.push(Entry { label: format!("cache\\{d}"), path: p, bytes: 0, old: true });
+        }
+    }
+    // The old 6ixpack data folder, one row per folder in it (saves never).
+    if let Some(op) = old_pack() {
+        for e in std::fs::read_dir(&op).map(|rd| rd.flatten().collect::<Vec<_>>()).unwrap_or_default() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            if KEEP.iter().any(|k| name.eq_ignore_ascii_case(k)) {
+                continue;
+            }
+            v.push(Entry { label: format!("6ixpack\\{name}"), path: e.path(), bytes: 0, old: true });
+        }
     }
     if let Some(l) = std::env::var_os("LOCALAPPDATA") {
         let vc = PathBuf::from(l).join("victory").join("cache");
         if vc.is_dir() {
-            v.push(Entry { label: "VIctory shader/pipeline cache (shared)".into(), bytes: 0, path: vc });
+            v.push(Entry { label: "VIctory shader/pipeline cache (shared)".into(), bytes: 0, path: vc, old: false });
         }
     }
-    v.sort_by(|a, b| a.label.to_lowercase().cmp(&b.label.to_lowercase()));
+    v.sort_by(|a, b| (a.old, a.label.to_lowercase()).cmp(&(b.old, b.label.to_lowercase())));
     v
 }
 
@@ -68,17 +101,42 @@ pub fn human(b: u64) -> String {
 
 /// Deletes a listed folder; refuses anything outside the output folder and
 /// VIctory's cache.
-pub fn delete(p: &Path) -> Result<(), String> {
+pub fn delete(p: &Path, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
     let pack = crate::runtimes::pack_dir();
     let vc = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("victory").join("cache"));
-    let ok = p.parent() == Some(pack.as_path()) || p.parent() == Some(pack.join("src").as_path()) || vc.as_deref() == Some(p);
+    let parent = p.parent();
+    let ok = parent == Some(pack.as_path()) || parent == Some(pack.join("src").as_path()) || vc.as_deref() == Some(p)
+        || (parent == Some(pack.join("cache").as_path()) && p.file_name().is_some_and(|n| is_old(&n.to_string_lossy())))
+        || old_pack().is_some_and(|op| parent == Some(op.as_path()));
     if !ok || KEEP.iter().any(|k| p.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(k))) {
         return Err(format!("{} is not one of i95's folders", p.display()));
     }
     if holds_saves(p, 4) {
         return Err(format!("{} holds game saves (a saves folder); move them first", p.display()));
     }
+    if p.is_file() {
+        return std::fs::remove_file(p).map_err(|e| format!("{}: {e}", p.display()));
+    }
+    remove_counting(p, progress);
     std::fs::remove_dir_all(p).map_err(|e| format!("{}: {e}", p.display()))
+}
+
+/// Deletes the files under p one by one, passing each file's size to `progress`
+/// (the folders themselves go after, with remove_dir_all).
+fn remove_counting(p: &Path, progress: &mut dyn FnMut(u64)) {
+    let Ok(rd) = std::fs::read_dir(p) else { return };
+    for e in rd.flatten() {
+        match e.file_type() {
+            Ok(t) if t.is_dir() => remove_counting(&e.path(), progress),
+            Ok(_) => {
+                let n = e.metadata().map(|m| m.len()).unwrap_or(0);
+                if std::fs::remove_file(e.path()).is_ok() {
+                    progress(n);
+                }
+            }
+            Err(_) => {}
+        }
+    }
 }
 
 /// A `saves` folder within `depth` levels (old save homes such as
