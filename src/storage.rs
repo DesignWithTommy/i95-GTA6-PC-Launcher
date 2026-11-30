@@ -166,5 +166,6 @@ fn remove_counting(p: &Path, progress: &mut dyn FnMut(u64)) {
 /// A `saves` folder within `depth` levels (old save homes such as
 /// victory\data\<TITLEID>\saves, before i95 moves them to save\).
 fn holds_saves(p: &Path, depth: u32) -> bool {
-    depth > 0 && std::fs::read_dir(p).map(|rd| rd.flatten().any(|e| e.file_type().is_ok_and(|t| t.is_dir()) && (e.file_name().eq_ignore_ascii_case("saves") || holds_saves(&e.path(), depth - 1)))).unwrap_or(false)
+    // path().is_dir() follows junctions and links, so saves behind a linked folder count too.
+    depth > 0 && std::fs::read_dir(p).map(|rd| rd.flatten().any(|e| e.path().is_dir() && (e.file_name().eq_ignore_ascii_case("saves") || e.file_name().eq_ignore_ascii_case("save") || holds_saves(&e.path(), depth - 1)))).unwrap_or(false)
 }
