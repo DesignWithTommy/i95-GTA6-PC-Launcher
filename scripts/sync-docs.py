@@ -80,7 +80,7 @@ TAGS = {
     "THREADS": ("More threads", "Translation and submission split across threads. Hides CPU latency without cutting the work."),
     "GPUCUT": ("Less GPU work", "Series S mode, lower render scale, DLSS or FSR, frame generation, ray tracing off. Helps once the copy loop is fixed."),
     "VRAMFIT": ("Fits small cards", "Mip caps, tiled levels and eviction to fit 8 GB of VRAM or less."),
-    "RAMFIT": ("Fits 16 GB RAM", "Trimmed and capped memory shadows; most runtimes still use 23 to 30 GB and page on 16 GB."),
+    "RAMFIT": ("Fits 16 GB RAM", "Trimmed and capped memory shadows; most runtimes still use 20 to 30 GB and page on 16 GB."),
     "PICFIX": ("Picture fixes", "Lighting, UI, NaN and ray-miss fixes: correctness, not speed."),
     "SLOTS": ("Descriptor slots", "Bigger dynamic descriptor heaps, so NVIDIA cards stop silently dropping draws."),
     "OWN": ("Own engine", "Not a VIctory fork at heart: its own layer or engine."),
