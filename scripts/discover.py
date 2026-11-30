@@ -48,6 +48,24 @@ def lineage(n, d):
 
 wl = root / "WATCHLIST.md"
 before = set(re.findall(r"github\.com/([a-z0-9_.-]+/[a-z0-9_.-]+)\)", wl.read_text(encoding="utf-8"))) if wl.exists() else set()
+# Repos that ship prebuilt .exe/.dll files in their tree are never watched (WATCH-EXCLUDED.txt: "owner/repo  reason").
+ex_file = root / "WATCH-EXCLUDED.txt"
+excluded = {l.split()[0] for l in ex_file.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")} if ex_file.exists() else set()
+def binaries(n):
+    o = subprocess.run(["gh", "api", f"repos/{n}/git/trees/HEAD?recursive=1", "--jq",
+                        '[.tree[].path | select(test("[.](exe|dll)$";"i"))] | .[:3] | join(",")'],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return o.stdout.strip() if o.returncode == 0 else ""
+newex = []
+for n in sorted(set(found) - before - excluded):
+    b = binaries(n)
+    if b:
+        newex.append(f"{n}  ships {b}")
+if newex:
+    with ex_file.open("a", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(newex) + "\n")
+    excluded |= {l.split()[0] for l in newex}
+found = {n: r for n, r in found.items() if n not in excluded}
 rows = {}
 for n, r in found.items():
     d = (r["description"] or "").replace("|", "/").strip()
