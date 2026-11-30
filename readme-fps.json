@@ -20,6 +20,7 @@
   "median (21 fps), 9 frames in 10 under 55 ms, private bytes 26.6 GB at most.",
   "It was 70-73 ms a frame (14 fps) on this PC with the settings of the fork it",
   "…s work, not the processor's, and the frame here is set by the processor (a tester on an RX 9070 XT and a Ryzen 5 7600X: 12 fps at 7,700 draws with the card a third busy). It does not go with -Fsr4K or -FrameGen: the host's FSR is for the Se",
+  "VICTORYSIMSTEPMAXMS=125 | The game's longest simulation step in ms (the title's is 66.7): below 15 fps the game no longer runs in slow motion. One of 100, 125, 150, 200, 250 (floats the title's read-only data holds; one displacement of one ",
   "VICTORYFRAMEINTERVALMS=16.667 | Lets the title go above 30 fps (menus and videos reach 60; the game's clock stays right)"
  ],
  "anyxboxx": [
@@ -529,9 +530,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 13.7 fps, 73 ms a frame",
-  "Best while playing | 25.0 fps",
-  "Last frame | 22.4 fps, 45 ms, 2916 draws, 265 dropped without a pipeline"
+  "Frame rate while playing (typical) | 15.9 fps, 63 ms a frame",
+  "Best while playing | 27.4 fps",
+  "Last frame | 27.4 fps, 37 ms, 2079 draws, 274 dropped without a pipeline"
  ],
  "vinividivici": [
   "> Current status: experimental. It reaches the game world and the player controls the character, at 6.2 to 6.7 frames a second in the first room on our machine (scripted sessions), with dips while a zone loads. See [Status](#status) for wha",
