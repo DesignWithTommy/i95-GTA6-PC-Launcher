@@ -1,0 +1,10 @@
+# Repos never watched: they ship prebuilt .exe/.dll files in their tree (scripts/discover.py adds new ones).
+dengariicdk/victory-arc-b580  ships victory.exe
+deyolgit/victory-linux  ships bin/amd-sdk/fidelityfx/bin/amd_fidelityfx_framegeneration_dx12.dll,bin/amd-sdk/fidelityfx/bin/amd_fidelityfx_loader_dx12.dll,bin/d3d12.dll
+explitsy-arch/explitsy_pc_port  ships vcruntime140.dll,victory-3d-rtx-pareto-residency.exe
+fvkingordo/vc2  ships victory-nvidia/target/release/victory.exe,vice-tay/target/diag/victory.exe,kelvaroq/kelvaroq.exe
+mali34465/gta-vi-pc-port-leonida  ships launcher.exe,libcurl.dll
+naixue2233/yuk1-nvdia-gta6  ships sdk/agility/build/native/bin/x64/d3d12core.dll
+nor4ens/victory-turbo  ships d3d12/d3d12core.dll,ffx/amd_fidelityfx_framegeneration_dx12.dll,ffx/amd_fidelityfx_loader_dx12.dll
+notsoviktoer/victory-gtx10-meshemu  ships pascal-proxy/d3d12.dll,pascal-proxy/meshemu/tools/dxcompiler.dll,pascal-proxy/meshemu/tools/meshemu-conv.exe
+osipog/xbox-series-linux-kit  ships test/viewbench.exe

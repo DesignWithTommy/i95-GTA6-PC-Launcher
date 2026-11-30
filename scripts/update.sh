@@ -13,7 +13,7 @@ dry=0; [ "${1:-}" = "--dry" ] && dry=1
 log=$(mktemp -d)
 
 # The loop's own files, by name: never git add -A.
-own=(catalog.txt WATCHLIST.md STANDINGS.md readme-fps.json 'vendor/*/UPSTREAM' 'vendor/*/I95.toml' docs/CREDITS.md docs/index.html docs/news.html docs/feed.xml docs/sitemap.xml)
+own=(catalog.txt WATCHLIST.md WATCH-EXCLUDED.txt STANDINGS.md readme-fps.json 'vendor/*/UPSTREAM' 'vendor/*/I95.toml' docs/CREDITS.md docs/index.html docs/news.html docs/feed.xml docs/sitemap.xml)
 # Changed paths among them, one per line. NUL-separated porcelain keeps spaces and
 # unicode as they are; a rename gives its new path (the old one follows it and is skipped).
 changed() { git status --porcelain -z -- "${own[@]}" | tr '\0' '\n' | awk 'skip { skip = 0; next } /^\?\?/ { next } /^R/ { skip = 1 } { print substr($0, 4) }'; }
