@@ -270,13 +270,16 @@
   "fps | 1 to 1000; 1000 is no cap | Frames a second at most. 30 is the game's own rate.",
   "keep-memory | none | Leaves the game's untouched memory with it. Left out, that memory is handed back to Windows (6 to 16 GB in use where it was 40): [docs/memory.md](docs/memory.md).",
   "card-mb | a number of MB; 0: not looked for | The graphics card's own memory, for the settings a small card starts with (under 9,000: an 8 GB card). Found out by itself unless given.",
+  "texture-max | a number of texels: 1024, 2048; 0 is no cap | No texture is kept larger than this many texels a side on the card, so more of them fit: softer up close. A card under 9 GB starts with 1024 by itself (--set VICTORYTEXTUREMAX=0: n",
   "preload | none | Makes every shader before the game starts (15 to 20 minutes, once).",
-  "set | NAME=VALUE, as often as needed | Adds or overrides one of the layer's switches: --set VICTORYX=1.",
+  "set | NAME=VALUE, as often as needed | Adds or overrides one of the layer's switches: --set VICTORYX=1. It is the only way in: play clears every VICTORY... variable of the window it is started from, so that a start is the same on every PC.",
   "cell at 17 to 19 frames a second.",
   "Graphics card with 8 GB | Series S profile. The card stays under its budget (5.1 of 8 GB) at 11 to 18 frames a second in chapter 1 | an RTX 4060 Ti and a Radeon RX 6600, by their owners; a stand-in here",
+  "A processor with six cores | The walk with camera turns at 2560x1440 with frame generation: 27 to 28 frames a second where sixteen cores make 32 to 33, and four times the frames over 50 ms (about 200 in a minute of turns against 55). Steadi",
   "32 GB of RAM | The heaviest settings (Series X at 2560x1440, DLSS Performance, frame generation) at 32 to 33 frames a second, as with 64 GB | stand-in",
-  "16 GB of RAM | Series S profile at 37 to 38 frames a second through the opening and the cell, as with 64 GB. It needs a large page file: with 24 GB a real 16 GB PC ran out after 1 to 3 minutes; 32 GB or more is reckoned from what the game c",
+  "…he layer's copies pass. The stand-in here (this PC with most of its memory locked away) ran the opening and the cell at 37 to 38 frames a second and could not show that limit, which follows the memory installed | the owner of the 16 GB PC (",
   "world loaded; one hand-back later the run went on at 33 frames a second.",
+  "17.3 frames a second and the game no longer stood still for 3 to 10",
   "room is then lit as it should be, at 28 to 31 frames a second where the",
   "Some interiors run at 6 to 12 frames a second: a bar in \"Welcome",
   "Rendered frames stop at 60 a second. The title steps its world at",
@@ -284,6 +287,8 @@
   "animation took 7.43 s at 36.9 frames a second, 7.33 s at 30, and 6.07 s at",
   "36.8 without the setting (measured on the build of the morning, at 37). --fps 30 is the title's own rate. (Frames made",
   "Or name the rate yourself with --fps 28 (30 where the scene sustains 33",
+  "minute with eight, 207 and 187 with three, at the same frame rate (26.8",
+  "still and slower (24.5 frames a second, 114 frames over 50 ms): worth a",
   "The game keeps its speed above 30 frames a second, up to 60 rendered.",
   "the base that first held 30 frames a second: list calls translated on"
  ],
@@ -499,13 +504,10 @@
   "VICTORYPORTCONSTANTSORDER=1 (19.2 fps against 23.0)."
  ],
  "vicetay": [
-  "The goal is 30 rendered FPS in the open world with correct visuals.",
-  "4K reference · e9a30f4f | 16.12 | 16.12 | 32.25",
-  "4K experimental · 424fb3f6 | 26.72 | 26.72 | 53.44",
-  "The experimental build reached a median of 27.80 rendered FPS across the sampled intervals. The Series S 4K option is under review in [PR #329](https://github.com/TaynanGT/Vice-Tay/pull/329).",
-  "1080p GPU read-through test | An on/off test with the boat stationary went from 22.60 to 26.38 rendered FPS and 45.13 to 52.78 presented FPS.",
-  "6-minute frame generation test · 88e80129 | Medians of 22.4 rendered FPS and 44.9 presented FPS in a separate 1080p test with 2× frame generation.",
-  "30-minute playtest · bc090416 | Median of 21.1 rendered FPS and a 17.0 FPS 1% low across the prologue, the boat section and traversal on foot."
+  "4K boat test · e9a30f4f → 424fb3f6 | 16.12 → 26.72 rendered FPS, DLSS Quality and AMD 2× frame generation, about 39 s each. The Series S 4K option ([#329](https://github.com/TaynanGT/Vice-Tay/pull/329)) was closed without merging.",
+  "1080p GPU read-through | 22.60 → 26.38 rendered FPS with the boat standing still.",
+  "6-minute frame generation test · 88e80129 | Median 22.4 rendered FPS at 1080p, 2× frame generation.",
+  "30-minute playtest · bc090416 | Median 21.1 rendered FPS, 17.0 FPS 1% low, from the prologue through the boat and on foot. Checkpoints, HUD, minimap and pause menu all worked."
  ],
  "victorious": [
   "The goal is a steady 30 frames a second in the world. It is not there yet.",
@@ -538,9 +540,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 21.7 fps, 46 ms a frame",
-  "Best while playing | 24.6 fps",
-  "Last frame | 21.3 fps, 47 ms, 4100 draws, 172 dropped without a pipeline"
+  "Frame rate while playing (typical) | 19.6 fps, 51 ms a frame",
+  "Best while playing | 22.5 fps",
+  "Last frame | 21.1 fps, 47 ms, 1689 draws, 219 dropped without a pipeline"
  ],
  "vinividivici": [
   "> Current status: experimental. It reaches the game world and the player controls the character, at 6.2 to 6.7 frames a second in the first room on our machine (scripted sessions), with dips while a zone loads. See [Status](#status) for wha",
