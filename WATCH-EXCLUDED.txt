@@ -51,3 +51,10 @@ whiplash-gta/whiplash-gta-6  not a runtime (a Go memory tool and a config, claim
 archieroach/victory-ai  not a runtime (no runtime source)
 dyshay/vcstore  not a runtime (design doc only)
 winrabe/gta-vi-xbox-lin_biao  gone (404)
+bailu12300/chaomi  not a runtime (setup guide, no source)
+nothgm/save-garage  not a runtime (save editor)
+yrndeen/leonida-trainer  not a runtime (trainer mod)
+vbckittanning/vbckittanning.github.io  not a runtime (church website)
+sathishid/vida-muyarchi-story  not a runtime
+richardbrb9-coder/formula-for-victory  not a runtime (racing game)
+ricardo-bertolotti/drh-mod-popup-hider  not a runtime (other game's mod)
