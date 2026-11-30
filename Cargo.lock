@@ -78,7 +78,7 @@ dependencies = [
 
 [[package]]
 name = "i95-launcher"
-version = "0.5.2"
+version = "0.5.3"
 dependencies = [
  "i95-feed",
  "sha2",
