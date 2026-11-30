@@ -36,3 +36,13 @@ rxyenv/dashlands  not a runtime
 opike888/the-long-march  not a runtime
 lucaseddd/victory-rea  not a runtime (RE tooling)
 ottco-dev/applepickervi  no source code
+ayberka0/pyrrhic-vi  suspicious: scripts download prebuilt frame-generation unlocker dlls from third-party repos
+vertzudo/victory-opti  no source code
+kerstin92839/gta6-pc-vulkan  suspicious: README-only repo claiming 147+ fps
+kerstin92839/gta6-pc-port  suspicious: README-only repo claiming 147+ fps
+sikorskiandrei/victorydayproject2027  not a runtime
+richmondf549-coder/victory-in-christ-enterprise-  not a runtime
+jofanvictory-web/uas_260404100156_jofanvictoryzendrato_kelompok14_asprakkaknafiz  not a runtime
+octobit87/victory-rtx3070  ships LosslessScaling.zip (a paid app's binaries)
+bb5y0k88w0/whiplash-gta-6  no source code
+zzeerrzz/kaxus-menu  not a runtime (mod menu)

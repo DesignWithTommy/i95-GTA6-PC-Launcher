@@ -9,7 +9,7 @@ QUERIES = ["victory gta", "gta6 pc", "gta vi pc port", "xbox series title", "ser
            "victory fork", "gta6 port", "VIctory", "gta 6 xbox pc", "xbox series title linux", "gta vi d3d12",
            "victory nvidia", "victory amd", "victory linux", "cool_fox", "foxhound victory", "vice-tay", "xbox series compatibility layer"]
 WANT = re.compile(r"victory|vlctory|xbox series|series [xs]|gta ?(6|vi)\b|leonida|scarlett|cool.?fox|foxhound|vice-tay|vktory", re.I)
-SKIP = re.compile(r"tracker|portwatch|launcher|discord|rich presence|meme|release.?checker|mod menu|modmenu|script ?hook|testbench|"
+SKIP = re.compile(r"tracker|menu de mod|portwatch|launcher|discord|rich presence|meme|release.?checker|mod menu|modmenu|script ?hook|testbench|"
                   r"pc.?check|crack|feedback|agility.?patcher|waiting room|overlay|trmnl|widget|field report|\.github$", re.I)
 SKIP_NAMES = {"designwithtommy/i95-gta6-pc-launcher", "designwithtommy/claudetheftauto"}
 
