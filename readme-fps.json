@@ -505,10 +505,7 @@
   "The experimental build reached a median of 27.80 rendered FPS across the sampled intervals. The Series S 4K option is under review in [PR #329](https://github.com/TaynanGT/Vice-Tay/pull/329).",
   "1080p GPU read-through test | An on/off test with the boat stationary went from 22.60 to 26.38 rendered FPS and 45.13 to 52.78 presented FPS.",
   "6-minute frame generation test · 88e80129 | Medians of 22.4 rendered FPS and 44.9 presented FPS in a separate 1080p test with 2× frame generation.",
-  "30-minute playtest · bc090416 | Median of 21.1 rendered FPS and a 17.0 FPS 1% low across the prologue, the boat section and traversal on foot.",
-  "…nto the card's memory. Also [measured on an RTX 5080 with eight cores](docs/rtx5080-16gb.md), where it ran one scene at 27 fps against 16 with the RTX 4090 settings.",
-  "…his build is no longer needed. On one RTX 5080 (Series S profile, the same build and settings), the opening area ran at 2.7 to 4 fps with 190 to 294 ms of copies a frame on stock GE-Proton11-14, and at about 20 fps with 22 to 25 ms on the p",
-  "…e and turned its updater off under Wine. In two short runs on that machine in the opening area, the in-world median was 19.8 fps (7,233 draws a frame) with the title's own upscaler and 22.8 fps (7,019 draws a frame) with DLSS Quality, and t"
+  "30-minute playtest · bc090416 | Median of 21.1 rendered FPS and a 17.0 FPS 1% low across the prologue, the boat section and traversal on foot."
  ],
  "victorious": [
   "The goal is a steady 30 frames a second in the world. It is not there yet.",
@@ -541,9 +538,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 2.2 fps, 460 ms a frame",
-  "Best while playing | 2.3 fps",
-  "Last frame | 2.2 fps, 458 ms, 4190 draws, 168 dropped without a pipeline"
+  "Frame rate while playing (typical) | 15.6 fps, 64 ms a frame",
+  "Best while playing | 18.6 fps",
+  "Last frame | 17.6 fps, 57 ms, 3992 draws, 162 dropped without a pipeline"
  ],
  "vinividivici": [
   "> Current status: experimental. It reaches the game world and the player controls the character, at 6.2 to 6.7 frames a second in the first room on our machine (scripted sessions), with dips while a zone loads. See [Status](#status) for wha",
