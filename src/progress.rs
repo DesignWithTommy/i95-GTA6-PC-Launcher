@@ -224,3 +224,13 @@ mod counts {
         assert_eq!(grouped(999), "999");
     }
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("count", |s| { let _ = count(s); });
+        crate::fuzz::check("setup_line", |s| { let _ = setup_line(s); });
+    }
+}

@@ -150,3 +150,12 @@ fn add_to_path(dir: PathBuf) {
         }
     }
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("winget_id", |s| { let _ = winget_id(s); let _ = describe(s); });
+    }
+}

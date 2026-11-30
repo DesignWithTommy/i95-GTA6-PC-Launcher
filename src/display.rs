@@ -195,3 +195,12 @@ pub fn all_env(d: &DisplayCfg) -> Vec<(String, String)> {
     }
     v
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("parse_res", |s| { let _ = parse_res(s); });
+    }
+}

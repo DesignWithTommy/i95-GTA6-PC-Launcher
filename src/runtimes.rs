@@ -2685,3 +2685,43 @@ VICTORY_PRESS_FILE = "{press}"
         assert_eq!((f.key.as_str(), f.default.as_deref()), ("--console", Some("series-x")));
     }
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("parse", |s| { let _ = parse(s); let _ = commands_of(s); let _ = check_spec(s); let _ = strip_comment(s); let _ = expand_env(s); });
+    }
+}
+
+#[cfg(test)]
+mod fuzz_real {
+    use super::*;
+    /// Every shipped I95.toml and catalog.txt, cut and spliced at random places.
+    #[test]
+    fn mutated_specs_never_panic() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut texts: Vec<String> = fs::read_dir(root.join("vendor")).unwrap().flatten()
+            .filter_map(|e| fs::read_to_string(e.path().join("I95.toml")).ok()).collect();
+        texts.push(fs::read_to_string(root.join("catalog.txt")).unwrap_or_default());
+        let mut r = crate::fuzz::Rng::new(7);
+        for t in &texts {
+            assert!(t.starts_with("# i95 runtime catalog") || parse(t).is_ok(), "a shipped I95.toml does not parse");
+            for _ in 0..300 {
+                let mut s = t.clone();
+                for _ in 0..1 + r.below(4) {
+                    let mut at = r.below(s.len() + 1);
+                    while !s.is_char_boundary(at) { at -= 1; }
+                    match r.below(3) {
+                        0 => { let mut end = (at + r.below(40)).min(s.len()); while !s.is_char_boundary(end) { end -= 1; } s.replace_range(at..end, ""); }
+                        1 => s.insert_str(at, ["\"", "[", "]", "\\", "\n", "#", "=", "é", "%", "\r\n"][r.below(10)]),
+                        _ => s.truncate(at),
+                    }
+                }
+                let r2 = std::panic::catch_unwind(|| { let _ = parse(&s); let _ = commands_of(&s); let _ = crate::fetch::fuzz_catalog(&s); });
+                assert!(r2.is_ok(), "panicked on {s:?}");
+            }
+        }
+    }
+}

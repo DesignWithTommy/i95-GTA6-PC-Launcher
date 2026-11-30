@@ -36,6 +36,8 @@ mod timeline;
 mod shaders;
 mod splash;
 mod controls;
+#[cfg(test)]
+mod fuzz;
 
 use std::{
     collections::HashMap,
@@ -828,5 +830,17 @@ fn main() {
     if let Err(e) = result {
         eprintln!("i95: {e}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("hot_lines", |s| { let _ = hot_lines(s); });
+        crate::fuzz::check("demangle", |s| { let _ = demangle(s); });
+        crate::fuzz::check("debug_report", |s| { let _ = debug_report(s); });
+        crate::fuzz::check("run_summary", |s| { let _ = run_summary(s, Some(-1)); let _ = run_summary(s, None); });
     }
 }
