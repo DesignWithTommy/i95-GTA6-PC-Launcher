@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>LinkoArts build takes in 1,735 upstream commits, Vilocity packs vertex copies</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#linkoarts-merges-1735-commits-vilocity-packs-vertex-copies</link><guid isPermaLink="false">linkoarts-merges-1735-commits-vilocity-packs-vertex-copies</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr runs game time at the real frame time, foxhound batches its card compare</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-free-sim-step-foxhound-batches-card-compare</link><guid isPermaLink="false">el1xr-free-sim-step-foxhound-batches-card-compare</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Runtimes
+
+El1xr (15 commits) lowers the game timers&#x27; shortest step after loading so game time follows the real frame time at any frame rate (VICTORY_SIM_FREE_STEP, on in its launcher). Diagnostic switches no longer change the shader cache key, frames stop waiting on pipelines only up to 200 queued, memory upkeep moves off the presenting thread, and a wider view cache lands.
+foxhound batches t</description></item><item><title>LinkoArts build takes in 1,735 upstream commits, Vilocity packs vertex copies</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#linkoarts-merges-1735-commits-vilocity-packs-vertex-copies</link><guid isPermaLink="false">linkoarts-merges-1735-commits-vilocity-packs-vertex-copies</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Runtimes
 
