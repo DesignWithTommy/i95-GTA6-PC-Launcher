@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>CGBJ fits textures on small cards, VIctory-NVIDIA speeds up copies</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#cgbj-small-card-textures-nvidia-faster-copies</link><guid isPermaLink="false">cgbj-small-card-textures-nvidia-faster-copies</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>NVIDIA-RT posts test 13, Vilocity gives memory back</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#nvidiart-test-13-vilocity-gives-memory-back</link><guid isPermaLink="false">nvidiart-test-13-vilocity-gives-memory-back</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Runtimes
+
+NVIDIA-RT published test 13&#x27;s frame rates (from 11.8 up to 37.4 fps depending on the scene and settings). It now compiles the minute-long pipelines first, paces urgent texture slots behind VICTORY_STREAM_PACE, and checks a texture&#x27;s full backing before evicting it when idle.
+Vilocity measures how long a frame waits between the title&#x27;s present and its own, lets you switch off Reflex&#x27;</description></item><item><title>CGBJ fits textures on small cards, VIctory-NVIDIA speeds up copies</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#cgbj-small-card-textures-nvidia-faster-copies</link><guid isPermaLink="false">cgbj-small-card-textures-nvidia-faster-copies</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Runtimes
 
