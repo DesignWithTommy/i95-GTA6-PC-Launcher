@@ -1,0 +1,63 @@
+# Finds GTA VI PC runtime repos on GitHub that i95 doesn't track yet.
+# Searches GitHub (gh), drops trackers/launchers/tools and repos already linked anywhere in the repo,
+# and rewrites WATCHLIST.md (every runtime we know of but don't ship, by lineage).
+# Prints "new runtimes: N (a, b, ...)" for repos not in WATCHLIST.md before this run.
+#   python -I scripts/discover.py
+import json, re, subprocess, pathlib
+root = pathlib.Path(__file__).resolve().parent.parent
+QUERIES = ["victory gta", "gta6 pc", "gta vi pc port", "xbox series title", "series x runtime pc", "leonida pc",
+           "victory fork", "gta6 port", "VIctory", "gta 6 xbox pc", "xbox series title linux", "gta vi d3d12",
+           "victory nvidia", "victory amd", "victory linux", "cool_fox", "foxhound victory", "vice-tay", "xbox series compatibility layer"]
+WANT = re.compile(r"victory|vlctory|xbox series|series [xs]|gta ?(6|vi)\b|leonida|scarlett|cool.?fox|foxhound|vice-tay|vktory", re.I)
+SKIP = re.compile(r"tracker|portwatch|launcher|discord|rich presence|meme|release.?checker|mod menu|modmenu|script ?hook|testbench|"
+                  r"pc.?check|crack|feedback|agility.?patcher|waiting room|overlay|trmnl|widget|field report|\.github$", re.I)
+SKIP_NAMES = {"designwithtommy/i95-gta6-pc-launcher", "designwithtommy/claudetheftauto"}
+
+def gh(q):
+    o = subprocess.run(["gh", "search", "repos", q, "--limit", "100", "--sort", "updated",
+                        "--json", "fullName,stargazersCount,updatedAt,description,isFork"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return json.loads(o.stdout or "[]")
+
+known = set()
+for p in subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.split("\n"):
+    if not p or p == "WATCHLIST.md" or p.startswith("vendor/") and "/source/" in p:
+        continue
+    try:
+        t = (root / p).read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        continue
+    known |= {m.lower().removesuffix(".git") for m in re.findall(r"github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", t)}
+
+found = {}
+for q in QUERIES:
+    for r in gh(q):
+        n, d = r["fullName"].lower(), (r["description"] or "")
+        if n in known or n in SKIP_NAMES or SKIP.search(n + " " + d) or not WANT.search(n + " " + d):
+            continue
+        found[n] = r
+
+def lineage(n, d):
+    d = d.lower()
+    for k, g in [("vktory", "Vulkan"), ("vulkan", "Vulkan"), ("vice-tay", "Vice-Tay"), ("foxhound", "foxhound"),
+                 ("cool_fox", "cool_fox"), ("cool-fox", "cool_fox"), ("cgbj", "cool_fox"), ("victory-nvidia", "VIctory-NVIDIA"),
+                 ("trustno1", "VIctory-NVIDIA"), ("victory-fork", "fxceless victory-fork"), ("fxceless", "fxceless victory-fork"),
+                 ("ztrx", "ztrx"), ("klbf", "KLBF"), ("anyxboxx", "AnyXboxX"), ("leonida", "Leonida"), ("victory", "VIctory")]:
+        if k in n or k in d:
+            return g
+    return "Own / unknown"
+
+wl = root / "WATCHLIST.md"
+before = set(re.findall(r"github\.com/([a-z0-9_.-]+/[a-z0-9_.-]+)\)", wl.read_text(encoding="utf-8"))) if wl.exists() else set()
+rows = {}
+for n, r in found.items():
+    d = (r["description"] or "").replace("|", "/").strip()
+    rows.setdefault(lineage(n, d), []).append((r["stargazersCount"], n, d, r["updatedAt"][:10]))
+out = ["# Watch list", "", "Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage. "
+       "Written by `scripts/discover.py` (run by the update loop); the shipped ones are in STANDINGS.md.", ""]
+for g in sorted(rows, key=lambda g: -len(rows[g])):
+    out += [f"## {g} ({len(rows[g])})", "", "| Repo | Stars | Updated | Author's description |", "|---|---|---|---|"]
+    out += [f"| [{n}](https://github.com/{n}) | {s} | {u} | {d[:160]} |" for s, n, d, u in sorted(rows[g], reverse=True)]
+    out.append("")
+wl.write_text("\n".join(out), encoding="utf-8", newline="\n")
+new = sorted(set(found) - before)
+print(f"watched: {len(found)}; new runtimes: {len(new)}" + (f" ({', '.join(new[:15])}{', ...' if len(new) > 15 else ''})" if new else ""))
