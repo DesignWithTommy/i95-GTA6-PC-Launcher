@@ -70,3 +70,11 @@ kgitwh21/text-fight  not a runtime
 sowalivefresh-max/victoryspring  not a runtime (no runtime source)
 xxghostkiller/victory-nextgen-40gb  not a runtime (research notes)
 vortr3x/proton-writewatch-fast  not a runtime (Wine patch)
+juek396/thrakmor---game-over-2026  not a runtime (browser game)
+mahanytt/victory-prv  empty repo
+vfgstaff/vfg  not a runtime (Roblox)
+rana40084-bit/ludo-mehfil  not a runtime
+spcwingo/jklondike  not a runtime (solitaire)
+spcwingo/klondike-gtk  not a runtime (solitaire)
+spcwingo/klondike-qt  not a runtime (solitaire)
+taijulaman/victory-fitness-holistic-health-workout-duo-accountability-platform-app  not a runtime (fitness app)
