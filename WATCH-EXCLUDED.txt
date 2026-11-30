@@ -46,3 +46,5 @@ jofanvictory-web/uas_260404100156_jofanvictoryzendrato_kelompok14_asprakkaknafiz
 octobit87/victory-rtx3070  ships LosslessScaling.zip (a paid app's binaries)
 bb5y0k88w0/whiplash-gta-6  no source code
 zzeerrzz/kaxus-menu  not a runtime (mod menu)
+mdemets/victory-status  not a runtime (status notes)
+whiplash-gta/whiplash-gta-6  not a runtime (a Go memory tool and a config, claims 1:1 ray tracing)
