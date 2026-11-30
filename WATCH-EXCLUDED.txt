@@ -65,3 +65,4 @@ adityanair091999/victory-vault-s2  not a runtime (website)
 eclipsegs27/fu-victory  not a runtime (Foundry VTT module)
 fastfatmetal/victory-tester-logs  not a runtime (logs only)
 landfair/collegefootballrankings  not a runtime
+sc4rosalt/halyardpublic  ships bin/victory.exe
