@@ -2,11 +2,11 @@
 
 Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage. Written by `scripts/discover.py` (run by the update loop); the shipped ones are in STANDINGS.md.
 
-## VIctory (146)
+## VIctory (143)
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
-| [pragyaangaur/victory-macos](https://github.com/pragyaangaur/victory-macos) | 415 | 2026-11-30 | Attempting to run GTA VI on macOS. |
+| [pragyaangaur/victory-macos](https://github.com/pragyaangaur/victory-macos) | 416 | 2026-11-30 | Attempting to run GTA VI on macOS. |
 | [vix0e0e/victory-lite](https://github.com/vix0e0e/victory-lite) | 377 | 2026-11-30 | VIctory LITE — VIctory fork optimized for 4 GB VRAM GPUs and 16 GB RAM (native 1080p menus/loading, low SHARED footprint, fast scene streaming) |
 | [eikkapine/victory-amd](https://github.com/eikkapine/victory-amd) | 348 | 2026-11-30 | AMD Radeon (RDNA2/3/4)-tuned fork of the VIctory Xbox Series compatibility layer. GPL-3.0. No game content. |
 | [lobomfz/victory-xmem](https://github.com/lobomfz/victory-xmem) | 168 | 2026-11-30 |  |
@@ -108,7 +108,6 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [matyasekk26222/victory-amd-mat](https://github.com/matyasekk26222/victory-amd-mat) | 0 | 2026-11-29 | Experimental AMD RDNA4 compatibility-layer package based on Belobug's port. 1080p profile, English documentation, known rendering issues disclosed. |
 | [lopesdevi/victory-dedsec-gta](https://github.com/lopesdevi/victory-dedsec-gta) | 0 | 2026-11-25 | A Rust compatibility layer that runs an Xbox Series title on Windows (Direct3D 12): loader, runtime, GFX10-to-DXIL shader translator. Based on VIctory. GPL-3.0- |
 | [lidrial/victory-lite-dlss](https://github.com/lidrial/victory-lite-dlss) | 0 | 2026-11-30 | VIctory-LITE with NVIDIA DLSS + Frame Generation, an F1 settings menu and DualSense input (no game files) |
-| [landfair/collegefootballrankings](https://github.com/landfair/collegefootballrankings) | 0 | 2026-11-11 | Every game is graded by what happened next. A Week 1 result is scored by how your opponent did in Week 2, which is scored by how their opponent did in Week 3, a |
 | [konstantinpopov89/victory-park-pulse](https://github.com/konstantinpopov89/victory-park-pulse) | 0 | 2026-11-12 | Оперативный дашборд Парка Победы в Ереване |
 | [kennydevxx/victory-xeon-nvidia-lowram](https://github.com/kennydevxx/victory-xeon-nvidia-lowram) | 0 | 2026-11-28 | VIctory fork optimized for Intel Xeon (non-Zen2), NVIDIA 12GB VRAM GPUs, and Low-RAM (16-24GB) systems: stageless VRAM, native clzero binary patching, and paral |
 | [kalijerry/victory-native](https://github.com/kalijerry/victory-native) | 0 | 2026-11-26 | Victory Native: translate, don't fake. A PC-native port runtime for an Xbox Series title (fork of VIctory-7900XTX at 2de9980). Faithful picture first; community |
@@ -123,10 +122,8 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [ifrosty-tech/victory16r16vr](https://github.com/ifrosty-tech/victory16r16vr) | 0 | 2026-11-30 | VIctory on 16 GB of RAM and 16 GB of VRAM: a fork of the VIctory compatibility layer that runs an Xbox Series title natively on Windows by porting its renderer, |
 | [foxhelperfriend/victory-fox](https://github.com/foxhelperfriend/victory-fox) | 0 | 2026-11-30 | Modified VIctory, implements good PRs (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 20-35 fps on an RTX 4 |
 | [felledsequoia/vipry](https://github.com/felledsequoia/vipry) | 0 | 2026-11-27 | VIPRY: VIctory NVIDIA community merge (Proton/Linux tuning) |
-| [fastfatmetal/victory-tester-logs](https://github.com/fastfatmetal/victory-tester-logs) | 0 | 2026-11-26 | Tester run logs (anonymized). Linked from tester reports. |
 | [edersonmartinsv/gta](https://github.com/edersonmartinsv/gta) | 0 | 2026-11-25 | VIctory (Xbox Series compatibility layer) tuned for AMD RX 7900 XTX: faster preparing, texture read-back, findings. No game files. |
 | [edckis/viopus](https://github.com/edckis/viopus) | 0 | 2026-11-27 | VIctory tuned and fixed for all AMD setup: runs the Xbox Series title from your own files. Built on Marvisak/VIctory and its forks; everyone is credited in the  |
-| [eclipsegs27/fu-victory](https://github.com/eclipsegs27/fu-victory) | 0 | 2026-11-24 | Fabula Ultima Victory Screen for Foundry VTT (Project FU) |
 | [dng-nguyn/vlctory-lowend-nvidia](https://github.com/dng-nguyn/vlctory-lowend-nvidia) | 0 | 2026-11-30 | VIctory (GPL-3.0) fork: RTX 2060 6 GB + i3 12100f + 32GB DDR4 No game files. |
 | [deynesdev/victory-linux-rtx4050](https://github.com/deynesdev/victory-linux-rtx4050) | 0 | 2026-11-26 | VIctory on Linux (Wine + vkd3d-proton new structurizer) for 6 GB RTX 4050: GTA VI 3D world notes & progress |
 | [devmau5x/victory-rdna2-6950xt](https://github.com/devmau5x/victory-rdna2-6950xt) | 0 | 2026-11-28 | Based on MTrv0/VIctory-AMD-UM adapted to RDNA2 reaching 23 to 27fps with Series S profile no RT |
