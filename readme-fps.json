@@ -232,7 +232,7 @@
  ],
  "linkoarts": [
   "The card's keep-awake load is off | On an RTX 4060 it cost up to 3 frames a second.",
-  "branch [next](../../tree/next) | this build's changes carried onto VIctory-NVIDIA v2026.11.29.04: GitHub compiles it at every push, and it has not been run or measured yet"
+  "branch [next](../../tree/next) | where this build's changes are carried onto newer VIctory-NVIDIA code and compiled by GitHub at every push; build 0.12 was made from it"
  ],
  "mavis9070xt": [
   "A stable 20 fps in the open world on a 16 GB card and 32 GB of RAM, then 30,",
@@ -527,9 +527,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 13.1 fps, 76 ms a frame",
-  "Best while playing | 17.9 fps",
-  "Last frame | 16.5 fps, 61 ms, 3863 draws, 285 dropped without a pipeline"
+  "Frame rate while playing (typical) | 14.6 fps, 69 ms a frame",
+  "Best while playing | 19.9 fps",
+  "Last frame | 14.2 fps, 71 ms, 6822 draws, 1569 dropped without a pipeline"
  ],
  "vinividivici": [
   "> Current status: experimental. It reaches the game world and the player controls the character, at 6.2 to 6.7 frames a second in the first room on our machine (scripted sessions), with dips while a zone loads. See [Status](#status) for wha",
