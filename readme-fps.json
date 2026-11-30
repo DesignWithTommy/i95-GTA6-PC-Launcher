@@ -276,12 +276,11 @@
   "victory.exe play --series-s --fps 30 | the title's own frame rate",
   "cell at 17 to 19 frames a second.",
   "room is then lit as it should be, at 28 to 31 frames a second where the",
-  "an allocation of its own: 5.6 GB in the same run, 1.5 frames a second",
   "Rendered frames stop at 60 a second. The title steps its world at",
   "speed up to 60 rendered frames a second: the same loop of an idle",
   "animation took 7.43 s at 36.9 frames a second, 7.33 s at 30, and 6.07 s at",
   "36.8 without the setting (measured on the build of the morning, at 37). --fps 30 is the title's own rate. (Frames made",
-  "a room brings late frames with rushed ones behind them. Add --fps 28 (or",
+  "Or name the rate yourself with --fps 28 (30 where the scene sustains 33",
   "The game keeps its speed above 30 frames a second, up to 60 rendered.",
   "the base that first held 30 frames a second: list calls translated on"
  ],
@@ -536,9 +535,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 15.6 fps, 64 ms a frame",
-  "Best while playing | 22.5 fps",
-  "Last frame | 16.5 fps, 61 ms, 8926 draws, 234 dropped without a pipeline"
+  "Frame rate while playing (typical) | 13.1 fps, 76 ms a frame",
+  "Best while playing | 17.9 fps",
+  "Last frame | 16.5 fps, 61 ms, 3863 draws, 285 dropped without a pipeline"
  ],
  "vinividivici": [
   "> Current status: experimental. It reaches the game world and the player controls the character, at 6.2 to 6.7 frames a second in the first room on our machine (scripted sessions), with dips while a zone loads. See [Status](#status) for wha",
