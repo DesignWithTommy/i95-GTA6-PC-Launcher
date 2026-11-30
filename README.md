@@ -17,7 +17,7 @@ On an 8 GB card, pick a runtime's `8gb` or `series_s` preset: most runtimes defa
 ## What it does
 
 - **One list of runtimes**, ranked like the race tracker, each with its author's own default launch settings.
-- **Starts from the runtime snapshot for its version**: each release ZIP includes the executable, [catalog.txt](catalog.txt), and the `vendor/` files from the same release. After verifying the new snapshot, the launcher deletes the legacy `vendor/` folder beside the executable and older `release-<version>/` folders, including local edits inside them. Set `I95_VENDOR` to keep using a custom vendor folder.
+- **Starts from the runtime snapshot for its version**: each release ZIP includes the executable, [catalog.txt](catalog.txt), and the `vendor/` files from the same release. After verifying the new snapshot, the launcher moves a legacy `vendor/` folder beside the executable aside to `vendor-local/` (your edits stay there) and deletes older `release-<version>/` folders. Set `I95_VENDOR` to keep using a custom vendor folder.
 - **Refreshes runtime configs from the online catalog** when opening the picker. Run `i95 --sync-catalog` to refresh them manually or set `I95_CATALOG=0` to disable catalog sync.
 - **Builds and rebuilds** a runtime only when its source changed, and keeps each runtime's shader cache when it does. Runtimes run as their authors ship them: i95's own patches, shared saves and shared caches are off unless you turn them on.
 - **Prepares shaders** before the game starts, with a loading screen that shows real progress. Your own `splash.bmp` in the output folder shows on the loading screen.
