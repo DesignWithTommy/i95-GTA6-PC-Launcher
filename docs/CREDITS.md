@@ -27,7 +27,6 @@ All of the VIctory forks build on [VIctory](https://github.com/Marvisak/VIctory)
 | `vendor/klbf` | [KLBF Lab](https://github.com/PastiiJay/klbf-lab) | PastiiJay and the VIctory contributors | GPL-3.0 |
 | `vendor/kport` | [kport](https://github.com/k66773/kport) | k66773 | GPL-3.0 |
 | `vendor/mavis9070xt` | [mavis-9070xt](https://github.com/mavis140/mavis-9070xt) | mavis140 | GPL-3.0 |
-| `vendor/neptune` | [neptune-dolberth-nvidia-8gb](https://github.com/Dolberthi/neptune-dolberth-nvidia-8gb) | Dolberthi | GPL-3.0 |
 | `vendor/nvhybrid` | [victory-nvidia-hybrid](https://github.com/bebrik229/victory-nvidia-hybrid) | bebrik229 | GPL-3.0 |
 | `vendor/nvidia` | [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA) | trustno1-coder | GPL-3.0 |
 | `vendor/nvidiart` | [VIctory-NVIDIA-RT](https://github.com/Kemerd/VIctory-NVIDIA-RT) | Kemerd | GPL-3.0 |
