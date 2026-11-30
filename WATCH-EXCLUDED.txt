@@ -10,3 +10,22 @@ notsoviktoer/victory-gtx10-meshemu  ships pascal-proxy/d3d12.dll,pascal-proxy/me
 osipog/xbox-series-linux-kit  ships test/viewbench.exe
 dolberthi/neptune-dolberth-nvidia-8gb  ships redist/D3D12/D3D12Core.dll
 shadorossa/inazuma-fantasy-victory-road-mod  ships winmm.dll
+victorminister/leonida-pc-recompiler  suspicious: glossy README over a committed zip payload
+caiouqz/xautobr  suspicious: committed .rar plus .cmd installers
+augustapequeno50226165394/retro-bowl-updated  suspicious: password-zip download lure, not a runtime
+egovort/egovort-victory-nvidia-main  opaque: only a zip of supposed source
+leohodng/victory-nvidia-optimized-main  opaque: only a zip of supposed source
+viktornachay/victory-gta6-fixes  opaque: only a zip
+devadobe11-pixel/victory-series-s-profile  suspicious: .bat plus download-from-releases
+eazyleaks-cyber/gta6-xbox-pc-port  suspicious: empty, "leaks" account
+horkesh/a-war-without-victory  not a runtime
+ita-social-projects/victorycenter-back  not a runtime
+ita-social-projects/victorycenter-client  not a runtime
+nick4man/victory  not a runtime
+lawlawson/js30-css-js  not a runtime
+nzmcno/cool-foxes-site  not a runtime
+homerrek/homerrek.github.io  not a runtime
+victory-c/victory-c  not a runtime
+danyouchy/victory  not a runtime
+jashd9528/gta6-pc-repos  not a runtime (a list)
+yamanyigit35/tory-source-review  not a runtime (a review)
