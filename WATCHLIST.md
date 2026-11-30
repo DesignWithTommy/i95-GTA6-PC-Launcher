@@ -320,7 +320,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
-| [fxceless/victory-fork](https://github.com/fxceless/victory-fork) | 3399 | 2026-11-30 | Work-in-progress fork of VIctory: getting an Xbox Series title to render and run on a Windows PC. No game files. |
+| [fxceless/victory-fork](https://github.com/fxceless/victory-fork) | 3400 | 2026-11-30 | Work-in-progress fork of VIctory: getting an Xbox Series title to render and run on a Windows PC. No game files. |
 | [darkworldhm/victory-fork-darkworldhm](https://github.com/darkworldhm/victory-fork-darkworldhm) | 30 | 2026-11-30 |  |
 | [skornuta/victory-fork](https://github.com/skornuta/victory-fork) | 17 | 2026-11-29 | VIctory fork: ZSlayerHQ victory-world next + GROUP_SYNC=2, translate --warm, frametime dump (no game files) |
 | [lukamanstein/chimera](https://github.com/lukamanstein/chimera) | 16 | 2026-11-30 | Runs an Xbox Series title natively on Windows 10/11 (Direct3D 12), tuned for NVIDIA. Built on victory-fork with VItoriaBr's shader fixes and vx-layer's texture  |
@@ -418,7 +418,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
-| [vktory6/vktory](https://github.com/vktory6/vktory) | 59 | 2026-11-30 | Run the Xbox Series title on Linux + AMD: Wine/Proton with a direct Vulkan backend (RADV, RDNA4) |
+| [vktory6/vktory](https://github.com/vktory6/vktory) | 67 | 2026-11-30 | Run the Xbox Series title on Linux + AMD: Wine/Proton with a direct Vulkan backend (RADV, RDNA4) |
 | [crimsonmage/vulkan-victory](https://github.com/crimsonmage/vulkan-victory) | 1 | 2026-11-29 | VIctory on Vulkan: a work-in-progress compatibility layer meant for dumps of any Xbox Series title (no game files) |
 
 ## KLBF (2)
