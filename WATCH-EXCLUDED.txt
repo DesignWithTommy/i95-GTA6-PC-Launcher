@@ -58,3 +58,7 @@ vbckittanning/vbckittanning.github.io  not a runtime (church website)
 sathishid/vida-muyarchi-story  not a runtime
 richardbrb9-coder/formula-for-victory  not a runtime (racing game)
 ricardo-bertolotti/drh-mod-popup-hider  not a runtime (other game's mod)
+3n-atze/victory-atze-nvidia-8gb  empty repo
+masterred92/wipeandwin  not a runtime (WoW addon)
+rmdanjr/questhire  not a runtime (job app)
+adityanair091999/victory-vault-s2  not a runtime (website)
