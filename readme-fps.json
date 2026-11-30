@@ -121,7 +121,7 @@
   "Median Base FPS (1080p, FG OFF) | 16.21 FPS | 17.41 FPS | 21.67 FPS (peak 22.8 FPS, +33.7%)",
   "Mean Base FPS (1080p, FG OFF) | 15.52 FPS | 17.49 FPS | 21.54 FPS (+38.8%)",
   "1080p Output FPS w/ FSR 3 FG 2x | ~32 FPS | ~35 FPS | ~43–48 FPS",
-  "Performance (10.0 pts) | 9.3 / 10.0 pts (93%) | Wave 1+2A (+34.6% heavy-driving FPS / +85.5% 10% lows, -30% copy-back), bcpack-v2 -54% world load (217s), live NVIDIA Reflex (On+Boost) + GPUROSKIP, #666, QueueMarks, TEXSPK=8, PASSESHOT=1"
+  "Performance (10.0 pts) | 9.5 / 10.0 pts (95%) | Waves 1–2B (+34.6% W1 + +14.0% W2B steady driving FPS → 16.3 avg / 17.1 pk, -21.9% prep), bcpack-v2 -55% world load (212s), live NVIDIA Reflex (On+Boost), UAVPOOL, VICTORYTEARING, GPUROSKIP, #"
  ],
  "ka1qux": [
   "Series X profile, ray tracing off | 95 ms | 10.5 fps",
@@ -393,9 +393,11 @@
   "Speed (in-world) | 🟢 Wave 6 CPU overhaul (baseline 6–12.9 fps) | Measured before Wave 6 (3ea0d32 + Wave 5 + M.2 NVMe pagefile): 6.1 fps (164.1 ms, 5,086 draws) in heavy prison cell, 7 fps (143.5 ms) outdoors, 11–12.9 fps (77–89 ms) in cutsc"
  ],
  "slaktarn": [
-  "of real rendering (20 to 22 fps, frame generation not counted). A later run the same evening, with",
-  "fps for a second or more. The goal is a steady 30 real fps without ray tracing first, then with",
-  "characters stretched to a point, textures picked by index left with old or empty bytes, a 3 fps"
+  "Opening scenes (2026-11-29) | 20 to 22 fps | about twice that on screen",
+  "A parking lot in the open world (2026-11-30) | about 18 fps | about 36 on screen",
+  "cuts drop to a few fps for a second or more. The goal is a steady 30 real frames per second",
+  "sticks (thanks to pmaho), characters stretched to a point, a 3 fps scene, trees popping.",
+  "Low | 1080p | 3.1 Performance | on | Series S, 30 fps cap | off"
  ],
  "sleyfork": [
   "Frame rate, median | 20.6 fps at about 6,000 draws a frame; 19-24 fps once the area has loaded",
