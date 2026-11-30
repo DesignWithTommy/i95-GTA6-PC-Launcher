@@ -401,8 +401,10 @@
   "Opening scenes (2026-11-29) | 20 to 22 fps | about twice that on screen",
   "A parking lot in the open world (2026-11-30) | about 18 fps | about 36 on screen",
   "cuts drop to a few fps for a second or more. The goal is a steady 30 real frames per second",
+  "start on some PCs), low memory mode, pipeline wait, 120 fps and unlimited caps; ray tracing is off",
   "sticks (thanks to pmaho), characters stretched to a point, a 3 fps scene, trees popping.",
-  "Low | 1080p | 3.1 Performance | on | Series S, 30 fps cap | off"
+  "Low | 1080p | 3.1 Performance | on | Series X, 30 fps cap | off",
+  "release build on the tested PC (2026-11-30): 12 to 21 real fps, the picture right, no crash."
  ],
  "sleyfork": [
   "Frame rate, median | 20.6 fps at about 6,000 draws a frame; 19-24 fps once the area has loaded",
