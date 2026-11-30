@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr adds trainer controls and low-memory switches, klbf-lab&#x27;s missions collect data for every card, and Vice-Tay is now one build on main</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-trainer-klbf-missions-vicetay-main</link><guid isPermaLink="false">el1xr-trainer-klbf-missions-vicetay-main</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>What 395 watched runtimes actually are: mostly VIctory forks, about half of each still the parent&#x27;s code</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#watch-list-census-400-runtimes</link><guid isPermaLink="false">watch-list-census-400-runtimes</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Lineages
+
+VIctory leads with 195 repos, then VIctory-NVIDIA with 100, cool_fox 38, the fxceless victory-fork 31, own or unknown 29, foxhound 6, Vice-Tay 5, Leonida 4, and KLBF and Vulkan with 2 each. ztrx and AnyXboxX have 1 each.
+Almost all of them are alive: 182 of the 195 VIctory repos and 96 of the 100 VIctory-NVIDIA repos changed in the last week.
+Stars are concentrated in a few repos. x</description></item><item><title>El1xr adds trainer controls and low-memory switches, klbf-lab&#x27;s missions collect data for every card, and Vice-Tay is now one build on main</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-trainer-klbf-missions-vicetay-main</link><guid isPermaLink="false">el1xr-trainer-klbf-missions-vicetay-main</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Runtimes
 
