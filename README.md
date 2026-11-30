@@ -38,7 +38,7 @@ The first start of each project takes a while (it builds the project and prepare
 
 Start at the top of the standings. On NVIDIA: Vice-Tay, VIctory-NVIDIA, VIctorious or Vilocity. On AMD: VIctorious, mavis-9070xt or VIctory-RDNA.
 
-All 46 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
+All 45 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
 
 ## Questions
 

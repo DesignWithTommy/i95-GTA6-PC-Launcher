@@ -289,6 +289,9 @@ struct Row {
     frames: Option<u64>,
     /// A missing prerequisite: (reason, official download pages). Greyed out.
     missing: Option<(String, Vec<&'static str>)>,
+    /// frames and missing are filled in lazily, off the window thread, after the list shows;
+    /// Play waits for this.
+    checked: bool,
     /// What the filter reads: the card it is tuned for (toml gpu =), the
     /// translator it forks (fork =), and its about text, lower case.
     gpu: String,
@@ -757,7 +760,7 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
     fill_rect(dc, rect(0, foot, w, foot + 1), BORDER);
     let mid = foot + FOOTER / 2;
     let play = rect(w - 24 - 128, mid - 20, w - 24, mid + 20);
-    let ready = s.game.is_some() && s.rows.get(s.sel).is_some_and(|r| r.missing.is_none());
+    let ready = s.game.is_some() && s.rows.get(s.sel).is_some_and(|r| r.checked && r.missing.is_none());
     let hot = s.hover == Hit::Play && ready;
     let fill = if !ready { BUTTON } else if hot { PINK_HOT } else { PINK };
     rounded(dc, play, fill, fill, 6, BACKGROUND);
@@ -856,6 +859,38 @@ fn refill_presets(want: Option<&str>) {
 }
 
 fn rows() -> Vec<Row> {
+    let mut rows = rows_shallow();
+    for r in &mut rows {
+        r.frames = crate::runtimes::last_run_frames(&r.name);
+        r.missing = crate::runtimes::missing(&r.name);
+        r.checked = true;
+    }
+    rows
+}
+
+/// Lazy details: (name, last-run frames, missing prerequisite), made on a thread after the window shows.
+type Detail = (String, Option<u64>, Option<(String, Vec<&'static str>)>);
+static LAZY_DETAILS: std::sync::Mutex<Vec<Detail>> = std::sync::Mutex::new(Vec::new());
+const WM_DETAILS: u32 = WM_APP + 8;
+
+/// Checks each runtime's last run and prerequisites in list order, posting a batch every few rows
+/// so the first rows fill in at once and the window never waits for all of them.
+fn load_details(hwnd: HWND, names: Vec<String>) {
+    let hwnd = hwnd as usize;
+    std::thread::spawn(move || {
+        for chunk in names.chunks(6) {
+            let batch: Vec<Detail> = chunk.iter().map(|n| (n.clone(), crate::runtimes::last_run_frames(n), crate::runtimes::missing(n))).collect();
+            LAZY_DETAILS.lock().unwrap_or_else(|e| e.into_inner()).extend(batch);
+            if unsafe { IsWindow(hwnd as HWND) } == 0 {
+                return;
+            }
+            unsafe { PostMessageW(hwnd as HWND, WM_DETAILS, 0, 0) };
+        }
+    });
+}
+
+/// The list without the slow checks (frames, prerequisites): shown at once.
+fn rows_shallow() -> Vec<Row> {
     // The top 7 leaders only; i95's own build stays reachable with --runtime i95-own.
     let names = crate::runtimes::names();
     let mut rows: Vec<Row> = names
@@ -873,7 +908,7 @@ fn rows() -> Vec<Row> {
             let repo = fs::read_to_string(crate::runtimes::vendor().join(&n).join("I95.toml")).ok().and_then(|t| {
                 t.lines().find_map(|l| l.strip_prefix("upstream = \"").and_then(|r| r.split('"').next()).filter(|u| u.starts_with("https://")).map(str::to_owned))
             });
-            Row { frames: crate::runtimes::last_run_frames(&n), missing: crate::runtimes::missing(&n), updated: crate::runtimes::field(&n, "updated").unwrap_or_else(|| "-".into()), stars: crate::runtimes::field(&n, "stars").unwrap_or_else(|| "-".into()), gpu: crate::runtimes::field(&n, "gpu").unwrap_or_default(), fork: crate::runtimes::fork(&n).unwrap_or_else(|| "Own engine".into()), about: about.to_ascii_lowercase(), name: n, title: name_part, version, licence, upstream, repo }
+            Row { frames: None, missing: None, checked: false, updated: crate::runtimes::field(&n, "updated").unwrap_or_else(|| "-".into()), stars: crate::runtimes::field(&n, "stars").unwrap_or_else(|| "-".into()), gpu: crate::runtimes::field(&n, "gpu").unwrap_or_default(), fork: crate::runtimes::fork(&n).unwrap_or_else(|| "Own engine".into()), about: about.to_ascii_lowercase(), name: n, title: name_part, version, licence, upstream, repo }
         })
         .collect();
     // Best first by each toml's rank (as runs come in, the ranks change);
@@ -1173,7 +1208,7 @@ fn click(hwnd: HWND, h: Hit) {
         Hit::Advanced => show_advanced(),
         Hit::Storage => storage_window(hwnd),
         Hit::Play => {
-            if with_state(|s| s.rows.get(s.sel).is_some_and(|r| r.missing.is_none())) == Some(true) {
+            if with_state(|s| s.rows.get(s.sel).is_some_and(|r| r.checked && r.missing.is_none())) == Some(true) {
                 play(hwnd);
             }
         }
@@ -1209,6 +1244,21 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
         }
         WM_PAINT => {
             paint(hwnd);
+            0
+        }
+        // A batch of lazy details: fill those rows in and repaint.
+        WM_DETAILS => {
+            let got: Vec<Detail> = std::mem::take(&mut *LAZY_DETAILS.lock().unwrap_or_else(|e| e.into_inner()));
+            with_state(|s| {
+                for row in s.rows.iter_mut().chain(s.all.iter_mut()) {
+                    if let Some((_, f, m)) = got.iter().find(|d| d.0 == row.name) {
+                        row.frames = *f;
+                        row.missing = m.clone();
+                        row.checked = true;
+                    }
+                }
+            });
+            unsafe { InvalidateRect(hwnd, null(), 0) };
             0
         }
         // install_gdk finished: re-check which runtimes can run.
@@ -2018,7 +2068,7 @@ pub fn pick() -> Option<Pick> {
     dark_app();
     let memory = remembered();
     let get = |k: &str| memory.iter().find(|(m, _)| m == k).map(|(_, v)| v.clone());
-    let rows = rows();
+    let rows = rows_shallow();
     if rows.is_empty() {
         message(null_mut(), &format!("No runtimes found in {}. Unpack the full i95 release (its vendor folder holds them).", crate::runtimes::vendor().display()), MB_ICONWARNING);
         return None;
@@ -2026,6 +2076,7 @@ pub fn pick() -> Option<Pick> {
     // The last pick, else I95_RUNTIME, else the top-ranked runtime.
     let want = get("runtime").map(|r| crate::runtimes::alias(&r)).or_else(|| std::env::var("I95_RUNTIME").ok().filter(|v| !v.trim().is_empty()).map(|v| crate::runtimes::name(Some(&v)))).unwrap_or_else(|| rows[0].name.clone());
     let sel = rows.iter().position(|r| r.name == want).unwrap_or(0);
+    let lazy_order: Vec<String> = rows.iter().map(|r| r.name.clone()).collect();
     STATE.with(|s| *s.borrow_mut() = Some(State { all: rows.clone(), filter: 0, search: String::new(), rows, sel, hover: Hit::None, presets: Vec::new(), preset: 0, game: detect_game(), targets: Vec::new(), scroll: 0, row_h: ROW, view_h: 0, thumb_grab: None }));
 
     let class = wide("I95Picker");
@@ -2047,6 +2098,13 @@ pub fn pick() -> Option<Pick> {
     if hwnd.is_null() {
         return None;
     }
+    // Last runs and prerequisites load after the window shows, selected runtime first.
+    let mut order = lazy_order;
+    if sel < order.len() {
+        let first = order.remove(sel);
+        order.insert(0, first);
+    }
+    load_details(hwnd, order);
     create_advanced(hwnd, &memory);
     refill_presets(remembered_preset(&running()).or_else(|| get("preset")).as_deref());
     unsafe {
