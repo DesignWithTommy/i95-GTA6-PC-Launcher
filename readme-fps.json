@@ -533,9 +533,9 @@
  ],
  "vilocity": [
   "Frame rate (goal: 30 fps) | 🟡 25-33 fps at 1080p on an RTX 5080; lower where the town is busy",
-  "Frame rate while playing (typical) | 20.8 fps, 48 ms a frame",
-  "Best while playing | 23.3 fps",
-  "Last frame | 23.3 fps, 43 ms, 1458 draws, 1 dropped without a pipeline"
+  "Frame rate while playing (typical) | 2.2 fps, 460 ms a frame",
+  "Best while playing | 2.3 fps",
+  "Last frame | 2.2 fps, 458 ms, 4190 draws, 168 dropped without a pipeline"
  ],
  "vinividivici": [
   "> Current status: experimental. It reaches the game world and the player controls the character, at 6.2 to 6.7 frames a second in the first room on our machine (scripted sessions), with dips while a zone loads. See [Status](#status) for wha",
