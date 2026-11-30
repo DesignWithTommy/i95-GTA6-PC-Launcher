@@ -531,7 +531,7 @@ fn restart_launcher(exe: &Path, recovering: bool) -> std::io::Result<()> {
 
 /// The first `"key": "value"` in GitHub's JSON (no escapes in tags or asset URLs).
 fn json_str<'a>(json: &'a str, key: &str, from: usize) -> Option<(&'a str, usize)> {
-    let at = from + json[from..].find(&format!("\"{key}\""))?;
+    let at = from + json.get(from..)?.find(&format!("\"{key}\""))?;
     let rest = &json[at + key.len() + 2..];
     let open = rest.find('"')? + 1;
     let len = rest[open..].find('"')?;
@@ -638,4 +638,20 @@ fn install_release_from_zip(url: &str, version: (u32, u32, u32), exe: &Path, dir
     fs::rename(exe, exe.with_extension("exe.old")).map_err(|e| format!("moving the running exe aside: {e}"))?;
     fs::rename(staged, exe).map_err(|e| format!("activating the new exe: {e}"))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("read_catalog", |s| { let _ = read_catalog(s); });
+        crate::fuzz::check("version", |s| { let _ = version(s); });
+        crate::fuzz::check("json_str", |s| { for k in ["tag_name", "browser_download_url", ""] { for from in [0, 1, s.len() / 2, s.len()] { let _ = json_str(s, k, from); } } });
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn fuzz_catalog(s: &str) -> usize {
+    read_catalog(s).len()
 }

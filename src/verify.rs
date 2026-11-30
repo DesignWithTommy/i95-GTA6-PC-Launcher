@@ -423,3 +423,12 @@ pub fn print(dir: &Path, all: bool) -> Level {
     }
     rep.worst()
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("parse_manifest", |s| { let _ = parse_manifest(s); });
+    }
+}

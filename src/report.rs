@@ -220,3 +220,15 @@ pub fn open(runtime: &str, game: Option<&std::path::Path>) {
     println!("[report] opening a prefilled issue in the browser (nothing is sent until you submit it)");
     let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn();
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("scrub", |s| { let _ = scrub(s, &[(s, "X"), ("C:/Users", "%U%"), ("", "e")]); });
+        crate::fuzz::check("replace_ci", |s| { let _ = replace_ci(s, "é", "x"); let _ = replace_ci(s, "SS", "y"); let _ = replace_ci(s, s, "z"); });
+        crate::fuzz::check("percent_encode", |s| { let _ = percent_encode(s); });
+        crate::fuzz::check("parse_fps", |s| { let _ = parse_fps(s); });
+    }
+}

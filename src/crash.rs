@@ -198,3 +198,12 @@ mod tests {
         assert!(explain(&["INFO 30 fps".to_string()]).is_none());
     }
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("crash::field", |s| { let _ = field(s, "code"); let _ = field(s, s); let _ = code_name(s); let _ = plain(s); let _ = explain(&s.lines().map(String::from).collect::<Vec<_>>()); let _ = explain(&[s.to_string()]); });
+    }
+}

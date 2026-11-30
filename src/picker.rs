@@ -2120,3 +2120,12 @@ fn ago(when: &str) -> String {
         k => format!("{} years ago", k / 365).replace("1 years", "1 year"),
     }
 }
+
+#[cfg(test)]
+mod fuzz_tests {
+    use super::*;
+    #[test]
+    fn never_panics() {
+        crate::fuzz::check("resolve", |s| { let _ = game_folder(s); let _ = ago(s); });
+    }
+}
