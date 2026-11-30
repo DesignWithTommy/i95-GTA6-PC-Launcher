@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>VIctory-NVIDIA-RT posts test 13, Vilocity gives memory back</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#nvidiart-test-13-vilocity-gives-memory-back</link><guid isPermaLink="false">nvidiart-test-13-vilocity-gives-memory-back</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr keeps game time at real speed, Vilocity turns on HDR</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-real-speed-game-time-neo-pacing-vilocity-hdr</link><guid isPermaLink="false">el1xr-real-speed-game-time-neo-pacing-vilocity-hdr</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Runtimes
+
+El1xr stops slow motion below 15 fps by raising the title&#x27;s 1/15 s cap on a frame&#x27;s game-time step (VICTORY_SIM_MAX_STEP_MS, 100 in its launcher). VICTORY_SIM_TARGET_FPS keeps game time at real speed above 30 and scales the title&#x27;s frame-counted timeouts to match.
+VIctory-Neo adds a frame rate that follows what the scene holds (VICTORY_PACE=1), gives untouched memory back to Windows</description></item><item><title>VIctory-NVIDIA-RT posts test 13, Vilocity gives memory back</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#nvidiart-test-13-vilocity-gives-memory-back</link><guid isPermaLink="false">nvidiart-test-13-vilocity-gives-memory-back</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Runtimes
 
