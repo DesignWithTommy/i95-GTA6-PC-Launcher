@@ -98,6 +98,7 @@
   "shaders. They are off (VICTORYBVHBUILDER=1 turns them on: about 3 fps and a broken picture today). An",
   "Reported, not reproduced here: an all-white picture with only the HUD at 10 fps, and a bright white glare",
   "Frame rate: see above. The launcher's 40 and 60 fps settings tell the title to run faster; the layer does",
+  "Launcher: DLSS Balanced and a steady 30 fps by default (60 can be chosen: more frames in light scenes, uneven in busy ones);",
   "Launcher: a \"Cache folder\" row (the caches are several GB; VICTORYCACHEDIR), and the 40 and 60 fps",
   "and the frame rate matched the run without it (median 27.9 fps, Series S profile, DLSS Quality and Frame",
   "Memory leak in long play (reports: 5 fps after 10 minutes, lag and stuttering sound): the title leaves",
@@ -120,7 +121,7 @@
   "Median Base FPS (1080p, FG OFF) | 16.21 FPS | 17.41 FPS | 21.67 FPS (peak 22.8 FPS, +33.7%)",
   "Mean Base FPS (1080p, FG OFF) | 15.52 FPS | 17.49 FPS | 21.54 FPS (+38.8%)",
   "1080p Output FPS w/ FSR 3 FG 2x | ~32 FPS | ~35 FPS | ~43–48 FPS",
-  "Performance (10.0 pts) | 8.8 / 10.0 pts (88%) | 18.3 base FPS / 36–40 FPS FG 2x, avgdraws -34.3%, p99 69.3 ms; CPU prep (~29 ms) is the next bottleneck"
+  "Performance (10.0 pts) | 9.3 / 10.0 pts (93%) | Wave 1+2A (+34.6% heavy-driving FPS / +85.5% 10% lows, -30% copy-back), bcpack-v2 -54% world load (217s), live NVIDIA Reflex (On+Boost) + GPUROSKIP, #666, QueueMarks, TEXSPK=8, PASSESHOT=1"
  ],
  "ka1qux": [
   "Series X profile, ray tracing off | 95 ms | 10.5 fps",
