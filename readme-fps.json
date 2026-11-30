@@ -276,6 +276,7 @@
   "victory.exe play --series-s --fps 30 | the title's own frame rate",
   "cell at 17 to 19 frames a second.",
   "room is then lit as it should be, at 28 to 31 frames a second where the",
+  "Some interiors run at 6 to 12 frames a second: a bar in \"Welcome",
   "Rendered frames stop at 60 a second. The title steps its world at",
   "speed up to 60 rendered frames a second: the same loop of an idle",
   "animation took 7.43 s at 36.9 frames a second, 7.33 s at 30, and 6.07 s at",
