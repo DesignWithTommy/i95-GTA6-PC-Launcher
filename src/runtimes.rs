@@ -968,6 +968,20 @@ fn diag_build(name: &str, root: &Path, spec: &Spec, cmd: &[String], exe: &Path) 
     Some((line, to.clone(), to.join(rel)))
 }
 
+/// The launcher's log file, when its output goes to one (main.rs).
+pub static LOG: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// Keeps cargo's error lines (an `error` line and the few after it, up to 20
+/// lines in all) for the build-failed pop-up.
+fn keep_error_line(kept: &mut Vec<String>, line: &str) {
+    let l = line.trim_end();
+    let starts = l.starts_with("error") || l.contains("could not compile") || l.contains("LINK : fatal") || l.contains("fatal error");
+    let follows = kept.last().is_some_and(|_| l.starts_with(' ') || l.starts_with("-->") || l.starts_with('|') || l.starts_with('='));
+    if (starts || follows) && kept.len() < 20 {
+        kept.push(l.chars().take(200).collect());
+    }
+}
+
 /// Builds the tree when its exe is stale. I95_BUILD=0 never builds.
 fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>> {
     crate::fetch::ensure(name, &vendor().join(name), root, spec.str("upstream"))?;
@@ -1044,6 +1058,7 @@ fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>
     for (k, v) in spec.list("build_env").unwrap_or_default().iter().filter_map(|e| e.split_once('=')) {
         c.env(k.trim(), v.trim());
     }
+    let mut errors: Vec<String> = Vec::new();
     let status = hidden(&mut c).spawn().and_then(|mut child| {
         // cargo's "Building [..] N/M" (or a Python build's N/M) moves the
         // loader bar from 0.1 to 0.45.
@@ -1052,7 +1067,10 @@ fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>
                 println!("{l}");
             }
         }));
-        crate::progress::build_lines(child.stderr.take().unwrap(), &format!("Building {name}"), 0.1, 0.45, |l| eprintln!("{l}"));
+        crate::progress::build_lines(child.stderr.take().unwrap(), &format!("Building {name}"), 0.1, 0.45, |l| {
+            eprintln!("{l}");
+            keep_error_line(&mut errors, l);
+        });
         let _ = out.map(|t| t.join());
         child.wait()
     });
@@ -1060,7 +1078,11 @@ fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>
     unpatch(name, root, &applied);
     let status = status.map_err(|e| format!("runtime {name}: {}: {e}", cmd[0]))?;
     if !status.success() {
-        return Err(format!("runtime {name}: build failed ({status})").into());
+        // The pop-up carries cargo's own error and the log's path, so a
+        // report has the cause even when its log section is left empty.
+        let tail = if errors.is_empty() { String::new() } else { format!("\n\n{}", errors.join("\n")) };
+        let log = LOG.get().map(|p| format!("\n\nFull log: {}", p.display())).unwrap_or_default();
+        return Err(format!("runtime {name}: build failed ({status}){tail}{log}").into());
     }
     // Reverting the patches touched the sources: the exe stays the newer.
     if !(applied.is_empty() && kept.is_empty()) && let Ok(f) = fs::File::options().append(true).open(&exe) {

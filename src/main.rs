@@ -262,6 +262,9 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
             log = Some(path);
         }
     }
+    if let Some(p) = &log {
+        let _ = runtimes::LOG.set(p.clone());
+    }
     if runtime == runtimes::TUXBOX {
         return Err("i95-own was removed; pick another runtime".into());
     }
