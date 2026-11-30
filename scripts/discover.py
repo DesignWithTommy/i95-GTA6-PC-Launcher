@@ -65,6 +65,13 @@ if newex:
     with ex_file.open("a", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(newex) + "\n")
     excluded |= {l.split()[0] for l in newex}
+# A watched repo stays watched when it drops out of this run's search results
+# (each query returns only its 100 most recently updated): its last row is kept.
+if wl.exists():
+    for line in wl.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\| \[([^\]]+)\]\(https://github\.com/[^)]+\) \| (\d+) \| ([0-9-]+) \| (.*) \|$", line)
+        if m and m[1] not in found and m[1] not in known:
+            found[m[1]] = {"fullName": m[1], "stargazersCount": int(m[2]), "updatedAt": m[3], "description": m[4]}
 found = {n: r for n, r in found.items() if n not in excluded}
 rows = {}
 for n, r in found.items():

@@ -2,7 +2,7 @@
 
 Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage. Written by `scripts/discover.py` (run by the update loop); the shipped ones are in STANDINGS.md.
 
-## VIctory (143)
+## VIctory (181)
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
@@ -14,12 +14,19 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [darksidexc/dark-victory-rx6600-i714700kf-vi](https://github.com/darksidexc/dark-victory-rx6600-i714700kf-vi) | 59 | 2026-11-30 | dark vi victory fork |
 | [oberon-gg/miranda](https://github.com/oberon-gg/miranda) | 55 | 2026-11-30 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
 | [felicienradio/cold-project-vi](https://github.com/felicienradio/cold-project-vi) | 40 | 2026-11-30 | Cold Project VI : faire tourner un jeu Xbox Series sous Windows, avec un lanceur en Rust (fork de VIctory, GPL-3.0). Aucun fichier du jeu. |
+| [gamingcommunitycc/victory-tuff](https://github.com/gamingcommunitycc/victory-tuff) | 26 | 2026-11-30 | im trying |
 | [linox-idk/lnx-victory](https://github.com/linox-idk/lnx-victory) | 25 | 2026-11-30 | VIctory fork for 8 GB+ NVIDIA cards: 7-8 fps on an RTX 5060 Ti (Series S profile + FSR), lower VRAM use, shader fixes. Shader help wanted. No game files. |
 | [corgansm/victory-corgi](https://github.com/corgansm/victory-corgi) | 25 | 2026-11-29 | Work-in-progress fork of VIctory: getting an Xbox Series title to render and run on a Windows PC. No game files. |
+| [snre-fluar/victory-rtx3050-laptop](https://github.com/snre-fluar/victory-rtx3050-laptop) | 21 | 2026-11-29 |  |
 | [didgori-1121/victory-lite](https://github.com/didgori-1121/victory-lite) | 21 | 2026-11-30 | VIctory fork for low-memory PCs: Xbox Series compatibility layer on Windows, tuned for 16 GB RAM and 6 GB NVIDIA cards (RTX 2060). GTA VI from your own copy, 10 |
+| [real69xaros/victory-lowend-guide](https://github.com/real69xaros/victory-lowend-guide) | 19 | 2026-11-30 | VIctory (GTA VI Xbox Series on PC) tuned for a 4 GB laptop: full source, measured results, settings by VRAM, test scripts |
+| [dathinel/victory-4gb](https://github.com/dathinel/victory-4gb) | 16 | 2026-11-30 | VIctory on a 4 GB laptop card: an Xbox Series (Scarlett) GDK compatibility layer for Windows with an RDNA2 shader recompiler, tuned and measured on an RTX 3050 |
 | [imtaneax/victory-rtx3050-4gb](https://github.com/imtaneax/victory-rtx3050-4gb) | 13 | 2026-11-30 | VIctory fork tuned and measured on an RTX 3050 Laptop 4 GB / i5-12450H / 16 GB RAM. No game files. |
+| [oakboat/gta6master](https://github.com/oakboat/gta6master) | 12 | 2026-11-30 | Open-source GTA VI single-player trainer for Windows x64 with player controls and Lua 5.4 scripting. Supports VIctory with Scarlett 1.0.2.1. |
+| [kalinizer/victory-polaris](https://github.com/kalinizer/victory-polaris) | 11 | 2026-11-29 | GTA VI Xbox emulator patches for AMD Polaris (RX 560 XT / GCN 4): mesh emulation, GFX10 shader translation, PresentX compositing, memory fixes. Source only - no |
 | [samrat200626755/avatarmanz](https://github.com/samrat200626755/avatarmanz) | 10 | 2026-11-26 | VIctory (Xbox Series compatibility layer) tuned for AMD RX 7900 XTX: faster preparing, texture read-back, findings. No game files. |
 | [luiksksk/public-changes-dedsec](https://github.com/luiksksk/public-changes-dedsec) | 9 | 2026-11-30 | Compilação e execução do VIctory no Windows com ajustes para a RTX 3060 de 12 GB. Scripts e patches em código-fonte. |
+| [nitricaciddev/victory-omega-fork](https://github.com/nitricaciddev/victory-omega-fork) | 8 | 2026-11-28 | An attempt at running GTA VI on PC |
 | [elaboratecl/victory-amd-4k](https://github.com/elaboratecl/victory-amd-4k) | 8 | 2026-11-30 | Community fork of Marvisak/VIctory focused on Native 4K Xbox Series X execution on AMD RDNA2 + 16 GB RAM (Ports 1+2+5+6+7, AVX2 sync, Enhanced Barriers, Mouse C |
 | [sagouindupm/mandy](https://github.com/sagouindupm/mandy) | 7 | 2026-11-29 | Sagouindupm / VIctory S: our build of the Xbox Series title for small PCs, using code from several VIctory-family builds. No game files. |
 | [ajamix/victory-rdna1](https://github.com/ajamix/victory-rdna1) | 7 | 2026-11-30 | VIctory fork tuned for the AMD RX 5700 XT (RDNA1) |
@@ -29,14 +36,17 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [caionickpi/kaynvi-fork-gta6](https://github.com/caionickpi/kaynvi-fork-gta6) | 5 | 2026-11-30 | KaynVI-Fork-GTA6: VIctory fork tuned for mid-range PCs up to 8GB VRAM (RX 7600 / RTX 4060) |
 | [rezongithub/victory-lap](https://github.com/rezongithub/victory-lap) | 4 | 2026-11-30 | VIctory fork: runs an Xbox Series title on Windows through a D3D12 compatibility layer (Rust). Tuned for NVIDIA RTX and Windows 10: 24 fps rendered on an RTX 50 |
 | [kcdev1/victory-linux-native](https://github.com/kcdev1/victory-linux-native) | 3 | 2026-11-30 | VIctory fork that runs the Xbox Series build of the title natively on Linux (own PE loader, native vkd3d-proton, bubblewrap sandbox). Work in progress; no game  |
+| [hypelobbieshd/vicelite](https://github.com/hypelobbieshd/vicelite) | 3 | 2026-11-29 | Vice Lite: a PC port layer for low-end PCs (tuned on an i5-11400F + RTX 3060), built on VIctory. FSR 3 upscaling and frame generation, lean memory. No game file |
 | [fcompanies/victory-linux-rdna4](https://github.com/fcompanies/victory-linux-rdna4) | 3 | 2026-11-30 | VIctory fork tuned for Linux/Proton on AMD RDNA 4 GPUs (no game files) |
 | [fasolka092/victory-best](https://github.com/fasolka092/victory-best) | 3 | 2026-11-28 |  |
 | [ezbydev/victory-amd](https://github.com/ezbydev/victory-amd) | 3 | 2026-11-25 | Experimental Xbox Series compatibility layer for Windows, tuned for AMD Radeon (RDNA). Fork of VIctory. No game files. |
+| [bybogdy/victory-bogdy](https://github.com/bybogdy/victory-bogdy) | 3 | 2026-11-30 | VIctory Bogdy: experimental AMD compatibility project with tested performance policies. No verified playable build yet. |
 | [backseatdrivers-unbound/victory-amd-rt](https://github.com/backseatdrivers-unbound/victory-amd-rt) | 3 | 2026-11-30 | VIctory NVIDIA fork + AMD work: the title's own ray tracing on an RX 9070 XT (RDNA 4). Source, settings and findings; research tree, no executables, no game fil |
 | [andrewdileo/victory-dileo](https://github.com/andrewdileo/victory-dileo) | 3 | 2026-11-26 | VIctory (Xbox Series compatibility layer) tuned for RTX 5090 / NVIDIA. No game files. |
 | [xyqc/xyvi](https://github.com/xyqc/xyvi) | 2 | 2026-11-30 | VIctory on NVIDIA - the RTX 3060 laptop build line: the compatibility layer that runs the Xbox Series title natively on Windows, measured and tuned on a 6 GB ca |
 | [xlunardeveloper/victory-amd](https://github.com/xlunardeveloper/victory-amd) | 2 | 2026-11-30 | Source-only AMD compatibility layer: a union of the best community VIctory builds, with RDNA corrections and DualSense USB/Bluetooth input. |
 | [theshinyend/victory-3080](https://github.com/theshinyend/victory-3080) | 2 | 2026-11-28 | VIctory fork and measurement notes from an RTX 3080 10 GB |
+| [tabahianand/og_neo3060ti](https://github.com/tabahianand/og_neo3060ti) | 2 | 2026-11-29 | RTX 3060 Ti 8GB & hybrid-CPU tuned build of VIctory-Neo (D3D12 compatibility layer with adaptive 8GB VRAM mip-budgeting, DLSS K + FSR 3). No game files included |
 | [starsix55/rustory-vi](https://github.com/starsix55/rustory-vi) | 2 | 2026-11-29 | Native Apple Silicon runtime for VIctory: Rust + Metal, no Wine. Unofficial community build, no game files. |
 | [pedronunes11/victory-neymar](https://github.com/pedronunes11/victory-neymar) | 2 | 2026-11-26 | VIctory fork: Xbox Series compatibility layer on Windows (private test build; no game files) |
 | [maxawer/victory-merged-amd](https://github.com/maxawer/victory-merged-amd) | 2 | 2026-11-28 | Optimized VIctory fork for AMD Radeon (RX 9070 XT): Xbox Series title natively on Windows, working ray tracing (RT on RDNA4), SteamVR first-person VR mod, mouse |
@@ -54,21 +64,27 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [skbenni/victory-amd-but-better](https://github.com/skbenni/victory-amd-but-better) | 1 | 2026-11-27 | Trying to run gta6 smooooooth on AMD Hardware |
 | [shrayank007/ambrosia-project](https://github.com/shrayank007/ambrosia-project) | 1 | 2026-11-25 | Ambrosia is an experimental compatibility-layer research project for running a user-owned Xbox Series title on Windows, with a reproducible Victory menu/loading |
 | [rhythmhere/rhythm-vi](https://github.com/rhythmhere/rhythm-vi) | 1 | 2026-11-27 | Xbox Series compatibility layer for Windows tuned for NVIDIA RTX 4050 (6 GB VRAM) & 16 GB RAM — combining VIctory-Belobug-AMD, ScarlettPort, NO_ROVS, WIDE shade |
+| [puppyonline/pawvi](https://github.com/puppyonline/pawvi) | 1 | 2026-11-30 | Personal fork of the VIctory Xbox Series emulator: GTA VI on Linux/Proton at console fidelity (ray tracing on) on an RTX 3060. README only for now. |
 | [novaprod/victory-midrange-lab](https://github.com/novaprod/victory-midrange-lab) | 1 | 2026-11-29 | Measured A/B results, harness and patches for VIctory (GTA VI Xbox build on PC) on a mid-range RTX 5050 Laptop 8 GB. No game files. |
 | [noppes-vic/victory-amd-9070xtrt-old](https://github.com/noppes-vic/victory-amd-9070xtrt-old) | 1 | 2026-11-28 | Moved: see noppes-vic/victory-amd-9070XTRT (a fork of eikkapine/victory-amd) |
 | [mrvdkpro/victory-nativert](https://github.com/mrvdkpro/victory-nativert) | 1 | 2026-11-30 | VIctory fork that keeps the title's ray tracing: built and traced natively on the PC's card. No game files included. |
 | [mokkymiah/victory-3070-zen2](https://github.com/mokkymiah/victory-3070-zen2) | 1 | 2026-11-30 | VIctory (Xbox Series compatibility layer for GTA VI on Windows) tuned for low-VRAM cards: Series S at 1920x1080 on an RTX 3070 8 GB, NVIDIA view-heap fix, cache |
+| [moisessalescarvalho123456-create/moisesvi](https://github.com/moisessalescarvalho123456-create/moisesvi) | 1 | 2026-11-29 | MoisesVI: 8GB GPU VRAM-Guard Auto-Optimizer + Autonomous BotAutoTuner for VIctory (GPL-3.0) |
 | [linksoceancat/victory-5060-setup](https://github.com/linksoceancat/victory-5060-setup) | 1 | 2026-11-29 | VIctory (Xbox Series compatibility layer) on an 8 GB NVIDIA card: the configuration that runs, and the three faults behind it |
 | [krighz/krighz_nvidia](https://github.com/krighz/krighz_nvidia) | 1 | 2026-11-28 | NVIDIA-optimized VIctory fork: CoD-style bounded LRU VRAM cache, 4-slot pipelined async Copy Queue, 12ms sync staging + mip-tail-first, and PRs #1358/#1373/#139 |
 | [ihlamur123/victory-rdna4-9070xt](https://github.com/ihlamur123/victory-rdna4-9070xt) | 1 | 2026-11-27 | Source-only VIctory fork tuned for AMD RX 9070 XT (RDNA4). Bring your own game files. AI-assisted build notes. |
+| [harkinter/arrow-of-victory](https://github.com/harkinter/arrow-of-victory) | 1 | 2026-11-30 | Turn-based RPG made with Unity for the "Introduction to Game Development" course |
+| [gabrielmaialva33/victory-proton](https://github.com/gabrielmaialva33/victory-proton) | 1 | 2026-11-29 | Run an Xbox Series X/S title's own x86-64 executable natively on Linux (Proton + vkd3d-proton) and Windows: no CPU emulation, console APIs reimplemented, RDNA2 |
 | [foggysky222/victory-cookie](https://github.com/foggysky222/victory-cookie) | 1 | 2026-11-26 | VIctory for Linux: Xbox Series compatibility layer under Proton on AMD. 79 ms/frame on a moving route, 104 ms with native hardware ray tracing (RX 7800 XT). Bri |
 | [flipflapov/victory_upifork](https://github.com/flipflapov/victory_upifork) | 1 | 2026-11-26 |  |
 | [federico-galan/victory-amd](https://github.com/federico-galan/victory-amd) | 1 | 2026-11-25 |  |
 | [djordjefilipovic21/victory-linux](https://github.com/djordjefilipovic21/victory-linux) | 1 | 2026-11-27 | VIctory (Marvisak/VIctory, GPL-3.0) local Linux/Proton test branches: RADV + vkd3d-proton fixes and PR stacks |
+| [commitsfelonies/victory-rtx4060-8gb](https://github.com/commitsfelonies/victory-rtx4060-8gb) | 1 | 2026-11-30 | Experimental VIctory NVIDIA fork for RTX 4060 Laptop GPUs with 8 GB VRAM, focused on VRAM headroom and stability. |
 | [brayanofficiel/victory-linux](https://github.com/brayanofficiel/victory-linux) | 1 | 2026-11-27 | VIctory on Linux: runs under Proton (vkd3d-proton, DXVK) with the Wine fixes it needs. ./run.sh /path/to/game |
 | [bappo-bot/sawgrass-victory-amd](https://github.com/bappo-bot/sawgrass-victory-amd) | 1 | 2026-11-30 | Xbox Series compatibility layer for Windows (fork of VIctory), tuned for AMD RDNA2. 30+ fps rendered on a Radeon RX 6800. |
 | [babbaragga/brazilian-smoking-snake](https://github.com/babbaragga/brazilian-smoking-snake) | 1 | 2026-11-30 | Independent VIctory fork for Windows/NVIDIA. We have run out of dedicated compute for further testing. Optional crypto donations help us keep developing, benchm |
 | [alimuzhiru/momsbisburi](https://github.com/alimuzhiru/momsbisburi) | 1 | 2026-11-30 | VIctory fork work: frame-rate and shader fixes |
+| [zhaibingye/victory-aispeede](https://github.com/zhaibingye/victory-aispeede) | 0 | 2026-11-25 |  |
 | [zetsukae/northstar](https://github.com/zetsukae/northstar) | 0 | 2026-11-30 | Northstar: (Xbox Series) on Windows, based on VIctory-Belobug-AMD (a-publier). GPL-3.0. |
 | [zboris1992-creator/lockwood](https://github.com/zboris1992-creator/lockwood) | 0 | 2026-11-26 | Fork of Victory cool fox |
 | [yukaichao-ai/victory-amd-max-395](https://github.com/yukaichao-ai/victory-amd-max-395) | 0 | 2026-11-27 |  |
@@ -79,6 +95,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [vongikkingen/gta6-linux-victory](https://github.com/vongikkingen/gta6-linux-victory) | 0 | 2026-11-25 | Moved to vongikkingen/victory-linux (archived). |
 | [viyourmom/victory-linux-unified-nvidia](https://github.com/viyourmom/victory-linux-unified-nvidia) | 0 | 2026-11-25 | VICTORY BUILD FOR NVIDIA CARDS 8GB LINUX |
 | [viyourmom/victory-8gb-linux-lowram](https://github.com/viyourmom/victory-8gb-linux-lowram) | 0 | 2026-11-26 | VIctory (GTA VI) on Linux/Proton for NVIDIA 8 GB: 1080p profile, DXC clamp and shader fixes, ready-to-run scripts |
+| [vfacure/cnc3-kw_bypassglobalconquest](https://github.com/vfacure/cnc3-kw_bypassglobalconquest) | 0 | 2026-11-30 | Stuck in a Global Conquest battle you can't finish? A VICTORY button for C&C 3: Kane's Wrath, right above SURRENDER. |
 | [vapg2015/tta-tony-theft-auto-nvidia](https://github.com/vapg2015/tta-tony-theft-auto-nvidia) | 0 | 2026-11-28 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
 | [theinfamous404/victory-7900xtx](https://github.com/theinfamous404/victory-7900xtx) | 0 | 2026-11-27 | VIctory (Xbox Series compatibility layer) tuned for AMD RX 7900 XTX: faster preparing, texture read-back, findings. No game files. |
 | [superboynick/victory-32lane](https://github.com/superboynick/victory-32lane) | 0 | 2026-11-26 | VIctory (Xbox Series compatibility layer) for 32-lane NVIDIA hosts: shader validation fixes, wave narrowing, capture and stall diagnostics. No game files. |
@@ -92,12 +109,17 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [shiroezero/victory-hybrid](https://github.com/shiroezero/victory-hybrid) | 0 | 2026-11-28 |  |
 | [rufss14/victory-arch](https://github.com/rufss14/victory-arch) | 0 | 2026-11-29 | Linux (Wine + vkd3d-proton) fork of the VIctory Xbox Series compatibility layer. No game files included. |
 | [realazemed/victory-linux-proton](https://github.com/realazemed/victory-linux-proton) | 0 | 2026-11-25 | Linux/Proton optimized VIctory fork (fork-proton) |
+| [razorvog27-cloud/victory-neo-repack](https://github.com/razorvog27-cloud/victory-neo-repack) | 0 | 2026-11-30 |  |
 | [raptorbk45/victory-linux](https://github.com/raptorbk45/victory-linux) | 0 | 2026-11-27 |  |
+| [ranystudio/victorychessclub.lk](https://github.com/ranystudio/victorychessclub.lk) | 0 | 2026-11-26 |  |
+| [ragesband1/november-30-2026-survey-gate-to-respondents-history-victory-successful](https://github.com/ragesband1/november-30-2026-survey-gate-to-respondents-history-victory-successful) | 0 | 2026-11-30 |  |
 | [q2662719115/victory-amd](https://github.com/q2662719115/victory-amd) | 0 | 2026-11-28 |  |
+| [privacydied/vipry](https://github.com/privacydied/vipry) | 0 | 2026-11-27 | VIPRY: VIctory NVIDIA community merge (Proton/Linux tuning) |
 | [peppoxofficialchannel-oss/victory-mot](https://github.com/peppoxofficialchannel-oss/victory-mot) | 0 | 2026-11-26 | Xbox Series compatibility layer for Windows (a VIctory fork): a colour pass, a crash reporter, write-watch fixes. No game files. |
 | [parjoac/victory-sley-fork](https://github.com/parjoac/victory-sley-fork) | 0 | 2026-11-27 | VIctory fork for NVIDIA PC FSR 3.1 upscaler, card-side buffer compares, borderless full screen, live ambient light tuning. |
 | [oliking800/victory-memory-stack-patcher](https://github.com/oliking800/victory-memory-stack-patcher) | 0 | 2026-11-27 | Standalone patcher for skornuta/victory-memory-stack on VIctory forks |
 | [notyournick/polskagurom](https://github.com/notyournick/polskagurom) | 0 | 2026-11-27 | NVIDIA RTX-focused VIctory fork (DirectX 12 / DXIL / Wave32 / DXR 1.1 / ReBAR / 16 GB VRAM & 32 GB RAM residency) |
+| [nektoqqw/victory-optimized](https://github.com/nektoqqw/victory-optimized) | 0 | 2026-11-30 |  |
 | [musabshahab/g7dev](https://github.com/musabshahab/g7dev) | 0 | 2026-11-29 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
 | [moonyueya/victory-kira](https://github.com/moonyueya/victory-kira) | 0 | 2026-11-26 | VIctory fork for NVIDIA RTX 3080 10 GB: upstream NVIDIA PRs, fixes and measurements. Work in progress, no game files. |
 | [mj26gaming/victory-rdna4-linux-rt-mj26](https://github.com/mj26gaming/victory-rdna4-linux-rt-mj26) | 0 | 2026-11-29 | VIctory fork on Linux / AMD RDNA4 (Proton, vkd3d-proton, RADV): ray-tracing and submission work |
@@ -106,12 +128,18 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [maxayalacz/victory](https://github.com/maxayalacz/victory) | 0 | 2026-11-30 |  |
 | [mauri9911/blacksi-port](https://github.com/mauri9911/blacksi-port) | 0 | 2026-11-27 | Secret Americas / Blacksi Port — Optimized NVIDIA RTX VIctory fork with DLSS/Frame Gen, Windows 10 Agility SDK, Resizable BAR zero-copy, and frametime fixes. |
 | [matyasekk26222/victory-amd-mat](https://github.com/matyasekk26222/victory-amd-mat) | 0 | 2026-11-29 | Experimental AMD RDNA4 compatibility-layer package based on Belobug's port. 1080p profile, English documentation, known rendering issues disclosed. |
+| [luxuryig/victory-luxury](https://github.com/luxuryig/victory-luxury) | 0 | 2026-11-30 | Smooth, low-lag VIctory built on your own PC with one double-click: detects your GPU, multi frame generation up to 6X, no slow motion, fewer freezes. |
+| [lucaseddd/victory-plus](https://github.com/lucaseddd/victory-plus) | 0 | 2026-11-29 | Run VI on a low-end PC: VIctory guide, tuned profile and PC-style keyboard/mouse for 6 GB VRAM GPUs (RTX 3060 Laptop). Measured, open, community-driven. |
+| [louddifference/victory-loud-3070](https://github.com/louddifference/victory-loud-3070) | 0 | 2026-11-30 |  |
 | [lopesdevi/victory-dedsec-gta](https://github.com/lopesdevi/victory-dedsec-gta) | 0 | 2026-11-25 | A Rust compatibility layer that runs an Xbox Series title on Windows (Direct3D 12): loader, runtime, GFX10-to-DXIL shader translator. Based on VIctory. GPL-3.0- |
 | [lidrial/victory-lite-dlss](https://github.com/lidrial/victory-lite-dlss) | 0 | 2026-11-30 | VIctory-LITE with NVIDIA DLSS + Frame Generation, an F1 settings menu and DualSense input (no game files) |
 | [konstantinpopov89/victory-park-pulse](https://github.com/konstantinpopov89/victory-park-pulse) | 0 | 2026-11-12 | Оперативный дашборд Парка Победы в Ереване |
+| [klosop/clutch-duck-and-buckshot](https://github.com/klosop/clutch-duck-and-buckshot) | 0 | 2026-11-30 | Clutch, Duck, and Buckshot your way to victory! |
 | [kennydevxx/victory-xeon-nvidia-lowram](https://github.com/kennydevxx/victory-xeon-nvidia-lowram) | 0 | 2026-11-28 | VIctory fork optimized for Intel Xeon (non-Zen2), NVIDIA 12GB VRAM GPUs, and Low-RAM (16-24GB) systems: stageless VRAM, native clzero binary patching, and paral |
+| [kalimbamusic/victory](https://github.com/kalimbamusic/victory) | 0 | 2026-11-30 |  |
 | [kalijerry/victory-native](https://github.com/kalijerry/victory-native) | 0 | 2026-11-26 | Victory Native: translate, don't fake. A PC-native port runtime for an Xbox Series title (fork of VIctory-7900XTX at 2de9980). Faithful picture first; community |
 | [jussisma/victory-metal](https://github.com/jussisma/victory-metal) | 0 | 2026-11-26 | Experimental native Apple Metal backend for VIctory (Xbox Series X/S on Apple Silicon — zero-copy unified memory & path to a Wine-free macOS host) |
+| [johnabrea/ftwin](https://github.com/johnabrea/ftwin) | 0 | 2026-11-30 | FTwin: HotScarlett/VIctory fork tuned for NVIDIA RTX + DLSS frame generation. No game files included. |
 | [jmaurif01-cell/deje](https://github.com/jmaurif01-cell/deje) | 0 | 2026-11-30 | A custom fork of VIctory Nvidia |
 | [jesper-andersson/victory-8gb-30fps](https://github.com/jesper-andersson/victory-8gb-30fps) | 0 | 2026-11-28 | Run an Xbox Series title on Windows, tuned for 8 GB NVIDIA + 32 GB RAM PCs. Goal: 30 fps (now ~11-14). No game files. |
 | [jackdaxter321/victory-daxter-amd](https://github.com/jackdaxter321/victory-daxter-amd) | 0 | 2026-11-29 | VIctory fork targeting AMD GPUs (RX 7900 XTX) - stable 30fps+ without ray tracing, then as high a frame rate as the PC allows |
@@ -120,27 +148,37 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [insenzaboor/victory-rtx3060](https://github.com/insenzaboor/victory-rtx3060) | 0 | 2026-11-26 | Xbox Series compatibility layer (VIctory fork) tuned for NVIDIA RTX 3060 / 32 GB RAM. Measured run by run. No game files. |
 | [imxandyy/victory-usable](https://github.com/imxandyy/victory-usable) | 0 | 2026-11-30 |  |
 | [ifrosty-tech/victory16r16vr](https://github.com/ifrosty-tech/victory16r16vr) | 0 | 2026-11-30 | VIctory on 16 GB of RAM and 16 GB of VRAM: a fork of the VIctory compatibility layer that runs an Xbox Series title natively on Windows by porting its renderer, |
+| [hicliff/nelson-sails-to-victory](https://github.com/hicliff/nelson-sails-to-victory) | 0 | 2026-11-30 | A game about Nelson and sailing ships |
 | [foxhelperfriend/victory-fox](https://github.com/foxhelperfriend/victory-fox) | 0 | 2026-11-30 | Modified VIctory, implements good PRs (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 20-35 fps on an RTX 4 |
+| [feralind/victory](https://github.com/feralind/victory) | 0 | 2026-11-30 |  |
 | [felledsequoia/vipry](https://github.com/felledsequoia/vipry) | 0 | 2026-11-27 | VIPRY: VIctory NVIDIA community merge (Proton/Linux tuning) |
+| [fabriziodee/3r1-native-metal](https://github.com/fabriziodee/3r1-native-metal) | 0 | 2026-11-30 | Experimental native ARM64 Metal graphics backend for Apple Silicon and VIctory |
+| [eleshvaishnav/vine](https://github.com/eleshvaishnav/vine) | 0 | 2026-11-30 | Rust host GPU backend abstraction traits for VIctory-macOS (Direct3D 12 to Apple Silicon Metal) |
 | [edersonmartinsv/gta](https://github.com/edersonmartinsv/gta) | 0 | 2026-11-25 | VIctory (Xbox Series compatibility layer) tuned for AMD RX 7900 XTX: faster preparing, texture read-back, findings. No game files. |
 | [edckis/viopus](https://github.com/edckis/viopus) | 0 | 2026-11-27 | VIctory tuned and fixed for all AMD setup: runs the Xbox Series title from your own files. Built on Marvisak/VIctory and its forks; everyone is credited in the  |
 | [dng-nguyn/vlctory-lowend-nvidia](https://github.com/dng-nguyn/vlctory-lowend-nvidia) | 0 | 2026-11-30 | VIctory (GPL-3.0) fork: RTX 2060 6 GB + i3 12100f + 32GB DDR4 No game files. |
 | [deynesdev/victory-linux-rtx4050](https://github.com/deynesdev/victory-linux-rtx4050) | 0 | 2026-11-26 | VIctory on Linux (Wine + vkd3d-proton new structurizer) for 6 GB RTX 4050: GTA VI 3D world notes & progress |
 | [devmau5x/victory-rdna2-6950xt](https://github.com/devmau5x/victory-rdna2-6950xt) | 0 | 2026-11-28 | Based on MTrv0/VIctory-AMD-UM adapted to RDNA2 reaching 23 to 27fps with Series S profile no RT |
 | [devlazo/victory-linux](https://github.com/devlazo/victory-linux) | 0 | 2026-11-29 | Linux-only (Proton/Lutris, AMD RADV) build of the VIctory D3D12 layer, with descriptor-slot and Wine fixes |
+| [destr0yeer/victory-rd-public](https://github.com/destr0yeer/victory-rd-public) | 0 | 2026-11-30 | VIctory-RD experimental Windows x64 compatibility layer and graphics research |
 | [desantacmon/desanta-vi](https://github.com/desantacmon/desanta-vi) | 0 | 2026-11-27 | Desanta-VI: a VIctory fork tuned and fixed for a 16 GB PC with an RTX 3060, ~10 fps (self-measured). No game files. |
+| [deeppatel4227-cmd/tatiya-victory](https://github.com/deeppatel4227-cmd/tatiya-victory) | 0 | 2026-11-30 | test |
 | [danosovsky/miranda](https://github.com/danosovsky/miranda) | 0 | 2026-11-30 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
 | [d1reevo/zhenek](https://github.com/d1reevo/zhenek) | 0 | 2026-11-27 | zhenek — Xbox Series to Windows D3D12 compatibility layer (VIctory fork) tuned for 8 GB RTX 60/70 GPUs |
 | [cyphco/victory-rtx3090](https://github.com/cyphco/victory-rtx3090) | 0 | 2026-11-28 | VIctory NVIDIA RTX 3090 combined fork: hardware DXR 1.1 RayQuery, RAGE BVH vertex/meshlet decoders, CPU & streaming optimizations |
 | [cybertat1on/victory-cyb3r](https://github.com/cybertat1on/victory-cyb3r) | 0 | 2026-11-28 | A source-only VIctory fork with a Full HD profile, keyboard and mouse controls, and offline shader warm-up. |
+| [cr92012/victory-polaris-gta-vi](https://github.com/cr92012/victory-polaris-gta-vi) | 0 | 2026-11-30 |  |
+| [cr92012/victory-polaris-gta-6](https://github.com/cr92012/victory-polaris-gta-6) | 0 | 2026-11-30 |  |
 | [corgansm/corgi-victorygta6](https://github.com/corgansm/corgi-victorygta6) | 0 | 2026-11-24 |  |
 | [claude-enjoyer-6205/claude-enjoyer-6205-victory](https://github.com/claude-enjoyer-6205/claude-enjoyer-6205-victory) | 0 | 2026-11-28 | VIctory fork for AMD on Linux/Proton: night sky, direct FSR 3.1 frame generation with steady pacing, unified-memory APU work. Bring your own dump. |
 | [ciomg/slaktarnvi](https://github.com/ciomg/slaktarnvi) | 0 | 2026-11-27 | Valhalla, by Slaktarn: an Xbox Series compatibility layer (VIctory fork) for Linux under Proton, tuned for AMD RX 9070 XT. No game files. |
+| [chrislie7/victory-fur](https://github.com/chrislie7/victory-fur) | 0 | 2026-11-30 |  |
 | [chiefchriss/hotscarlett](https://github.com/chiefchriss/hotscarlett) | 0 | 2026-11-29 | HotScarlett: Xbox Series compatibility layer on Windows (built on VIctory) |
 | [carlosb456/victory-amd](https://github.com/carlosb456/victory-amd) | 0 | 2026-11-27 | VIctory-AMD - Collaborative AI-optimized Xbox Series X/S compatibility layer (based on Belobug/VIctory-Belobug-AMD) |
 | [buzin3ssman/victory-findings](https://github.com/buzin3ssman/victory-findings) | 0 | 2026-11-30 | Measurements, fixes and research leads from tuning VIctory |
 | [bbing13/yibingyue](https://github.com/bbing13/yibingyue) | 0 | 2026-11-27 | VIctory fork for Windows 10 and GPUs without mesh shaders: app-local Agility SDK (SM 6.6) plus a mesh→compute fallback. Menus run at 30 fps; the world's first f |
 | [axizdesign/axiz-victory-next](https://github.com/axizdesign/axiz-victory-next) | 0 | 2026-11-27 | Independent GPL-3.0-or-later Cool Fox-based compatibility runtime |
+| [avivoron/victory-gt](https://github.com/avivoron/victory-gt) | 0 | 2026-11-12 |  |
 | [arthurmartinssw/vix-dev](https://github.com/arthurmartinssw/vix-dev) | 0 | 2026-11-30 | A VIctory-based port (NVIDIA/AMD) tuned from AMD GPU's and modest PCs |
 | [aoody743/victory-7900xtx-backup](https://github.com/aoody743/victory-7900xtx-backup) | 0 | 2026-11-26 | Goal: an Xbox Series title (your own dump) at a stable 30+ fps on PC without ray tracing, then higher. Porting, not emulating: renderer patches + ahead-of-time  |
 | [aolosplus/v.i-o1c](https://github.com/aolosplus/v.i-o1c) | 0 | 2026-11-30 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
@@ -150,7 +188,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [alazuriel/umbra](https://github.com/alazuriel/umbra) | 0 | 2026-11-25 | Source-only Windows x64 Xbox Series compatibility layer based on VIctory. |
 | [4ledmt/victory-hydra](https://github.com/4ledmt/victory-hydra) | 0 | 2026-11-27 | Xbox Series compatibility layer for NVIDIA 8 GB cards, built on the NVIDIA megafork (VIctory family). GPL-3.0. No game files. |
 
-## VIctory-NVIDIA (87)
+## VIctory-NVIDIA (92)
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
@@ -160,6 +198,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [azterisx/victory-nvidia-azter](https://github.com/azterisx/victory-nvidia-azter) | 8 | 2026-11-30 | Fork of trustno1-coder/VIctory-NVIDIA — Adds some fixes for real FPS gain, especially for 8 GB VRAM. |
 | [suluojin-ui/victory-nvidia-zh_menu](https://github.com/suluojin-ui/victory-nvidia-zh_menu) | 6 | 2026-11-29 | 基于 VIctory-NVIDIA 的 F1 设置菜单汉化分支（zh-menu）。改动仅限菜单文案与 16x16 点阵字模，渲染/模拟/帧生成逻辑未动。建议先升级到最新 NVIDIA 驱动再预热：换驱动会让预热缓存失效。 |
 | [frozenguy7/victory-razda-nv](https://github.com/frozenguy7/victory-razda-nv) | 6 | 2026-11-29 | VIctory / RAZDA4A XEN fork for AMD RDNA 4 (RX 9070 XT): RDNA 4 compiler-crash and residency fixes, ports from VIctory-NVIDIA and VIctory-RDNA. GPL-3.0. |
+| [toxicviruzx/victory-nvidia_dxr_attempt](https://github.com/toxicviruzx/victory-nvidia_dxr_attempt) | 4 | 2026-11-30 |  |
 | [ajcorrea/victory-nvidia](https://github.com/ajcorrea/victory-nvidia) | 4 | 2026-11-29 |  |
 | [mrp1no/victory-3060](https://github.com/mrp1no/victory-3060) | 3 | 2026-11-30 | Fork of VIctory-NVIDIA that optimizes GTA VI (Xbox Series build) for less powerful PCs: CPUs and GPUs that are not the latest generation. Reference: RTX 3060 12 |
 | [djesseazy/victory-intel](https://github.com/djesseazy/victory-intel) | 3 | 2026-11-30 | Victory-NVIDIA port made to run on Intel ARC middle range machines. |
@@ -170,6 +209,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [rodriguerra/victory-nvidia-br](https://github.com/rodriguerra/victory-nvidia-br) | 2 | 2026-11-29 |  |
 | [igvcc/victory-ig](https://github.com/igvcc/victory-ig) | 2 | 2026-11-28 | VIctory-NVIDIA-RT fork tuned and measured on a Ryzen 9 5900X + RTX 3070 |
 | [dudedicosta/vicec-tay](https://github.com/dudedicosta/vicec-tay) | 2 | 2026-11-29 | VIctory-NVIDIA on a 16 GB RAM / RTX 5060 Laptop 8 GB: steady 15 fps in the world (capped), cutscenes slow, a memory guard. Fork of trustno1-coder/VIctory-NVIDIA |
+| [victorynvidia/victory-nvidia](https://github.com/victorynvidia/victory-nvidia) | 1 | 2026-11-28 | victory-nvidia adapts the VIctory compatibility layer for GeForce RTX GPUs with NVIDIA Streamline DLSS upscaling, multi-frame generation, NaN scrubbing, and 8GB |
 | [victory-linux/victory-nvidia](https://github.com/victory-linux/victory-nvidia) | 1 | 2026-11-30 | VIctory on Linux under Proton for NVIDIA RTX cards: performance tests, self-managed by an AI agent |
 | [trustno1-code/victory-nvidia](https://github.com/trustno1-code/victory-nvidia) | 1 | 2026-11-29 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
 | [thevynex/victory-amd-optimized](https://github.com/thevynex/victory-amd-optimized) | 1 | 2026-11-29 | VIctory-Belobug-AMD + VIctory-NVIDIA memory-stack (ALLOCATOR_TRIM, SLOT_EVICT, BUDGET_PACK, TEARING) & default-on 8GB VRAM / 32GB RAM tuning |
@@ -185,9 +225,11 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [xyranaut/victory-nvidia](https://github.com/xyranaut/victory-nvidia) | 0 | 2026-11-30 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
 | [wzl203/victory-nvidia-zh-cn](https://github.com/wzl203/victory-nvidia-zh-cn) | 0 | 2026-11-29 | VIctory-NVIDIA 中文版（F1 菜单简体中文）自编构建 · 非官方 |
 | [walterboyexe/victory-nvidia-pr-compat](https://github.com/walterboyexe/victory-nvidia-pr-compat) | 0 | 2026-11-28 | Compatibility port of selected VIctory-NVIDIA PRs onto current public main |
+| [victordecarli/vice-clean-nvidia](https://github.com/victordecarli/vice-clean-nvidia) | 0 | 2026-11-27 | Port nativo VIctory (base VIctory-NVIDIA) com logs e código organizados |
 | [upipibi/victory-modesty-mod](https://github.com/upipibi/victory-modesty-mod) | 0 | 2026-11-28 | Opt-in content filter for the VIctory-NVIDIA PC port: skips or covers nude character draws using lists players build on their own copy. Contains no game content |
 | [transbinaryunicorn-sys/victory-nvidia](https://github.com/transbinaryunicorn-sys/victory-nvidia) | 0 | 2026-11-30 |  |
 | [theinkbit/victory-but-faster](https://github.com/theinkbit/victory-but-faster) | 0 | 2026-11-29 | VIctory-NVIDIA tuned and measured on an i5-13500 + RTX 4000 SFF Ada, with detailed findings. No game files. |
+| [that-one-guy7/victory-nvidia-](https://github.com/that-one-guy7/victory-nvidia-) | 0 | 2026-11-28 |  |
 | [sub-north/subsystem](https://github.com/sub-north/subsystem) | 0 | 2026-11-27 | Windows runtime for user-supplied console title data. Based on Kemerd VIctory-NVIDIA-RT. |
 | [smxme/victory-nvidia](https://github.com/smxme/victory-nvidia) | 0 | 2026-11-28 | A nice repo |
 | [silveira-software/vicy6](https://github.com/silveira-software/vicy6) | 0 | 2026-11-28 | Pesquisa independente sobre compatibilidade de GTA VI no Windows, com testes de renderização, estabilidade e desempenho via VIctory-NVIDIA. |
@@ -205,6 +247,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [mitsuki-lwx/victory-nvidia-lowspec](https://github.com/mitsuki-lwx/victory-nvidia-lowspec) | 0 | 2026-11-30 | VIctory-NVIDIA low-spec edition tuned for 8 GB VRAM RTX GPUs + 16 GB RAM PCs (GPL-3.0-or-later) |
 | [mia03ther/victory-compat-check](https://github.com/mia03ther/victory-compat-check) | 0 | 2026-11-29 | Read-only Windows compatibility reporting for VIctory-NVIDIA play logs |
 | [machad3x/victory-nvidia-rtx](https://github.com/machad3x/victory-nvidia-rtx) | 0 | 2026-11-29 | Fork of VIctory for one NVIDIA RTX 3080 Ti machine: an Xbox Series title on PC (work in progress) |
+| [listikhho/victory-rtx3060-custom](https://github.com/listikhho/victory-rtx3060-custom) | 0 | 2026-11-28 | Custom VIctory-NVIDIA build tuned for RTX 3060 6GB + Ryzen 7 6800H |
 | [kamikazeee31/victory-nvidia-ultrawide](https://github.com/kamikazeee31/victory-nvidia-ultrawide) | 0 | 2026-11-29 | VIctory-NVIDIA 2026.11.29.01 with a fix for the startup crash on ultrawide (3440x1440) monitors |
 | [jefflouisma/victory-nvidia](https://github.com/jefflouisma/victory-nvidia) | 0 | 2026-11-28 | VIctory (Xbox Series compatibility layer) tuned for NVIDIA RTX cards: Series X at 2560x1440 with DLSS, about 26-30 fps on an RTX 5070, DLSS frame generation 2x- |
 | [ivynotfound/floridanext](https://github.com/ivynotfound/floridanext) | 0 | 2026-11-30 | FloridaNeXT: Xbox Series emulator for Windows / D3D12 (based on VIctory-NVIDIA) |
@@ -284,11 +327,12 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [asp3x/cool_fox](https://github.com/asp3x/cool_fox) | 0 | 2026-11-26 |  |
 | [ad3lre/victory-nvidia-8gb-pre-cool-fox](https://github.com/ad3lre/victory-nvidia-8gb-pre-cool-fox) | 0 | 2026-11-27 | Playable snapshot of victory-nvidia-8gb at 150ba23 — the commit immediately before Merge cool_fox (+401 commits) on 2026-11-26. |
 
-## fxceless victory-fork (29)
+## fxceless victory-fork (31)
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
 | [fxceless/victory-fork](https://github.com/fxceless/victory-fork) | 3398 | 2026-11-30 | Work-in-progress fork of VIctory: getting an Xbox Series title to render and run on a Windows PC. No game files. |
+| [darkworldhm/victory-fork-darkworldhm](https://github.com/darkworldhm/victory-fork-darkworldhm) | 30 | 2026-11-30 |  |
 | [skornuta/victory-fork](https://github.com/skornuta/victory-fork) | 17 | 2026-11-29 | VIctory fork: ZSlayerHQ victory-world next + GROUP_SYNC=2, translate --warm, frametime dump (no game files) |
 | [lukamanstein/chimera](https://github.com/lukamanstein/chimera) | 17 | 2026-11-30 | Runs an Xbox Series title natively on Windows 10/11 (Direct3D 12), tuned for NVIDIA. Built on victory-fork with VItoriaBr's shader fixes and vx-layer's texture  |
 | [jozefdetremmerie/ccs03](https://github.com/jozefdetremmerie/ccs03) | 15 | 2026-11-27 | GTA VI's Xbox Series build running on Windows PC (NVIDIA, 8 GB, laptops), built on victory-fork |
@@ -298,6 +342,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [tinygusie2/victory-amd](https://github.com/tinygusie2/victory-amd) | 1 | 2026-11-26 | VIctory (GTA VI on PC) r13 build for AMD cards, from fxceless/victory-fork; no game files |
 | [spookexe/victory-fork](https://github.com/spookexe/victory-fork) | 1 | 2026-11-29 | Work-in-progress fork of VIctory: getting an Xbox Series title to render and run on a Windows PC. No game files. |
 | [ripcuban/victory-fork](https://github.com/ripcuban/victory-fork) | 1 | 2026-11-28 | GTA 6 Xbox Series win10-playable fork (100% VS/PS/CS Wave32 DXIL validation, null WASAPI fallback, RTX 3060 tuning) |
+| [mkr2tl/xenstride-public](https://github.com/mkr2tl/xenstride-public) | 1 | 2026-11-27 | Experimental Xbox Series compatibility runtime for Windows. Based on fxceless/VIctory, with AMD compiler fixes, pipeline prewarming and GPU stall diagnostics. |
 | [yayameowmeow/victory-linux-mouths](https://github.com/yayameowmeow/victory-linux-mouths) | 0 | 2026-11-27 | Unofficial: kroeeee's Linux/Proton VIctory fork (RX 7900 XT/XTX) + the mouth fix (fxceless PR #927), ready for victory-proton. No game files. |
 | [xxpenetratorxx12-source55/playablegames-peppa](https://github.com/xxpenetratorxx12-source55/playablegames-peppa) | 0 | 2026-11-26 | VIctory (Xbox Series compatibility layer) for NVIDIA and AMD cards, built on fxceless/victory-fork and avatarmanz/VIctory-7900XTX. NVIDIA work first. No game fi |
 | [xmatthew0320/victory-fork-rtx-nvidia-build2](https://github.com/xmatthew0320/victory-fork-rtx-nvidia-build2) | 0 | 2026-11-26 |  |
@@ -318,12 +363,12 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [danty-cod/victory-fork-mod](https://github.com/danty-cod/victory-fork-mod) | 0 | 2026-11-25 | only emulation video game |
 | [4ekushkaq/victory-fork-3060ti](https://github.com/4ekushkaq/victory-fork-3060ti) | 0 | 2026-11-27 | Private backup of the VIctory fork work for RTX 3060 Ti: perf fixes, VRAM relief, night measurements |
 
-## Own / unknown (25)
+## Own / unknown (26)
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
 | [xcl-dev/xcl](https://github.com/xcl-dev/xcl) | 8909 | 2026-11-30 | Xbox Series compatibility layer for Windows - runs console game code natively, reimplements the console system libraries and recompiles RDNA2 shaders to DXIL |
-| [zigzagboi1/scarlettport](https://github.com/zigzagboi1/scarlettport) | 1818 | 2026-11-30 | Native PC port layer for an Xbox Series X/S title: the game's x64 code runs on your CPU and its RDNA2 GPU code is recompiled for your graphics card. Bring your  |
+| [zigzagboi1/scarlettport](https://github.com/zigzagboi1/scarlettport) | 1821 | 2026-11-30 | Native PC port layer for an Xbox Series X/S title: the game's x64 code runs on your CPU and its RDNA2 GPU code is recompiled for your graphics card. Bring your  |
 | [pablogonz12/scarlight](https://github.com/pablogonz12/scarlight) | 27 | 2026-11-30 | ScarLight — experimental Xbox Series compatibility layer for Linux and Mesa, built on Proton. |
 | [imperialspy/nova](https://github.com/imperialspy/nova) | 17 | 2026-11-30 | Experimental Direct3D 12.X layer for Xbox Series (GDK) titles on Windows (personal research, GPL-3.0) |
 | [stanixf/gta6-engine](https://github.com/stanixf/gta6-engine) | 8 | 2026-11-30 | Private: HLE engine and D3D12 host research for the Xbox Series title (no game payload) |
@@ -333,6 +378,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [skitti347-bit/psycho-port2](https://github.com/skitti347-bit/psycho-port2) | 1 | 2026-11-30 | Memory-first compatibility layer for an Xbox Series title |
 | [maximjames80-cell/vicecry](https://github.com/maximjames80-cell/vicecry) | 1 | 2026-11-30 | GTA VI pc port |
 | [lowbacon/nonbigr](https://github.com/lowbacon/nonbigr) | 1 | 2026-11-30 | Research toward running owned Xbox Series titles on Windows: D3D12 diagnostics, texture paths, compatibility notes |
+| [lowbacon/hybridgt](https://github.com/lowbacon/hybridgt) | 1 | 2026-11-26 | Research toward running owned Xbox Series titles on Windows: D3D12 diagnostics, texture paths, compatibility notes |
 | [dankxylese/leotux](https://github.com/dankxylese/leotux) | 1 | 2026-11-29 | Xbox Series compatibility layer for Linux |
 | [animatedafk/zenko](https://github.com/animatedafk/zenko) | 1 | 2026-11-22 | A cool fox companion for Students! |
 | [yhordit/maluil](https://github.com/yhordit/maluil) | 0 | 2023-07-08 | Cool fox on board |
@@ -348,6 +394,18 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [cybertea0x/coolfoxes](https://github.com/cybertea0x/coolfoxes) | 0 | 2024-03-18 | CoolFoxes |
 | [bulletproof04/xcl-full](https://github.com/bulletproof04/xcl-full) | 0 | 2026-11-26 | Xbox Series compatibility layer for Windows - runs console game code natively, reimplements the console system libraries and recompiles RDNA2 shaders to DXIL |
 
+## foxhound (7)
+
+| Repo | Stars | Updated | Author's description |
+|---|---|---|---|
+| [randomkidmakesthis/foxvic-scarlett](https://github.com/randomkidmakesthis/foxvic-scarlett) | 2 | 2026-11-29 | VIctory fork: foxhound (DLSS/FrameGen/1440p) merged with scarlett (stability/picture fixes). Bring your own copy of the title. |
+| [11izann/lowspec-hound](https://github.com/11izann/lowspec-hound) | 1 | 2026-11-30 | foxhound preparado para PCs de 8 GB de VRAM y 16 GB de RAM: ajustes probados, herramientas y guía en español. No incluye archivos del juego. |
+| [zzeerrzz/vice-runtime](https://github.com/zzeerrzz/vice-runtime) | 0 | 2026-11-29 | Build perso de VIctory (fork trustno1/foxhound) pour RTX 4060 Ti : éviction des textures corrigée, menu de mod, lanceurs. Aucun fichier du jeu. |
+| [utsavbalhara/lucia](https://github.com/utsavbalhara/lucia) | 0 | 2026-11-28 | foxhound 0.2.0-pre.4 with ports from other GPL-3.0 VIctory forks, aimed at 6 GB cards. Untested on hardware. |
+| [certifiedcereal/victory-foxhound-3080](https://github.com/certifiedcereal/victory-foxhound-3080) | 0 | 2026-11-30 | VIctory/foxhound tuned on an RTX 3080 10 GB: the title's own ray tracing on a 10 GB card, measured memory and copy work, fixes and a live-stats window title. So |
+| [airkyzzz/victory-turing](https://github.com/airkyzzz/victory-turing) | 0 | 2026-11-30 | VIctory build tuned for RTX 20-series, 6 GB VRAM and 16 GB RAM PCs (GPL-3.0, based on VIctory-NVIDIA and foxhound). Bring your own copy of the title. |
+| [1lukee/foxhound](https://github.com/1lukee/foxhound) | 0 | 2026-11-30 | VIctory fork tuned for NVIDIA RTX: DLSS Super Resolution and Frame Generation, Series X at native 1440p, fewer stalls. Bring your own copy of the title. |
+
 ## Vice-Tay (6)
 
 | Repo | Stars | Updated | Author's description |
@@ -358,16 +416,6 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 | [notdxbi/dxbi-port](https://github.com/notdxbi/dxbi-port) | 0 | 2026-11-30 | dx.bi port: combined VIctory/Vice-Tay build for GTA VI (Xbox Series) on Linux + NVIDIA 8 GB, with measured results |
 | [darkknighttt1337/vice-tay-rtx-3070](https://github.com/darkknighttt1337/vice-tay-rtx-3070) | 0 | 2026-11-29 |  |
 | [andrees-code/vice-tay-fork](https://github.com/andrees-code/vice-tay-fork) | 0 | 2026-11-30 |  |
-
-## foxhound (5)
-
-| Repo | Stars | Updated | Author's description |
-|---|---|---|---|
-| [randomkidmakesthis/foxvic-scarlett](https://github.com/randomkidmakesthis/foxvic-scarlett) | 2 | 2026-11-29 | VIctory fork: foxhound (DLSS/FrameGen/1440p) merged with scarlett (stability/picture fixes). Bring your own copy of the title. |
-| [11izann/lowspec-hound](https://github.com/11izann/lowspec-hound) | 1 | 2026-11-30 | foxhound preparado para PCs de 8 GB de VRAM y 16 GB de RAM: ajustes probados, herramientas y guía en español. No incluye archivos del juego. |
-| [utsavbalhara/lucia](https://github.com/utsavbalhara/lucia) | 0 | 2026-11-28 | foxhound 0.2.0-pre.4 with ports from other GPL-3.0 VIctory forks, aimed at 6 GB cards. Untested on hardware. |
-| [airkyzzz/victory-turing](https://github.com/airkyzzz/victory-turing) | 0 | 2026-11-30 | VIctory build tuned for RTX 20-series, 6 GB VRAM and 16 GB RAM PCs (GPL-3.0, based on VIctory-NVIDIA and foxhound). Bring your own copy of the title. |
-| [1lukee/foxhound](https://github.com/1lukee/foxhound) | 0 | 2026-11-30 | VIctory fork tuned for NVIDIA RTX: DLSS Super Resolution and Frame Generation, Series X at native 1440p, fewer stalls. Bring your own copy of the title. |
 
 ## Leonida (4)
 
@@ -382,7 +430,7 @@ Every GTA VI PC runtime on GitHub that i95 knows of but doesn't ship, by lineage
 
 | Repo | Stars | Updated | Author's description |
 |---|---|---|---|
-| [vktory6/vktory](https://github.com/vktory6/vktory) | 280 | 2026-11-30 | Run the Xbox Series title on Linux + AMD: Wine/Proton with a direct Vulkan backend (RADV, RDNA4) |
+| [vktory6/vktory](https://github.com/vktory6/vktory) | 281 | 2026-11-30 | Run the Xbox Series title on Linux + AMD: Wine/Proton with a direct Vulkan backend (RADV, RDNA4) |
 | [crimsonmage/vulkan-victory](https://github.com/crimsonmage/vulkan-victory) | 2 | 2026-11-30 | VIctory on Vulkan: a work-in-progress compatibility layer meant for dumps of any Xbox Series title (no game files) |
 
 ## KLBF (2)
