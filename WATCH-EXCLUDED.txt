@@ -48,3 +48,6 @@ bb5y0k88w0/whiplash-gta-6  no source code
 zzeerrzz/kaxus-menu  not a runtime (mod menu)
 mdemets/victory-status  not a runtime (status notes)
 whiplash-gta/whiplash-gta-6  not a runtime (a Go memory tool and a config, claims 1:1 ray tracing)
+archieroach/victory-ai  not a runtime (no runtime source)
+dyshay/vcstore  not a runtime (design doc only)
+winrabe/gta-vi-xbox-lin_biao  gone (404)
