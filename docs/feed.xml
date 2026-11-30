@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr spreads long heap passes, SlaktarnVI gets keyboard and mouse, and i95 now watches 378 more runtimes</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-heap-pass-cap-slaktarn-mouse-watch-list</link><guid isPermaLink="false">el1xr-heap-pass-cap-slaktarn-mouse-watch-list</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr prunes dead code, SlaktarnVI explains failed starts, Vice-Tay shows its HUD by default, and eight more runtimes are watched</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-prune-slaktarn-start-checks-vicetay-hud</link><guid isPermaLink="false">el1xr-prune-slaktarn-start-checks-vicetay-hud</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Runtimes
+
+SlaktarnVI: starts that used to fail silently now leave logs, reasons and checks in its launcher; harmful settings were removed, and the car ghost, sound and speed were fixed.
+Vice-Tay publishes its NVIDIA rebuild as main, shows its performance HUD by default, keeps only its own HUD in gameplay and trims duplicate startup log lines.
+El1xr removes legacy code trees that nothing on th</description></item><item><title>El1xr spreads long heap passes, SlaktarnVI gets keyboard and mouse, and i95 now watches 378 more runtimes</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-heap-pass-cap-slaktarn-mouse-watch-list</link><guid isPermaLink="false">el1xr-heap-pass-cap-slaktarn-mouse-watch-list</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Fewer hitches
 
