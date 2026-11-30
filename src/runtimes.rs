@@ -343,8 +343,20 @@ pub fn fetch_gdk() -> Result<(), String> {
             let _ = fs::remove_dir_all(&part);
             return Err(format!("the GDK zip held no PGDK.exe ({})", part.display()));
         }
-        let _ = fs::remove_dir_all(&dir);
-        fs::rename(&part, &dir).map_err(|e| format!("{} -> {}: {e}", part.display(), dir.display()))?;
+        // The old folder steps aside and comes back if the new one can't take its place.
+        let aside = dir.with_file_name(format!("{}.old", dir.file_name().unwrap_or_default().to_string_lossy()));
+        let _ = fs::remove_dir_all(&aside);
+        let had = dir.exists() && fs::rename(&dir, &aside).is_ok();
+        if dir.exists() {
+            let _ = fs::remove_dir_all(&dir);
+        }
+        if let Err(e) = fs::rename(&part, &dir) {
+            if had {
+                let _ = fs::rename(&aside, &dir);
+            }
+            return Err(format!("{} -> {}: {e}", part.display(), dir.display()));
+        }
+        let _ = fs::remove_dir_all(&aside);
         fs::write(&done, GDK_VERSION).map_err(|e| format!("{}: {e}", done.display()))?;
     }
     // Start-Process goes through ShellExecute, so the installer's UAC prompt appears.
@@ -1760,7 +1772,7 @@ fn killed(started: &std::time::Instant, timeout: Option<f64>) -> bool {
     timeout.is_some_and(|t| t > 0.0 && started.elapsed().as_secs_f64() >= t)
 }
 
-fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<f64>, echo: bool, game: bool) -> Result<(), Box<dyn Error>> {
+fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<f64>, echo: bool, _game: bool) -> Result<(), Box<dyn Error>> {
     let sink: Arc<Mutex<Box<dyn Write + Send>>> = Arc::new(Mutex::new(match log {
         Some(p) => {
             if let Some(d) = p.parent() {
@@ -1772,9 +1784,6 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
         None => Box::new(std::io::stderr()),
     }));
     let mut child = hidden(cmd.stdout(Stdio::piped()).stderr(Stdio::piped())).spawn()?;
-    // Auto-press A (Enter) through the start screens for the game, not warms or builds.
-    if game {
-    }
     let frames = Arc::new(Mutex::new((0u64, false)));
     // The run's last lines, kept even with logging off, for a crash report.
     let tail = Arc::new(Mutex::new(std::collections::VecDeque::<String>::new()));

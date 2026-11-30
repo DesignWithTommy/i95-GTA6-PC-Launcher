@@ -46,13 +46,13 @@ if git diff --cached -U0 | grep -nE '^\+.*(ghp_[A-Za-z0-9]{20}|github_pat_|gho_[
 fi
 if [ $dry = 1 ]; then git reset -q -- $files; summary "dry run, $(echo "$files" | wc -l) files would be committed"; rm -rf "$log"; exit 0; fi
 git commit -q -m "Update: ${bumped:-stars and times}${bumped:+ to upstream heads; stars and times}" || { echo "update: commit failed" >&2; exit 1; }
-git pull -q --rebase --autostash origin main || { echo "update: pull before push failed; commit kept locally" >&2; exit 1; }
+git pull -q --rebase --autostash origin main || { git rebase --abort 2>/dev/null; echo "update: pull before push failed (rebase undone); commit kept locally" >&2; exit 1; }
 H=$(git rev-parse HEAD)
 [ ${#H} -eq 40 ] || { echo "update: bad HEAD hash '$H'; not pushed" >&2; exit 1; }
 git push -q origin "$H:main" || { echo "update: push failed" >&2; exit 1; }
 # News is due every second update push: count Update commits since the last commit that added a post.
 last=$(git log -1 --format=%H -G '<article class="post"' -- docs/news.html)
-since=$(git log --format=%s "${last}..HEAD" | grep -c '^Update:')
+since=$(git log --format=%s ${last:+"${last}..HEAD"} | grep -c '^Update:')   # no post yet: every Update counts
 news=""; [ $((since % 2)) -eq 0 ] && [ "$since" -gt 0 ] && news="; NEWS DUE"
 summary "${H:0:8}$news"
 rm -rf "$log"

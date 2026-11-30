@@ -485,7 +485,8 @@ fn restore(game: &Path) -> Result<(), Box<dyn Error>> {
             continue;
         }
         // The newest backup: the highest `<name>.N`, else `<name>`.
-        let newest = (1..).map(|i| backup.join(format!("{name}.{i}"))).take_while(|p| p.exists()).last().unwrap_or_else(|| backup.join(name));
+        // Gaps in the numbers (a .1 removed by hand) don't hide the later ones.
+        let newest = (1..=64).map(|i| backup.join(format!("{name}.{i}"))).filter(|p| p.exists()).last().unwrap_or_else(|| backup.join(name));
         if fs::rename(&newest, game.join(name)).is_ok() {
             put_back += 1;
         }

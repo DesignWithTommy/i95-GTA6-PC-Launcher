@@ -26,6 +26,21 @@ fn is_old(name: &str) -> bool {
     OLD_DIRS.iter().any(|d| d.eq_ignore_ascii_case(name))
 }
 
+/// Folders i95 itself makes in the output folder.
+const OWN_DIRS: &[&str] = &["src", "cache", "logs", "crashes"];
+
+/// The output folder is one i95 has used (it keeps its picks there). A folder the
+/// person picked that i95 never wrote to (D:\Games, Documents...) only offers
+/// i95's own folders, never the other folders that sit beside them.
+fn pack_is_ours(pack: &Path) -> bool {
+    ["last_pick.txt", "last_game.txt"].iter().any(|f| pack.join(f).is_file())
+}
+
+/// A folder in the output folder that i95 or one of its runtimes made.
+fn known(name: &str) -> bool {
+    is_old(name) || OWN_DIRS.iter().any(|d| d.eq_ignore_ascii_case(name)) || crate::runtimes::names().iter().any(|n| n.eq_ignore_ascii_case(name))
+}
+
 /// Never listed: game saves and i95's own setup.
 const KEEP: &[&str] = &["save"];
 
@@ -46,11 +61,13 @@ pub fn size(p: &Path) -> u64 {
 pub fn entries() -> Vec<Entry> {
     let pack = crate::runtimes::pack_dir();
     let names = crate::runtimes::names();
+    let ours = pack_is_ours(&pack);
     let mut v: Vec<Entry> = std::fs::read_dir(&pack)
         .map(|rd| rd.flatten().filter(|e| e.path().is_dir()).collect::<Vec<_>>())
         .unwrap_or_default()
         .into_iter()
         .filter(|e| !KEEP.iter().any(|k| e.file_name().to_string_lossy().eq_ignore_ascii_case(k)))
+        .filter(|e| ours || known(&e.file_name().to_string_lossy()))
         .map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
             let old = is_old(&name);
@@ -62,7 +79,13 @@ pub fn entries() -> Vec<Entry> {
     // src: one source tree per runtime and commit; older commits are leftovers.
     for d in std::fs::read_dir(pack.join("src")).map(|rd| rd.flatten().map(|e| e.path()).filter(|p| p.is_dir()).collect::<Vec<_>>()).unwrap_or_default() {
         let dir = d.file_name().unwrap_or_default().to_string_lossy().into_owned();
-        let (name, commit) = dir.rsplit_once('-').unwrap_or((&dir, ""));
+        // <runtime>-<commit>: the runtime is the longest known name the folder starts with.
+        let (name, commit) = names
+            .iter()
+            .filter(|n| dir.len() > n.len() + 1 && dir.starts_with(n.as_str()) && dir.as_bytes()[n.len()] == b'-')
+            .max_by_key(|n| n.len())
+            .map(|n| (&dir[..n.len()], &dir[n.len() + 1..]))
+            .unwrap_or_else(|| dir.rsplit_once('-').unwrap_or((&dir, "")));
         let now = std::fs::read_to_string(crate::runtimes::vendor().join(name).join("UPSTREAM")).ok().is_some_and(|u| !commit.is_empty() && u.trim().starts_with(commit));
         let label = format!("{name} source {commit}{}", if now { "" } else { " (old commit)" });
         v.push(Entry { label, path: d, bytes: 0, old: !now });
@@ -105,7 +128,8 @@ pub fn delete(p: &Path, progress: &mut dyn FnMut(u64)) -> Result<(), String> {
     let pack = crate::runtimes::pack_dir();
     let vc = std::env::var_os("LOCALAPPDATA").map(|l| PathBuf::from(l).join("victory").join("cache"));
     let parent = p.parent();
-    let ok = parent == Some(pack.as_path()) || parent == Some(pack.join("src").as_path()) || vc.as_deref() == Some(p)
+    let in_pack = parent == Some(pack.as_path()) && (pack_is_ours(&pack) || p.file_name().is_some_and(|n| known(&n.to_string_lossy())));
+    let ok = in_pack || parent == Some(pack.join("src").as_path()) || vc.as_deref() == Some(p)
         || (parent == Some(pack.join("cache").as_path()) && p.file_name().is_some_and(|n| is_old(&n.to_string_lossy())))
         || old_pack().is_some_and(|op| parent == Some(op.as_path()));
     if !ok || KEEP.iter().any(|k| p.file_name().is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(k))) {

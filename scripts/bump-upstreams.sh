@@ -10,10 +10,10 @@ for d in vendor/*/; do
   repo=$(sed -n 's#^upstream *= *"https://github.com/\([^/"]*/[^/"]*\)/*".*#\1#p' "$t" | head -1); repo=${repo%.git}   # trailing / or .git dropped, as fetch.rs repo() does
   [ -n "$repo" ] || continue
   new=$(gh api "repos/$repo/commits/HEAD" -q .sha 2>/dev/null) || { echo "$n: $repo unreachable"; continue; }
-  old=$(head -1 "$d/UPSTREAM" | tr -d '[:space:]')
+  old=$(head -1 "$d/UPSTREAM" | tr -d '[:space:]' | tr 'A-F' 'a-f')
   [ ${#new} -eq 40 ] && [ "$new" != "$old" ] || continue
   printf '%s\n' "$new" > "$d/UPSTREAM"
-  sed -i "/^about/s/${old:0:7}/${new:0:7}/" "$t"
+  [ ${#old} -ge 7 ] && sed -i "/^about/s/${old:0:7}/${new:0:7}/" "$t"   # an empty pin would make sed reuse ^about
   changed+=("$n ${new:0:7}")
 done
 # catalog.txt rebuilt from the tomls and pins (same layout as i95 --catalog).
