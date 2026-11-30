@@ -124,8 +124,20 @@ pub fn ensure(name: &str, vendor_dir: &Path, root: &Path, upstream: Option<&str>
     let _ = fs::remove_file(&zip);
     // The zip holds one folder, <repo>-<commit>.
     let top = fs::read_dir(&work).map_err(|e| e.to_string())?.flatten().map(|e| e.path()).find(|p| p.is_dir()).ok_or_else(|| format!("{name}: the zip held no folder"))?;
-    let _ = fs::remove_dir_all(root);
-    fs::rename(&top, root).map_err(|e| format!("{name}: {e}"))?;
+    // The old tree steps aside first and comes back if the new one can't take its place.
+    let aside = root.with_file_name(format!("{}.old", root.file_name().unwrap_or_default().to_string_lossy()));
+    let _ = fs::remove_dir_all(&aside);
+    let had = root.exists() && fs::rename(root, &aside).is_ok();
+    if root.exists() {
+        let _ = fs::remove_dir_all(root);
+    }
+    if let Err(e) = fs::rename(&top, root) {
+        if had {
+            let _ = fs::rename(&aside, root);
+        }
+        return Err(format!("{name}: putting the new source at {} failed: {e}", root.display()));
+    }
+    let _ = fs::remove_dir_all(&aside);
     let _ = fs::remove_dir_all(&work);
     fs::write(root.join(".nbfetched"), &commit).map_err(|e| e.to_string())?;
     // Older commits stay: they are the user's offline copies.
