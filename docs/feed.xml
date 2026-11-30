@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr fixes game speed at any frame rate, VIctory-NVIDIA-RT posts test 13, and LinkoArts takes in 1,735 commits</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-free-sim-step-foxhound-batches-card-compare</link><guid isPermaLink="false">el1xr-free-sim-step-foxhound-batches-card-compare</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr spreads long heap passes, SlaktarnVI gets keyboard and mouse, and i95 now watches 378 more runtimes</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-heap-pass-cap-slaktarn-mouse-watch-list</link><guid isPermaLink="false">el1xr-heap-pass-cap-slaktarn-mouse-watch-list</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Fewer hitches
+
+El1xr spreads big heap-buffer passes over several frames (VICTORY_HEAP_PASS_CAP, 2048 in its launcher, index-picked slots never delayed): in its own test, long heap passes fell from 32-55 to 4-6 per window and the longest from 64-155 to 15-21 ms. It also waits for each pipeline only once per run in the world (VICTORY_PIPELINE_WAIT_ONCE) and raises its watchdog to 300 s.
+VIctory</description></item><item><title>El1xr fixes game speed at any frame rate, VIctory-NVIDIA-RT posts test 13, and LinkoArts takes in 1,735 commits</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-free-sim-step-foxhound-batches-card-compare</link><guid isPermaLink="false">el1xr-free-sim-step-foxhound-batches-card-compare</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Game time at real speed
 
