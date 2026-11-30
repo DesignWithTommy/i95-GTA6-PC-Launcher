@@ -20,7 +20,6 @@ All of the VIctory forks build on [VIctory](https://github.com/Marvisak/VIctory)
 | `vendor/el1xr` | [El1xr](https://github.com/kylepelham/El1xr) | kylepelham | GPL-3.0 |
 | `vendor/flamingo` | [Flamingo](https://github.com/realblastex/flamingo) | realblastex and the VIctory contributors | GPL-3.0 |
 | `vendor/foxhound` | [foxhound](https://github.com/readmet3xt-lab/foxhound) | readmet3xt-lab | GPL-3.0 |
-| `vendor/grimkaaah` | [Victory Grimkaaah](https://github.com/Grimkaaah/Victory-Grimkaaah) | Grimkaaah, on VIctory | GPL-3.0 |
 | `vendor/hydra` | [victory-hydra](https://github.com/tolimanl/victory-hydra) | tolimanl | GPL-3.0 |
 | `vendor/ka1qux` | [BRVIctory-ka1qux](https://github.com/ka1qux/BRVIctory-ka1qux) | ka1qux | GPL-3.0 |
 | `vendor/kelvaroq` | [kelvaroq](https://github.com/stellarr-studio/kelvaroq) | fablinoo | GPL-3.0 |
