@@ -8,3 +8,5 @@ naixue2233/yuk1-nvdia-gta6  ships sdk/agility/build/native/bin/x64/d3d12core.dll
 nor4ens/victory-turbo  ships d3d12/d3d12core.dll,ffx/amd_fidelityfx_framegeneration_dx12.dll,ffx/amd_fidelityfx_loader_dx12.dll
 notsoviktoer/victory-gtx10-meshemu  ships pascal-proxy/d3d12.dll,pascal-proxy/meshemu/tools/dxcompiler.dll,pascal-proxy/meshemu/tools/meshemu-conv.exe
 osipog/xbox-series-linux-kit  ships test/viewbench.exe
+dolberthi/neptune-dolberth-nvidia-8gb  ships redist/D3D12/D3D12Core.dll
+shadorossa/inazuma-fantasy-victory-road-mod  ships winmm.dll
