@@ -2,7 +2,7 @@
 # The hourly update loop in one command (run by hand or by Claude; no bot, no schedule):
 #   pull -> stars and times -> runtimes to upstream heads (ranks, catalog, site) -> README fps
 #   -> stage the loop's own files by name -> secret check -> commit -> pull -> push by hash.
-# Prints one summary line at the end; "NEWS DUE" when this push is the second update since
+# Prints one summary line at the end; "NEWS DUE" when this push is the fourth update since
 # the last News post (the post itself is written by hand, then sync-docs, then pushed).
 #   bash scripts/update.sh          # do it
 #   bash scripts/update.sh --dry    # everything but commit and push
@@ -60,9 +60,9 @@ git pull -q --rebase --autostash origin main || { git rebase --abort 2>/dev/null
 H=$(git rev-parse HEAD)
 [ ${#H} -eq 40 ] || { echo "update: bad HEAD hash '$H'; not pushed" >&2; exit 1; }
 git push -q origin "$H:main" || { echo "update: push failed" >&2; exit 1; }
-# News is due every second update push: count Update commits since the last commit that added a post.
+# News is due every fourth update push: count Update commits since the last commit that added a post.
 last=$(git log -1 --format=%H -G '<article class="post"' -- docs/news.html)
 since=$(git log --format=%s ${last:+"${last}..HEAD"} | grep -c '^Update:')   # no post yet: every Update counts
-news=""; [ $((since % 2)) -eq 0 ] && [ "$since" -gt 0 ] && news="; NEWS DUE"
+news=""; [ $((since % 4)) -eq 0 ] && [ "$since" -gt 0 ] && news="; NEWS DUE"
 summary "${H:0:8}$news"
 rm -rf "$log"
