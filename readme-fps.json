@@ -114,15 +114,6 @@
   "I get 10 to 15 fps on a card like yours. Three things to check. (1) The first run compiles pipelines while",
   "VICTORYFRAMEINTERVALMS | off | experimental: the title's own 30 fps setting patched to a higher rate"
  ],
- "grimkaaah": [
-  "Lighter scenes (1,000 to 1,600 draws a frame, cinematics) | 20 to 27 fps (38 to 48 ms a frame) | 27 fps on average, up to 30 (the title's own cap)",
-  "Busy scenes in the world (3,000 to 5,500 draws a frame) | 10 to 16 fps, 13.9 fps on average | 24.3 fps on average",
-  "VICTORYCOPYAHEAD | A title buffer's copy is made as soon as the title declares the buffer, while loading, instead of in the first frame that uses it | Freeze at the start of the world 5.2 s -> 3.8 s; 12.5 -> 13.9 fps (Quality)",
-  "Indirect draws read in place prepared one at a time (PORTCONSTANTSORDER=1) | Trees no longer drop out, eyes correct; 12.7 fps, median 72 ms a frame in the world (2026-11-27)",
-  "1 Quality: ray tracing on, 10 to 27 fps depending on the scene.",
-  "2 Fluidity: ray tracing off, about 24 fps.",
-  "With ray tracing on, busy scenes in the world stay between 10 and 16 fps."
- ],
  "hydra": [
   "> Early / Experimental Status — Not Ready for Full Playthroughs Yet: Reaching 21.7–22.8 base FPS (43–48+ FPS with FSR 3 Frame Generation 2x) at 1080p on an RTX 3060 + Ryzen 5 5600X (p99 = 59.3 ms, -41.8% draw calls) is a major milestone, bu",
   "…g (open-world bay view, 3.9–4.7k draws/frame, FG OFF): GPUPASSPROF 37.6 → 33.6 ms, CPU preparing 37–44 → 19–25 ms, base FPS 16–17 → 17.4–20.3. In dense districts (5.3–5.5k draws) base FPS is still about 15.6–15.9. Your numbers depend on GPU",
