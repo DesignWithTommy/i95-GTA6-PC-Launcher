@@ -408,7 +408,9 @@ pub(crate) fn prepare_installed_snapshot() -> Result<(), String> {
                     .map_err(|restart| format!("{message}. Previous executable restored. Open i95 again: {restart}"))?;
                 std::process::exit(0);
             }
-            return Err(format!("{message}. Extract the full release ZIP and try again."));
+            // Not fatal: i95 still starts, from the legacy vendor folder or the catalog.
+            eprintln!("[update] {message}. Extract the full release ZIP to repair it.");
+            return Ok(());
         }
         let _ = fs::write(snapshot.join(SNAPSHOT_READY), b"");
     }
@@ -434,6 +436,15 @@ fn remove_previous_vendor_data(dir: &Path) -> std::io::Result<()> {
         }
         let path = entry.path();
         if let Some(custom) = &custom_vendor && custom.starts_with(fs::canonicalize(&path)?) {
+            continue;
+        }
+        // The legacy vendor folder may hold the person's own edits: it is kept
+        // aside as vendor-local (once), never deleted.
+        if name == "vendor" {
+            let kept = dir.join("vendor-local");
+            if !kept.exists() && let Err(e) = fs::rename(&path, &kept) {
+                eprintln!("[update] could not move {} aside: {e}", path.display());
+            }
             continue;
         }
         if let Err(e) = remove_install_dir(&dir, &path) {

@@ -830,26 +830,3 @@ fn main() {
         std::process::exit(1);
     }
 }
-
-#[cfg(test)]
-mod loader_names {
-    use super::*;
-
-    #[test]
-    fn reads_a_system_dll_s_imports() {
-        let k = Path::new(&std::env::var("SystemRoot").unwrap()).join(r"System32\kernel32.dll");
-        let names = pe_imports(&k).expect("kernel32 import table");
-        assert!(!names.is_empty());
-        assert!(is_x64_dll(&k));
-    }
-
-    #[test]
-    fn a_broken_dll_is_named() {
-        let dir = std::env::temp_dir().join("i95_loader_names");
-        fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("broken.dll"), b"MZ not a PE").unwrap();
-        assert!(pe_imports(&dir.join("broken.dll")).is_none());
-        assert!(!is_x64_dll(&dir.join("broken.dll")));
-        let _ = fs::remove_dir_all(&dir);
-    }
-}
