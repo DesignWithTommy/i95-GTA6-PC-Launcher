@@ -76,7 +76,7 @@ if ap.exists():
 TAGS = {
     "LOOP": ("Faster copy loop", "Cheaper per-frame syncing of the CPU shadow to the GPU: chunk hashes, dirty spans, fewer compares."),
     "INPLACE": ("Zero-copy", "The GPU reads the game's memory directly instead of a copy. The biggest gains, paid for in page faults and PCIe reads."),
-    "CARDCMP": ("Compare on the GPU", "Changed data is found on the graphics card instead of the CPU. The best single change on record: 11 to 21.8 fps."),
+    "CARDCMP": ("Compare on the GPU", "Changed data is found on the graphics card instead of the CPU. The best single change on record: 11 to about 22 fps."),
     "THREADS": ("More threads", "Translation and submission split across threads. Hides CPU latency without cutting the work."),
     "GPUCUT": ("Less GPU work", "Series S mode, lower render scale, DLSS or FSR, frame generation, ray tracing off. Helps once the copy loop is fixed."),
     "VRAMFIT": ("Fits small cards", "Mip caps, tiled levels and eviction to fit 8 GB of VRAM or less."),

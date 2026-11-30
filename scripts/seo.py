@@ -52,8 +52,8 @@ for l in (root / "STANDINGS.md").read_text(encoding="utf-8").splitlines():
     if not m:
         continue
     nums = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)(?=(?:\s*(?:to|-|–)\s*\d+(?:\.\d+)?)*\s*fps)", re.sub(r"menus at \d+(?:\.\d+)? fps|\d+(?:\.\d+)? fps in the menus", "", m.group(4)))]  # menu frame rates are not play
-    if nums and max(nums) >= 20:
-        fast.append((int(m.group(1)), m.group(2), m.group(3), max(nums)))
+    if nums and nums[0] >= 20:  # first figure = median or main range, not a peak or cap
+        fast.append((int(m.group(1)), m.group(2), m.group(3), nums[0]))
 fast.sort()
 desc = (f"Every GTA VI (GTA 6) PC port in one free, open-source Windows launcher: {n} Xbox Series runtimes such as "
         "VIctory-NVIDIA, Vilocity and Vice-Tay, built from source, ranked by fps, with author reports. No game files, not playable yet."
