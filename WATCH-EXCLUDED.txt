@@ -29,3 +29,10 @@ victory-c/victory-c  not a runtime
 danyouchy/victory  not a runtime
 jashd9528/gta6-pc-repos  not a runtime (a list)
 yamanyigit35/tory-source-review  not a runtime (a review)
+yamanyigit35/victory-source-review.zip  not a runtime (a review)
+yamanyigit35/tory-source-review1  not a runtime (a review)
+victoryformationventures/victoryformationventures.github.io  not a runtime
+rxyenv/dashlands  not a runtime
+opike888/the-long-march  not a runtime
+lucaseddd/victory-rea  not a runtime (RE tooling)
+ottco-dev/applepickervi  no source code
