@@ -168,13 +168,13 @@ if nw.exists():
 
     b = re.sub(r'<article class="post">(.*?<h2>([^<]+)</h2>)', lambda m: f'<article class="post" id="{slug(m.group(2))}">{m.group(1)}', b, flags=re.S)
 
-    # A post's date is the day git first saw its title (today for a post not
+    # A post's date is the day git first saw its id (today for a post not
     # committed yet), never typed by hand: hand-typed labels ran ahead of the calendar.
     import datetime, subprocess
     MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
-    def posted(title):
-        o = subprocess.run(["git", "log", "--reverse", "--format=%cs", "-S", f"<h2>{title}</h2>", "--", "docs/news.html"],
+    def posted(pid):
+        o = subprocess.run(["git", "log", "--reverse", "--format=%cs", "-S", f'<article class="post" id="{pid}">', "--", "docs/news.html"],
                            cwd=root, capture_output=True, text=True).stdout.split()
         return datetime.date.fromisoformat(o[0]) if o else datetime.date.today()
 
@@ -184,7 +184,7 @@ if nw.exists():
         return f"{part} {MONTHS[d.month - 1]} {d.year}"
 
     def redate(m):
-        d = posted(m.group(3))
+        d = posted(re.search(r'id="([^"]+)"', m.group(1)).group(1))
         return f'{m.group(1)}<time datetime="{d.isoformat()}">{label(d)}</time>{m.group(2)}<h2>{m.group(3)}</h2>'
 
     b = re.sub(r'(<article class="post" id="[^"]+">\s*<p class="meta">)<time[^>]*>[^<]*</time>(.*?)<h2>([^<]+)</h2>', redate, b, flags=re.S)

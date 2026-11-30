@@ -1,142 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr runs game time at the real frame time, foxhound batches its card compare</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-free-sim-step-foxhound-batches-card-compare</link><guid isPermaLink="false">el1xr-free-sim-step-foxhound-batches-card-compare</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>El1xr fixes game speed at any frame rate, VIctory-NVIDIA-RT posts test 13, and LinkoArts takes in 1,735 commits</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-free-sim-step-foxhound-batches-card-compare</link><guid isPermaLink="false">el1xr-free-sim-step-foxhound-batches-card-compare</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
-Runtimes
+Game time at real speed
 
-El1xr (15 commits) lowers the game timers&#x27; shortest step after loading so game time follows the real frame time at any frame rate (VICTORY_SIM_FREE_STEP, on in its launcher). Diagnostic switches no longer change the shader cache key, frames stop waiting on pipelines only up to 200 queued, memory upkeep moves off the presenting thread, and a wider view cache lands.
-foxhound batches t</description></item><item><title>LinkoArts build takes in 1,735 upstream commits, Vilocity packs vertex copies</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#linkoarts-merges-1735-commits-vilocity-packs-vertex-copies</link><guid isPermaLink="false">linkoarts-merges-1735-commits-vilocity-packs-vertex-copies</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+El1xr stops slow motion below 15 fps by raising the title&#x27;s 1/15 s cap on a frame&#x27;s game-time step (VICTORY_SIM_MAX_STEP_MS, 100 in its launcher), and VICTORY_SIM_TARGET_FPS keeps game time at real speed above 30, scaling the frame-counted timeouts to match. It then lowered the timers&#x27; shortest step after loading so game time follows the real frame time at any frame r</description></item><item><title>Hydra caches textures on the SSD, CGBJ fits small cards, and El1xr fixes ray tracing</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#cgbj-small-card-textures-nvidia-faster-copies</link><guid isPermaLink="false">cgbj-small-card-textures-nvidia-faster-copies</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
-Runtimes
-
-LinkoArts build merges five waves of upstream pull requests (1,735 commits), with fixes on top: frame-generation re-arm tests split out, copy counters raised to 128 so diagnostics builds no longer panic, and the stand-in pad&#x27;s triggers read as analog values.
-Vilocity packs per-vertex copies one channel each when there are no barycentrics, and fixes a shader-translator loop that a pe</description></item><item><title>El1xr keeps game time at real speed, Vilocity turns on HDR</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-real-speed-game-time-neo-pacing-vilocity-hdr</link><guid isPermaLink="false">el1xr-real-speed-game-time-neo-pacing-vilocity-hdr</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Runtimes
-
-El1xr stops slow motion below 15 fps by raising the title&#x27;s 1/15 s cap on a frame&#x27;s game-time step (VICTORY_SIM_MAX_STEP_MS, 100 in its launcher). VICTORY_SIM_TARGET_FPS keeps game time at real speed above 30 and scales the title&#x27;s frame-counted timeouts to match.
-VIctory-Neo adds a frame rate that follows what the scene holds (VICTORY_PACE=1), gives untouched memory back to Windows</description></item><item><title>VIctory-NVIDIA-RT posts test 13, Vilocity gives memory back</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#nvidiart-test-13-vilocity-gives-memory-back</link><guid isPermaLink="false">nvidiart-test-13-vilocity-gives-memory-back</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Runtimes
-
-VIctory-NVIDIA-RT published test 13&#x27;s frame rates (from 11.8 up to 37.4 fps depending on the scene and settings). It now compiles the minute-long pipelines first, paces urgent texture slots behind VICTORY_STREAM_PACE, and checks a texture&#x27;s full backing before evicting it when idle.
-Vilocity measures how long a frame waits between the title&#x27;s present and its own, lets you switch off</description></item><item><title>CGBJ fits textures on small cards, VIctory-NVIDIA speeds up copies</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#cgbj-small-card-textures-nvidia-faster-copies</link><guid isPermaLink="false">cgbj-small-card-textures-nvidia-faster-copies</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Runtimes
-
-CGBJ makes textures in free pieces of its blocks when the card runs out of room, uses 16 MiB blocks on small cards, and plans with at most 55 % of NVIDIA cards of 10 GB or less. It also avoids an AMD DXIL crash.
-VIctory-NVIDIA copies anything under 1 KiB with SSE2 moves, runs many small copies in parallel, and cuts locks and allocations in its shadow and watch hot paths.
-El1xr no lo</description></item><item><title>Hydra caches decoded textures on the SSD, memory trims everywhere</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#hydra-ssd-texture-cache-memory-trims</link><guid isPermaLink="false">hydra-ssd-texture-cache-memory-trims</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Runtimes
+Memory
 
 Hydra decodes BCPack faster (bit-exact) and keeps decoded textures in a bounded 8 GB SSD cache that setup configures for you.
-VIctory-NVIDIA keeps 8 GiB of the title&#x27;s memory window spare at start and gives it back if the 6.5 GB heap is refused.
-RDNA improves memory management and now releases title memory.
-Vibrport trims empty pool blocks when the spare limit tightens, and adds bou</description></item><item><title>El1xr fixes ray tracing, Vilocity keeps its tables at 4K</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-ray-tracing-fixes-vilocity-4k-tables</link><guid isPermaLink="false">el1xr-ray-tracing-fixes-vilocity-4k-tables</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Runtimes
-
-El1xr gives the BVH builder room with ray tracing on: 400000 dynamic slots, 8192 MB windows on the card instead of 2048, a CPU side for the windows it writes, and by-address copies refreshed once a frame.
-Vilocity uses a pipeline made during a save at once, and at 4K waits briefly when descriptor slots run low instead of losing tables.
-klbf added README fixes for shader preparation </description></item><item><title>VIctory-Neo takes down its screenshots</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#victory-neo-takes-down-its-screenshots</link><guid isPermaLink="false">victory-neo-takes-down-its-screenshots</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Runtimes
-
-VIctory-Neo removed the game screenshots from its README and tightened its policy on game assets again. Its code didn&#x27;t change, so the native mouse aiming from the last update stays.</description></item><item><title>VIctory-Neo adds native mouse aiming, and Vilocity fixes its 1440p layout</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#neo-adds-native-mouse-aiming-vilocity-fixes-1440p</link><guid isPermaLink="false">neo-adds-native-mouse-aiming-vilocity-fixes-1440p</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Controls
-
-VIctory-Neo adds native mouse aiming and vehicle input. It is off unless you set VICTORY_NATIVE_MOUSE=1. The in-game prompts now show keyboard keys.
-
-
-Fixes
-
-Vilocity lays out menus, the HUD and the pause map correctly at 1440p again. 1440p now needs 22 GB of free memory instead of 24, and the shaders from old translators are cleared out automatically.
-El1xr&#x27;s launcher starts about </description></item><item><title>i95 0.5.0 goes by one name, and Vilocity reports about 30 fps</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#i95-0-5-0-one-name-vilocity-reports-30-fps</link><guid isPermaLink="false">i95-0-5-0-one-name-vilocity-reports-30-fps</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Launcher
-
-One name: the old Neonbridge and 6ixpack names are gone. Settings are now I95_*, each runtime&#x27;s spec is I95.toml, and data lives in %LOCALAPPDATA%\i95.
-i95-own removed: the vendored TuxBox build and its debug and packaging options are gone, so the release zip is now 2.3 MB. Older releases were taken down.
-
-
-Speed
-
-Vilocity&#x27;s README now reports 25 to 33 fps, with 27.7 and 31.7 fps me</description></item><item><title>VIctory-NVIDIA RT runs the game&#x27;s own ray tracing, XCL builds 64% fewer pipelines, and i95 drops its loader art</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds</link><guid isPermaLink="false">victory-nvidia-rt-runs-the-game-s-own-ray-tracing-xcl-builds</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Picture
-
-VIctory-NVIDIA RT now hooks the game&#x27;s own ray-tracing builder calls (VICTORYRTNATIVE=1). Its README says it works, but at 5 to 8 fps. Its plain mode reports about 14 fps on first start, and 30 fps instead of 25 where some blocks are left out.
-victory-hydra turns hair strands on by default. It also adds 8 GB VRAM limits for AMD and Intel cards and a one-click updater that keeps your </description></item><item><title>Vilocity fixes rainbow faces, VIctory-RDNA adds Enhanced Barriers, and i95 0.4.17 fixes 14 launcher bugs</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#vilocity-fixes-rainbow-faces-victory-rdna-adds-enhanced-barr</link><guid isPermaLink="false">vilocity-fixes-rainbow-faces-victory-rdna-adds-enhanced-barr</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Picture and crashes
-
-Vilocity fixed faces in rainbow blocks and clothes in other textures&#x27; colours. Copies the game makes into its streamed texture levels now reach the memory it samples them from.
-victory-amd4k stage 35 fixes a crash when closing the pause menu. Stage 36 scales its lane work down on CPUs with six cores or fewer.
-XCL registers unwind info for its stub and guard thunks, so exc</description></item><item><title>Vilocity starts on Windows 10, Tap-in ships r35, and Hydra gets mouse and keyboard</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</link><guid isPermaLink="false">vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Fixes that matter
-
-Vilocity no longer crashes about 32 frames in on Windows 10. The game&#x27;s own root signatures now go through the Agility SDK, so the 1,245 that Windows 10&#x27;s DirectX refused now load.
-Leonida can recheck an upload against the game&#x27;s own writes before submitting it (off by default). This fixes faces with coloured specks or blue lines when lists are recorded on several threads.
-</description></item><item><title>Vilocity reports 40.8 fps, and 8 GB cards get a smarter budget</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#vilocity-reports-40-8-fps-and-8-gb-cards-get-a-smarter-budge</link><guid isPermaLink="false">vilocity-reports-40-8-fps-and-8-gb-cards-get-a-smarter-budge</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-A new high
-Vilocity&#x27;s README now reports 40.8 fps in typical play (25 ms a frame), up from 30.7. That is the highest figure any author has published so far. It also passes its sharpening setting through to DLSS.
-
-Speed
-
-victory-amd4k landed stages 28 to 30: reservation caches, direct copies and more parallel submission.
-Mandy ported submission-thread work from VIctory-lap and moved list scrat</description></item><item><title>FoxHound 0.8.1, mouse and keyboard in Neo, and ray tracing traced on the card</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#foxhound-0-8-1-mouse-and-keyboard-in-neo-and-ray-tracing-tra</link><guid isPermaLink="false">foxhound-0-8-1-mouse-and-keyboard-in-neo-and-ray-tracing-tra</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
+CGBJ makes textures in free pieces of its blocks when the card runs out of room, uses 16 MiB blocks on small cards, and plans with at most 55 % of NVIDIA cards of 10 GB or less. It also avoids an AMD DXIL crash.
+VIctory-NVIDIA keeps 8 GiB of the title&#x27;s memory </description></item><item><title>i95 0.5.0 goes by one name, VIctory-NVIDIA RT runs the game&#x27;s own ray tracing, and Vilocity reports 25 to 33 fps</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#neo-adds-native-mouse-aiming-vilocity-fixes-1440p</link><guid isPermaLink="false">neo-adds-native-mouse-aiming-vilocity-fixes-1440p</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Numbers from the authors
 
-VIctory-NVIDIA RT builds and traces the game&#x27;s ray tracing structures on the card. It runs at 14 to 17 fps in the world, still below emulated ray tracing (13.8 against 17.7 fps over six minutes on an RTX 5090).
-VIctory-NVIDIA reports about 14 fps with DLSS frame generation on its first run.
-victory-amd-um reports 13 fps with ray tracing on.
+Vilocity&#x27;s README now reports 25 to 33 fps, with 27.7 and 31.7 fps measured.
+VIctory-NVIDIA RT now hooks the game&#x27;s own ray-tracing builder calls (VICTORYRTNATIVE=1). Its README says it works, but at 5 to 8 fps. Its plain mode reports 14 to 17 fps, up to 30 fps with some blocks left out. It also speeds up its shader translator: a faster hasher, fewer rounds and switc</description></item><item><title>Vilocity reports 40.8 fps and starts on Windows 10, El1xr reaches about 24 fps at 1440p, and FoxHound 0.8.1 ships</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</link><guid isPermaLink="false">vilocity-starts-on-windows-10-tap-in-ships-r35-and-hydra-get</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
-
-Releases and features
-
-F</description></item><item><title>El1xr reaches about 24 fps at 1440p, and Soldier16 lifts the 30 Hz cap</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#el1xr-reaches-about-24-fps-at-1440p-and-soldier16-lifts-the-</link><guid isPermaLink="false">el1xr-reaches-about-24-fps-at-1440p-and-soldier16-lifts-the-</guid><pubDate>Sun, 29 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Authors&#x27; own numbers
-i95 now reads every author&#x27;s README each hour for new frame rates, and the rankings use them. El1xr reports about 24 fps at 1440p across a 30-minute open-world session with no crashes, on an RTX 5090. VI-BR-Port reports 27 to 30 fps on its Series S profile. Vilocity reports 30.7 fps in typical play. After the re-rank, VIctorious rose from 8th to 3rd.
-
-Speed
-
-Soldier16 unl</description></item><item><title>i95 shows what&#x27;s on your disk, and installs its own build tools</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#i95-shows-what-s-on-your-disk-and-installs-its-own-build-too</link><guid isPermaLink="false">i95-shows-what-s-on-your-disk-and-installs-its-own-build-too</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-New in i95 0.4.14
-
-Storage… lists every folder i95 keeps, with sizes that fill in as they are measured: each runtime&#x27;s build and caches, each runtime&#x27;s source, logs, and VIctory&#x27;s shared shader cache. Source trees from old commits are marked safe to delete. You can open or delete any folder; saves are never listed.
-Install… now installs what a runtime needs to build, such as Rust, Visual Stud</description></item><item><title>100 runtimes, volumetric light on by default, and ScriptHook arrives</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#100-runtimes-volumetric-light-on-by-default-and-scripthook-a</link><guid isPermaLink="false">100-runtimes-volumetric-light-on-by-default-and-scripthook-a</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
+Numbers from the authors
+i95 now reads every author&#x27;s README each hour for new frame rates, and the rankings use them. Vilocity&#x27;s README reports 40.8 fps in typical play (25 ms a frame), the highest figure any author had published. El1xr reports about 24 fps at 1440p across a 30-minute open-world session with no crashes, on an RTX 5090. VI-BR-Port reports 27 to 30 fps on its Series S profile.</description></item><item><title>i95 passes 100 runtimes, ScriptHook arrives, and mouse and keyboard spread</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#i95-shows-what-s-on-your-disk-and-installs-its-own-build-too</link><guid isPermaLink="false">i95-shows-what-s-on-your-disk-and-installs-its-own-build-too</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 i95 passes 100 runtimes
 Sixteen more source-only forks joined. By their authors&#x27; own reports: VIctory-Neo at 39 fps on an RTX 3090 Ti, LinkoArts at 24 fps on an RTX 4060, and victory-tapin, which finished the first Chapter I mission on an RTX 3070 over 46 runs without a crash. All 16 are open source, with no binaries.
 
-Picture
-
-Vilocity turns volumetric lighting on by default and brings in AM</description></item><item><title>Wave-wide shaders as a last resort, and an RX 9070 crash fixed</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#wave-wide-shaders-as-a-last-resort-and-an-rx-9070-crash-fixe</link><guid isPermaLink="false">wave-wide-shaders-as-a-last-resort-and-an-rx-9070-crash-fixe</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-The 64-lane problem, handled more carefully
-The console&#x27;s GPU runs shader programs 64 lanes wide; NVIDIA cards run 32. The &quot;wave-wide&quot; fallback that bridges the gap is now being reined in. cool_fox&#x27;s translator (version 6) uses it only as a last resort, after the per-lane split and a threading retry have both failed. VIctory-NVIDIA now keeps the reflection shaders out of the fallback by defau</description></item><item><title>Mouse and keyboard, player menus, and no more motion-blur smears</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#mouse-and-keyboard-player-menus-and-no-more-motion-blur-smea</link><guid isPermaLink="false">mouse-and-keyboard-player-menus-and-no-more-motion-blur-smea</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
 Playing it like a PC game
 
-Kitty6 ported VIctory-NVIDIA&#x27;s window, input, and mouse-and-keyboard patches, with mouse and keyboard on by default. Its new all-in-one launcher (setup checklist, settings, controls, play and logs) shares one settings file with the in-game F1 menu.
-El1xr added a player menu on F9 (skip intro, sound, trainer, screenshots) and a live windowed or borderless switch. It </description></item><item><title>Smaller buffers, fewer white specks, and ports between rivals</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#smaller-buffers-fewer-white-specks-and-ports-between-rivals</link><guid isPermaLink="false">smaller-buffers-fewer-white-specks-and-ports-between-rivals</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Mandy pools its small buffers
-Mandy measured how many upload and shared buffers it makes each second, then put the small ones (up to 4 MiB) into blocks that are made once and reused after their work is submitted. That is now on by default; LEONIDA_SMALL_BUFFER_POOL=0 restores the old behaviour. It also fixed the white specks indoors by keeping the light of particles and dust within four times</description></item><item><title>Runtimes that tell you what holds the frame rate back</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#runtimes-that-tell-you-what-holds-the-frame-rate-back</link><guid isPermaLink="false">runtimes-that-tell-you-what-holds-the-frame-rate-back</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Explaining the frame rate
-
-VIctory-NVIDIA added a &quot;What limits fps&quot; box to its F1 menu: it says what is holding the frame rate back and what to try. Its LDS last-resort path is now off by default, and frame generation opens correctly on upscaled 3D scenes.
-Vilocity v0.2.0 logs the PC, memory and stutter every five seconds and memory at a crash, and its panel shows frame generation&#x27;s fps besid</description></item><item><title>Twelve new runtimes, DLSS for the leader, and the 16 GB crash hunt</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#twelve-new-runtimes-dlss-for-the-leader-and-the-16-gb-crash-</link><guid isPermaLink="false">twelve-new-runtimes-dlss-for-the-leader-and-the-16-gb-crash-</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
-
-Twelve new runtimes in i95
-All source-only, all GPL-3.0, all VIctory forks tuned for one card. The best by its author&#x27;s own report is victory-nvidia-hybrid: 30.5 to 33 fps on an RTX 5070 at Series S with half render scale. kport reports 22 fps at native 1080p on an RTX 5070 Ti, and victory-rtx3070-8gb 21.6 to 26.5 fps on an 8 GB card with DLSS. At the low end, VIctory-GTX1060-ES gets 6 to 8 f</description></item><item><title>The memory wall, ray tracing by default, and launchers that explain themselves</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#the-memory-wall-ray-tracing-by-default-and-launchers-that-ex</link><guid isPermaLink="false">the-memory-wall-ray-tracing-by-default-and-launchers-that-ex</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
+Kitty6 ported VIctory-NVIDIA&#x27;s window, input an</description></item><item><title>The memory wall, twelve new runtimes, and DLSS for the leader</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#smaller-buffers-fewer-white-specks-and-ports-between-rivals</link><guid isPermaLink="false">smaller-buffers-fewer-white-specks-and-ports-between-rivals</guid><pubDate>Sat, 28 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 The big picture
 Three themes ran through almost every fork. First, memory: 16 GB PCs and 8 GB cards are where most runs die, and half the forks shipped fixes for out-of-memory crashes, idle-pool reclaim and texture caps. Second, moving work onto the GPU: texture detiling, readback and compares keep migrating off the CPU copy loop. Third, launchers that say what went wrong instead of closing s</description></item></channel></rss>
