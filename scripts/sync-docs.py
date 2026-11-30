@@ -88,6 +88,24 @@ TAGS = {
 }
 rows = []
 stats = {}
+# The family lines, from each tracked runtime's line in analysis.tsv.
+LINES = [
+    ("cool_fox", "cool_fox / CGBJ", "Threaded translation, joined submissions, replay and compose on top of VIctory."),
+    ("trustno1", "trustno1's VIctory-NVIDIA", "cool_fox with DLSS and comparing on the card; mostly NVIDIA tunes."),
+    ("Vice-Tay", "Vice-Tay", "Forks of the tracker's leader, many of them for AMD."),
+    ("fxceless", "fxceless victory-fork", "Zero-copy, tiled textures and texture write-back on top of VIctory."),
+    ("own", "Own engines", "Written mostly from scratch; some borrow pieces from the lines above."),
+]
+families = {}
+
+
+def family(line):
+    l = line.lower()
+    for k, _, _ in LINES:
+        if l.startswith(k.lower()) or (k == "own" and l.startswith("ours")):
+            return k
+    return "other"
+
 for l in lines:
     if not re.match(r"^\| \d+ \| [\d.]+ \| \[", l):
         continue
@@ -104,6 +122,7 @@ for l in lines:
     tested = "" if ours.strip() in ("—", "-", "") else " tested"
     key = url.lower().removeprefix("https://github.com/")
     line, tags = ana.get(key, ("", []))
+    families.setdefault(family(line), []).append(name)
     for t in tags:
         st = stats.setdefault(t, [0, None, None])
         st[0] += 1
@@ -128,6 +147,15 @@ for t, (label, desc) in TAGS.items():
     cards.append(f'<button class="strat" data-t="{t}"><b>{html.escape(label)}</b><span class="n">{n} runtime{"s" if n != 1 else ""}</span>'
                  f'<p>{html.escape(desc)}</p><span class="best">Best ranked: {html.escape(best)} ({bs})</span></button>')
 h = re.sub(r"(<!--strategies:start-->).*?(<!--strategies:end-->)", lambda m: m.group(1) + "\n" + "\n".join(cards) + "\n" + m.group(2), h, count=1, flags=re.S)
+fam = []
+for k, title, desc in LINES:
+    names = families.get(k, [])
+    if names:
+        fam.append(f'<div class="f"><b>{html.escape(title)} <span class="fork">{len(names)} runtime{"s" if len(names) != 1 else ""}</span></b>'
+                   f'<p>{html.escape(desc)}</p><ul><li>{html.escape(", ".join(names))}</li></ul></div>')
+other = families.get("other", [])
+note = f'<p class="fork">Other lines: {html.escape(", ".join(other))}.</p>' if other else ""
+h = re.sub(r"(<!--lines:start-->).*?(<!--lines:end-->)", lambda m: m.group(1) + '<div class="tree">' + "".join(fam) + "</div>" + note + m.group(2), h, count=1, flags=re.S)
 h = re.sub(r'(<span id="count">)\d*(</span>)', lambda m: f"{m.group(1)}{len(rows)}{m.group(2)}", h)
 ix.write_text(h, encoding="utf-8", newline="\n")
 # News: every post gets an id from its title, and the list of posts at the top follows them.
