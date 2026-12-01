@@ -1,5 +1,7 @@
 # i95: GTA 6 PC Launcher — try every GTA VI PC port from one app
 
+> **i95 is no longer maintained.** Due to lack of support, the launcher, runtime list and website will not be updated anymore. The code stays up under GPL-3.0; forks are welcome.
+
 **i95 is a free Windows app that lets you try all the fan projects running the Xbox version of GTA 6 on PC, from one window.** You pick a project, press Play, and i95 does the rest.
 
 It does **not** include the game. You need your own copy of the Xbox Series game files. There are no game files, keys or cracks in it.
