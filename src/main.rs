@@ -24,6 +24,9 @@ mod dxc;
 mod runtimes;
 mod ztrx;
 mod hang_watch;
+mod saves;
+mod recommend;
+mod mem_guard;
 mod dxil_upgrade;
 mod game_settings;
 mod picker;
@@ -165,7 +168,7 @@ fn run(args: &[OsString]) -> Result<(), Box<dyn Error>> {
             Some("--verify") => {
                 // Read-only check of a game dump (ScarlettPort's verify): every archive, a whole pack\, no empty files or dead links.
                 let dir = PathBuf::from(val("--verify")?);
-                let worst = verify::print(&dir, true);
+                let worst = verify::print_with_hashes(&dir);
                 std::process::exit(if worst == verify::Level::Bad { 1 } else { 0 });
             }
             Some("--build-only") => mode = Mode::BuildOnly,

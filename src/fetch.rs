@@ -65,6 +65,41 @@ fn pin(dir: &Path) -> Option<String> {
     (c.len() == 40 && c.chars().all(|c| c.is_ascii_hexdigit())).then_some(c)
 }
 
+/// The commit a runtime's tree is of: its .nbfetched (a download), else its UPSTREAM.
+fn tree_commit(name: &str, root: &Path) -> Option<String> {
+    fs::read_to_string(root.join(".nbfetched")).ok().map(|c| c.trim().to_owned()).filter(|c| !c.is_empty())
+        .or_else(|| pin(&crate::runtimes::vendor().join(name)))
+}
+
+/// After a build: the commit built, in built-commit.txt in the runtime's cache.
+pub fn record_built(name: &str, root: &Path) {
+    if let Some(c) = tree_commit(name, root) {
+        let dir = crate::runtimes::cache_of(name);
+        let _ = fs::create_dir_all(&dir);
+        let _ = fs::write(dir.join("built-commit.txt"), c);
+    }
+}
+
+/// "Update available": a runtime built here before whose built commit is not
+/// the one vendor/<name>/UPSTREAM names now. (built, latest), short. The
+/// comparison is ViceLauncher's (LuckyHead11, Services/UpdateChecker.cs
+/// L206-228, isBehind and Short; Apache-2.0, with credit): neither commit a
+/// prefix of the other means behind. i95 compares with the vendored UPSTREAM
+/// (moved by the catalog update), so no GitHub request is made here.
+/// I95_UPDATE_TAG=0 off.
+pub fn update_available(name: &str) -> Option<(String, String)> {
+    if std::env::var("I95_UPDATE_TAG").is_ok_and(|v| v.trim() == "0") {
+        return None;
+    }
+    let built = fs::read_to_string(crate::runtimes::cache_of(name).join("built-commit.txt")).ok()?.trim().to_lowercase();
+    let latest = pin(&crate::runtimes::vendor().join(name))?.to_lowercase();
+    if built.is_empty() || built.starts_with(&latest) || latest.starts_with(&built) {
+        return None;
+    }
+    let short = |c: &str| c.chars().take(7).collect::<String>();
+    Some((short(&built), short(&latest)))
+}
+
 fn cache_dir(name: &str, commit: &str) -> PathBuf {
     super::runtimes::pack_dir().join("src").join(format!("{name}-{}", &commit[..12]))
 }

@@ -432,3 +432,101 @@ mod fuzz_tests {
         crate::fuzz::check("parse_manifest", |s| { let _ = parse_manifest(s); });
     }
 }
+
+// ---- Game-file SHA-256 check against a shipped list ----
+// Ported from DismalWraps' VIctory-Launcher launcher.ps1 L19-23 and
+// L3674-3750 (Read-List, Find-List, Complete-Check; GPL-3.0, with credit), with
+// its list checksums/xbox-1.0.2.1.txt shipped as data (data/checksums/; only
+// hashes, sizes and file names). The list that fits the copy is the one most
+// of whose files are there with their sizes (half at least); each listed file
+// is then hashed and compared. Read-only: nothing is repaired. Runs with
+// `i95 --verify` only (it reads the whole game); I95_VERIFY_HASH=0 off.
+// i95 change: files not on the list are not hashed (the list is the copy).
+
+const LISTS: [(&str, &str); 1] = [("xbox-1.0.2.1", include_str!("../data/checksums/xbox-1.0.2.1.txt"))];
+
+struct HashList {
+    title: String,
+    files: Vec<(String, String, u64)>,
+}
+
+fn read_list(name: &str, text: &str) -> HashList {
+    let mut l = HashList { title: name.to_owned(), files: Vec::new() };
+    for line in text.lines() {
+        if let Some(t) = line.strip_prefix("# title: ") {
+            l.title = t.trim().to_owned();
+        } else if !line.starts_with('#') {
+            let mut p = line.splitn(3, ' ');
+            if let (Some(h), Some(n), Some(f)) = (p.next(), p.next(), p.next()) && let Ok(n) = n.parse() {
+                l.files.push((f.trim_end().to_owned(), h.to_lowercase(), n));
+            }
+        }
+    }
+    l
+}
+
+fn file_sha256(p: &Path) -> std::io::Result<String> {
+    use sha2::{Digest, Sha256};
+    let mut f = std::fs::File::open(p)?;
+    let mut h = Sha256::new();
+    std::io::copy(&mut f, &mut h)?;
+    Ok(format!("{:x}", h.finalize()))
+}
+
+/// Find-List + Complete-Check: findings for the game folder.
+pub fn hashes(dir: &Path) -> Vec<Finding> {
+    if std::env::var("I95_VERIFY_HASH").is_ok_and(|v| v.trim() == "0") {
+        return Vec::new();
+    }
+    let size = |f: &str| std::fs::metadata(dir.join(f)).ok().map(|m| m.len());
+    let best = LISTS.iter().map(|(n, t)| read_list(n, t))
+        .map(|l| { let same = l.files.iter().filter(|(f, _, n)| size(f) == Some(*n)).count(); (same, l) })
+        .filter(|(same, l)| *same > 0 && same * 2 >= l.files.len())
+        .max_by_key(|(same, _)| *same);
+    let Some((_, list)) = best else {
+        return vec![Finding { level: Level::Warn, title: "Checksums".into(), detail: "no shipped checksum list fits this copy; not compared".into(), path: None }];
+    };
+    let (mut changed, mut missing, mut unreadable) = (Vec::new(), Vec::new(), Vec::new());
+    for (i, (f, h, _)) in list.files.iter().enumerate() {
+        let p = dir.join(f);
+        crate::splash::step(0.0, 1.0, "Checking game files", i as u64, Some(list.files.len() as u64));
+        if !p.is_file() {
+            missing.push(f.clone());
+            continue;
+        }
+        match file_sha256(&p) {
+            Ok(got) if got == *h => {}
+            Ok(_) => changed.push(f.clone()),
+            Err(e) => unreadable.push(format!("{f} ({e})")),
+        }
+    }
+    let mut out = Vec::new();
+    let n = list.files.len();
+    if changed.is_empty() && missing.is_empty() && unreadable.is_empty() {
+        out.push(Finding { level: Level::Ok, title: "Checksums".into(), detail: format!("all {n} files match the list \"{}\"", list.title), path: None });
+    } else {
+        let mut d = format!("against \"{}\" ({n} files): {} changed, {} missing, {} unreadable", list.title, changed.len(), missing.len(), unreadable.len());
+        for (k, v) in [("changed", &changed), ("missing", &missing), ("unreadable", &unreadable)] {
+            if !v.is_empty() {
+                d.push_str(&format!("; {k}: {}", v.iter().take(20).cloned().collect::<Vec<_>>().join(", ")));
+            }
+        }
+        out.push(Finding { level: Level::Bad, title: "Checksums".into(), detail: d, path: Some(dir.to_path_buf()) });
+    }
+    out
+}
+
+/// `i95 --verify`: the findings, then the checksum check.
+pub fn print_with_hashes(dir: &Path) -> Level {
+    let mut worst = print(dir, true);
+    for f in hashes(dir) {
+        let tag = match f.level { Level::Ok => "ok  ", Level::Warn => "WARN", Level::Bad => "BAD " };
+        println!("[verify] {tag} {}: {}", f.title, f.detail);
+        if f.level == Level::Bad {
+            worst = Level::Bad;
+        } else if f.level == Level::Warn && worst == Level::Ok {
+            worst = Level::Warn;
+        }
+    }
+    worst
+}

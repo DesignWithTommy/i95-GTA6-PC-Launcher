@@ -297,6 +297,9 @@ struct Row {
     gpu: String,
     fork: String,
     about: String,
+    /// The fit for this PC (src/recommend.rs) and whether it is the best one.
+    fit: Option<u32>,
+    best: bool,
 }
 
 /// The list filters, cycled by clicking "Show:" (right click goes back).
@@ -653,7 +656,7 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
         let x = DETAILS;
         text(dc, &row.title, rect(x, HEADER + 24, w - 32, HEADER + 64), TEXT, f.title, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS);
         let lines: Vec<(&str, String)> = {
-            vec![
+            let v = vec![
                 ("Based on", row.fork.clone()),
                 ("Commit", if row.updated == "-" { row.upstream.clone() } else { format!("{}  \u{00B7}  {}", row.upstream, ago(&row.updated)) }),
                 ("Licence", row.licence.clone()),
@@ -665,7 +668,23 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
                     (Some(_), Some(fps)) => fps,
                     (Some(n), None) => format!("{n} frames"),
                 }),
-            ]
+            ];
+            // Fps figures and play time (DismalWraps' Get-SessionFigures), the fit for
+            // this PC (ViceLauncher's Score.Fit) and an update tag (UpdateChecker).
+            let mut v = v;
+            if let Some((figs, played)) = crate::runtimes::fps_stats(&row.name) {
+                if let Some(f) = figs {
+                    v.push(("Fps", f));
+                }
+                v.push(("Played", played));
+            }
+            if let Some(f) = row.fit {
+                v.push(("This PC", format!("{f}/100 \u{00B7} {}{}", crate::recommend::label(f), if row.best { " \u{00B7} best for this PC" } else { "" }) + &crate::preflight::gpu_info().map_or(String::new(), |g| format!(" ({})", g.name))));
+            }
+            if let Some((built, latest)) = crate::fetch::update_available(&row.name) {
+                v.push(("Update", format!("available: built {built}, now {latest}")));
+            }
+            v
         };
         // The preset rows' height, measured first: when the details and presets would
         // not fit above the footer, the detail lines close up (32 px down to 22) so the
@@ -908,7 +927,7 @@ fn rows_shallow() -> Vec<Row> {
             let repo = fs::read_to_string(crate::runtimes::vendor().join(&n).join("I95.toml")).ok().and_then(|t| {
                 t.lines().find_map(|l| l.strip_prefix("upstream = \"").and_then(|r| r.split('"').next()).filter(|u| u.starts_with("https://")).map(str::to_owned))
             });
-            Row { frames: None, missing: None, checked: false, updated: crate::runtimes::field(&n, "updated").unwrap_or_else(|| "-".into()), stars: crate::runtimes::field(&n, "stars").unwrap_or_else(|| "-".into()), gpu: crate::runtimes::field(&n, "gpu").unwrap_or_default(), fork: crate::runtimes::fork(&n).unwrap_or_else(|| "Own engine".into()), about: about.to_ascii_lowercase(), name: n, title: name_part, version, licence, upstream, repo }
+            Row { frames: None, missing: None, checked: false, updated: crate::runtimes::field(&n, "updated").unwrap_or_else(|| "-".into()), stars: crate::runtimes::field(&n, "stars").unwrap_or_else(|| "-".into()), gpu: crate::runtimes::field(&n, "gpu").unwrap_or_default(), fork: crate::runtimes::fork(&n).unwrap_or_else(|| "Own engine".into()), about: about.to_ascii_lowercase(), name: n, title: name_part, version, licence, upstream, repo, fit: None, best: false }
         })
         .collect();
     // Best first by each toml's rank (as runs come in, the ranks change);
@@ -933,6 +952,24 @@ fn rows_shallow() -> Vec<Row> {
         r }).collect();
     for r in &mut old {
         r.title = format!("Archived \u{00B7} {}", r.title);
+    }
+    // "Best for this PC" (src/recommend.rs; I95_RECOMMEND=0 off): a badge on its row, rank order kept.
+    let names: Vec<String> = rows.iter().chain(old.iter()).map(|r| r.name.clone()).collect();
+    if let Some(fits) = crate::recommend::fits(&names) {
+        let best = crate::recommend::best(&fits);
+        for r in rows.iter_mut().chain(old.iter_mut()) {
+            r.fit = fits.iter().find(|(n, _)| *n == r.name).map(|(_, f)| *f);
+            if best.as_deref() == Some(r.name.as_str()) {
+                r.best = true;
+                r.version = format!("\u{2605} Best for this PC \u{00B7} {}", r.version);
+            }
+        }
+    }
+    // Built before and behind its UPSTREAM: tagged (src/fetch.rs update_available).
+    for r in rows.iter_mut() {
+        if crate::fetch::update_available(&r.name).is_some() {
+            r.version = format!("Update available \u{00B7} {}", r.version);
+        }
     }
     rows.append(&mut old);
     rows
@@ -1411,6 +1448,7 @@ const WM_MOUSELEAVE: u32 = 0x02A3;
 const ID_OPTS_HELP: usize = 115;
 const ID_OPTIONS: usize = 116;
 const ID_DONE: usize = 117;
+const ID_RESTORE: usize = 118;
 /// Check boxes are ID_TOGGLE + their TOGGLES index.
 const ID_TOGGLE: usize = 140;
 const TOGGLE_H: i32 = 30;
@@ -1892,8 +1930,40 @@ fn advanced_command(hwnd: HWND, id: usize, code: usize) {
         ID_DONE => unsafe {
             ShowWindow(hwnd, SW_HIDE);
         },
+        ID_RESTORE => restore_saves(hwnd),
         ID_OPTS_HELP => options_window(hwnd, &format!("{}: options", crate::runtimes::title(&running())), &options_help()),
         _ => {}
+    }
+}
+
+/// Restore saves (src/saves.rs, DismalWraps' Invoke-Restore): the selected
+/// runtime's backups, newest first, each offered in turn; the current saves
+/// are backed up before one is brought back.
+fn restore_saves(hwnd: HWND) {
+    let name = running();
+    let data = crate::runtimes::save_root(&name);
+    let all = crate::saves::backups(&crate::saves::place(&name));
+    if all.is_empty() {
+        message(hwnd, &format!("{name} has no save backups yet. i95 makes one before each start (I95_SAVE_BACKUP=0 turns that off)."), MB_ICONINFORMATION);
+        return;
+    }
+    let title = wide("Restore saves");
+    for (i, b) in all.iter().enumerate() {
+        let bytes: u64 = b.files.iter().map(|f| f.size).sum();
+        let other = if !b.from.is_empty() && !b.from.eq_ignore_ascii_case(&data.display().to_string()) { format!("\n\nIt was made of {}.", b.from) } else { String::new() };
+        let q = wide(&format!("Restore {name}'s backup {} of {} ({}, {} files, {}) into {}?{other}\n\nThe saves there now are backed up first.\n\nYes: restore it.  No: show the next older ({} of {}).  Cancel: stop.",
+            i + 1, all.len(), if b.made.is_empty() { &b.name } else { &b.made }, b.files.len(), crate::verify::human(bytes), data.display(), (i + 2).min(all.len()), all.len()));
+        match unsafe { MessageBoxW(hwnd, q.as_ptr(), title.as_ptr(), MB_YESNOCANCEL | MB_ICONQUESTION) } {
+            IDYES => {
+                match crate::saves::restore_named(&name, &data, &b.name) {
+                    Ok(t) => message(hwnd, &t, MB_ICONINFORMATION),
+                    Err(e) => message(hwnd, &format!("Nothing was restored: {e}"), MB_ICONWARNING),
+                }
+                return;
+            }
+            IDNO => continue,
+            _ => return,
+        }
     }
 }
 
@@ -2046,6 +2116,7 @@ fn create_advanced(owner: HWND, memory: &[(String, String)]) {
     ADVANCED.set(hwnd);
 
     button(hwnd, "Options list", (24, 56, 120, 32), ID_OPTS_HELP);
+    button(hwnd, "Restore saves\u{2026}", (152, 56, 150, 32), ID_RESTORE);
 
     label(hwnd, "Options for this run", (24, options_y - 6, 400, 20));
     let options = edit(hwnd, WS_VSCROLL | (ES_MULTILINE | ES_AUTOVSCROLL | ES_WANTRETURN) as u32, (24, options_y + 24, ADV_WIDTH - 48, 96), ID_OPTIONS);

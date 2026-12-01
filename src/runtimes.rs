@@ -984,6 +984,13 @@ fn keep_error_line(kept: &mut Vec<String>, line: &str) {
 
 /// Builds the tree when its exe is stale. I95_BUILD=0 never builds.
 fn build(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>> {
+    let exe = build_tree(name, root, spec)?;
+    // The commit this build is of, for the picker's "update available" tag.
+    crate::fetch::record_built(name, root);
+    Ok(exe)
+}
+
+fn build_tree(name: &str, root: &Path, spec: &Spec) -> Result<PathBuf, Box<dyn Error>> {
     crate::fetch::ensure(name, &vendor().join(name), root, spec.str("upstream"))?;
     crate::fetch::shader_key_patch(name, root);
     let exe = root.join(spec.str("exe").ok_or_else(|| format!("runtime {name}: I95.toml names no exe"))?);
@@ -1680,6 +1687,16 @@ fn family_saves() -> PathBuf {
     pack().join("save")
 }
 
+/// Where a runtime's saves were the last time it ran (save-dir.txt in its
+/// cache), else where they would be: the family folder or its own cache.
+pub fn save_root(name: &str) -> PathBuf {
+    if let Ok(t) = fs::read_to_string(cache(name).join("save-dir.txt")) && !t.trim().is_empty() {
+        return PathBuf::from(t.trim());
+    }
+    let family = victory_tree(name).is_some() && matches!(name, "victory" | "vitoriabr" | "vibrport" | "unified" | "flamingo");
+    if family && std::env::var("I95_SHARED").is_ok_and(|v| v.trim() == "1") { family_saves() } else { cache(name) }
+}
+
 /// Moves the trees' old save folders into [`family_saves`], file by file
 /// (copied, verified, then deleted; a file already there is never
 /// overwritten). Newest first, so on a clash the first source's file stays:
@@ -1852,6 +1869,21 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
                 if line.contains("PresentX #") || line.contains("frame times: ") || fps(&line).is_some() {
                     crate::splash::first_frame();
                 }
+                if let Some(r) = fps(&line) {
+                    FIRST_FPS.lock().unwrap_or_else(|e| e.into_inner()).get_or_insert_with(std::time::Instant::now);
+                    let mut v = READINGS.lock().unwrap_or_else(|e| e.into_inner());
+                    if v.len() < 1_000_000 {
+                        v.push(r);
+                    }
+                }
+                // The freeze watch (src/hang_watch.rs): "slow host submission" lines.
+                if let Some(w) = crate::hang_watch::stall_line(&line) {
+                    println!("{w}");
+                    let _ = writeln!(out, "{w}");
+                    if !crate::splash::closed() {
+                        crate::splash::pulse(&w);
+                    }
+                }
                 crate::splash::line(&line);
                 if let Some(n) = line.split("frame times: ").nth(1).and_then(|s| s.split(' ').next()).and_then(|s| s.parse::<u64>().ok()) {
                     f.0 += n;
@@ -1866,6 +1898,11 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
             }
         })
     };
+    *FIRST_FPS.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    READINGS.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    crate::hang_watch::reset();
+    // The memory guard (src/mem_guard.rs): warns, never ends the game.
+    let guard = crate::mem_guard::start(name, sink.clone());
     let a = pump(Box::new(child.stdout.take().unwrap()));
     let b = pump(Box::new(child.stderr.take().unwrap()));
     let started = std::time::Instant::now();
@@ -1889,6 +1926,8 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
     if !timed_out {
         let _ = (a.join(), b.join());
     }
+    guard.store(true, std::sync::atomic::Ordering::Relaxed);
+    *PLAYED.lock().unwrap_or_else(|e| e.into_inner()) = FIRST_FPS.lock().unwrap_or_else(|e| e.into_inner()).map(|t| t.elapsed().as_secs());
     crate::splash::close();
     println!("[launch] {name} exited ({status})");
     // Stopped by --timeout as asked: not a crash, no failure box.
@@ -2270,6 +2309,70 @@ fn graphics_chunk(name: &str, mut cmd: Command, skip: u64, all: Option<u64>) -> 
     }
 }
 
+/// When this run's first frame rate came, and the seconds from it to the end (play time).
+static FIRST_FPS: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+static PLAYED: Mutex<Option<u64>> = Mutex::new(None);
+/// This run's frame rates, kept with logging off too.
+static READINGS: Mutex<Vec<f64>> = Mutex::new(Vec::new());
+
+/// Fps figures beyond the mean: median, 5% low (the mean of the worst
+/// twentieth, one reading at least) and the worst reading. Ported from
+/// DismalWraps' VIctory-Launcher launcher.ps1 L2982-3010 (Get-SessionFigures,
+/// Test-SessionTime; GPL-3.0, with credit). None without readings.
+pub fn fps_figures(readings: &[f64]) -> Option<(f64, f64, f64)> {
+    let mut v: Vec<f64> = readings.iter().copied().filter(|f| f.is_finite() && *f > 0.0).collect();
+    if v.is_empty() {
+        return None;
+    }
+    v.sort_by(f64::total_cmp);
+    let n = v.len();
+    let median = if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 };
+    let few = (n / 20).max(1);
+    let low = v[..few].iter().sum::<f64>() / few as f64;
+    Some((median, low, v[0]))
+}
+
+/// Writes fps-stats.txt in the runtime's cache (beside last-perf.txt): this
+/// run's median, 5% low, worst, samples and play time (first frame rate to
+/// exit), and the total play time; a session over a day is not counted, as
+/// Test-SessionTime. I95_FPS_STATS=0 off.
+fn write_fps_stats(cache: &Path) {
+    if std::env::var("I95_FPS_STATS").is_ok_and(|v| v.trim() == "0") {
+        return;
+    }
+    let readings = READINGS.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let file = cache.join("fps-stats.txt");
+    let old = fs::read_to_string(&file).unwrap_or_default();
+    let total_before: u64 = old.lines().find_map(|l| l.strip_prefix("total_played ")?.trim().parse().ok()).unwrap_or(0);
+    let played = PLAYED.lock().unwrap_or_else(|e| e.into_inner()).filter(|&s| s > 0 && s <= 86_400);
+    let total = total_before + played.unwrap_or(0);
+    let mut out = String::new();
+    match fps_figures(&readings) {
+        Some((m, l, w)) => out.push_str(&format!("median {m:.1}\nlow5 {l:.1}\nworst {w:.1}\nsamples {}\n", readings.len())),
+        // No readings this run: the last figures stay.
+        None => out.extend(old.lines().filter(|l| !l.starts_with("played ") && !l.starts_with("total_played ")).map(|l| format!("{l}\n"))),
+    }
+    out.push_str(&format!("played {}\ntotal_played {total}\n", played.unwrap_or(0)));
+    let _ = fs::write(file, out);
+}
+
+fn clock(s: u64) -> String {
+    if s < 60 { format!("{s} s") } else if s < 3600 { format!("{} min", s / 60) } else { format!("{} h {} min", s / 3600, (s % 3600) / 60) }
+}
+
+/// The picker's fps details: (figures "median 22.1 · 5% low 14.0 · worst 9.8", play time).
+pub fn fps_stats(name: &str) -> Option<(Option<String>, String)> {
+    let t = fs::read_to_string(cache(name).join("fps-stats.txt")).ok()?;
+    let get = |k: &str| t.lines().find_map(|l| l.strip_prefix(k)?.strip_prefix(' ').map(|v| v.trim().to_owned()));
+    let figs = match (get("median"), get("low5"), get("worst")) {
+        (Some(m), Some(l), Some(w)) => Some(format!("median {m}  \u{00B7}  5% low {l}  \u{00B7}  worst {w}")),
+        _ => None,
+    };
+    let played = get("played").and_then(|v| v.parse().ok()).unwrap_or(0);
+    let total = get("total_played").and_then(|v| v.parse().ok()).unwrap_or(0);
+    Some((figs, format!("{} last run  \u{00B7}  {} in all", clock(played), clock(total))))
+}
+
 /// The fps of a frame-rate line: `<prefix> 12.3 fps, 81.3 ms/frame ...`.
 fn fps(line: &str) -> Option<f64> {
     let at = line.find(" fps, ")?;
@@ -2445,6 +2548,8 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     // Our environment wins over the toml, except the VICTORY_* leftovers
     // clear_leftovers took out of the runtime's environment: those count as unset.
     let cleared = leftovers();
+    // Where this run's saves are (its VICTORY_DATA_DIR, else its data folder): backed up before a start.
+    let save_dir = env.iter().rev().find(|(k, _)| k == "VICTORY_DATA_DIR").map(|(_, v)| PathBuf::from(v)).unwrap_or_else(|| data.clone());
     for (k, v) in env {
         if std::env::var_os(&k).is_none() || cleared.iter().any(|c| c.eq_ignore_ascii_case(&k)) {
             cmd.env(k, v);
@@ -2584,6 +2689,9 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
     println!("[launch] {name} > {} {}", program.display(), args.join(" "));
     if matches!(task, Task::Run) {
         crate::crash::mark_run_start();
+        // Saves backed up before the start (DismalWraps' Invoke-Backup); the start goes on either way.
+        let _ = fs::write(cache.join("save-dir.txt"), save_dir.display().to_string());
+        crate::saves::before_start(name, &save_dir);
     }
     // --prewarm: the shaders, then the pipelines with the same environment.
     let after: Option<(Vec<_>, PathBuf)> = matches!(task, Task::Prewarm).then(|| {
@@ -2594,6 +2702,9 @@ pub fn run(name: &str, task: Task, game: Option<&Path>, exe: Option<&str>, log: 
         prewarm_pipelines_with(name, &spec, &root, &program, envs, cwd, &places, &cache, 1.0)?;
     }
     let mut why = None;
+    if matches!(task, Task::Run) {
+        write_fps_stats(&cache);
+    }
     if matches!(task, Task::Run) && let Some(l) = &log {
         let _ = fs::copy(l, cache.join("last-run.log"));
         // Performance summary of the run (ScarlettPort's perf readout): its fps lines.
