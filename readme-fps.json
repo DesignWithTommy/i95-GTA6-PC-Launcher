@@ -315,6 +315,7 @@
  ],
  "nvidia": [
   "victory.exe, with DLSS frame generation on, runs at about 14 fps on its first",
+  "…Raises the shown fps, not the game's own fps. It costs some GPU time and VRAM. Works best when the game already reaches 30 fps or more.",
   "Memory compares moved to the card: 11 to about 22 frames a second on the",
   "The 30 frames a second were the title's own frame interval, not the",
   "and, with frame generation, frames shown (FPS: 28.4 FG: 170.4).",
