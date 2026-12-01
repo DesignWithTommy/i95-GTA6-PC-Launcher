@@ -89,3 +89,6 @@ victory-c/victory-c.github.io  not a runtime (website)
 jfegalilei/ruleta-loteria-galilei  not a runtime
 lypthios/victory-lyfios  empty repo
 moesuito-dev/victory-native-prd  no source (docs, ships a zip)
+gyghyg/rad-victory  no source (1 file)
+tudorek12345/victory-progress-watch  not a runtime (tracker)
+yrndeen/ghst-trainer  not a runtime (trainer mod)
