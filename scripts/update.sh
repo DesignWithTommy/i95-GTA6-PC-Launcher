@@ -2,8 +2,9 @@
 # The hourly update loop in one command (run by hand or by Claude; no bot, no schedule):
 #   pull -> stars and times -> runtimes to upstream heads (ranks, catalog, site) -> README fps
 #   -> stage the loop's own files by name -> secret check -> commit -> pull -> push by hash.
-# Prints one summary line at the end; "NEWS DUE" when this push is the fourth update since
-# the last News post (the post itself is written by hand, then sync-docs, then pushed).
+# Prints one summary line at the end; "NEWS DUE" twice a day: when the last digest post
+# ("News: Digest ...") is 12 hours old or more. The digest covers every commit every tracked
+# repo made since then (scripts/digest.py collects them; the post is written by reading them).
 #   bash scripts/update.sh          # do it
 #   bash scripts/update.sh --dry    # everything but commit and push
 set -u
@@ -62,9 +63,8 @@ git pull -q --rebase --autostash origin main || { git rebase --abort 2>/dev/null
 H=$(git rev-parse HEAD)
 [ ${#H} -eq 40 ] || { echo "update: bad HEAD hash '$H'; not pushed" >&2; exit 1; }
 git push -q origin "$H:main" || { echo "update: push failed" >&2; exit 1; }
-# News is due every fourth update push: count Update commits since the last commit that added a post.
-last=$(git log -1 --format=%H -G '<article class="post"' -- docs/news.html)
-since=$(git log --format=%s ${last:+"${last}..HEAD"} | grep -c '^Update:')   # no post yet: every Update counts
-news=""; [ $((since % 4)) -eq 0 ] && [ "$since" -gt 0 ] && news="; NEWS DUE"
+# News is due twice a day: 12 hours or more since the last digest post.
+last=$(git log -1 --format=%ct --grep='^News: Digest' -- docs/news.html)
+news=""; [ $(( $(date +%s) - ${last:-0} )) -ge 43200 ] && news="; NEWS DUE (digest: python -I scripts/digest.py <dir>)"
 summary "${H:0:8}$news"
 rm -rf "$log"
