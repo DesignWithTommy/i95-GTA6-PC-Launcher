@@ -1903,6 +1903,14 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
     crate::hang_watch::reset();
     // The memory guard (src/mem_guard.rs): warns, never ends the game.
     let guard = crate::mem_guard::start(name, sink.clone());
+    // Stopped on every way out (a `?` too), not only the normal exit.
+    struct StopGuard(std::sync::Arc<std::sync::atomic::AtomicBool>);
+    impl Drop for StopGuard {
+        fn drop(&mut self) {
+            self.0.store(true, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+    let guard = StopGuard(guard);
     let a = pump(Box::new(child.stdout.take().unwrap()));
     let b = pump(Box::new(child.stderr.take().unwrap()));
     let started = std::time::Instant::now();
@@ -1926,7 +1934,7 @@ fn supervised(name: &str, mut cmd: Command, log: Option<&Path>, timeout: Option<
     if !timed_out {
         let _ = (a.join(), b.join());
     }
-    guard.store(true, std::sync::atomic::Ordering::Relaxed);
+    drop(guard);
     *PLAYED.lock().unwrap_or_else(|e| e.into_inner()) = FIRST_FPS.lock().unwrap_or_else(|e| e.into_inner()).map(|t| t.elapsed().as_secs());
     crate::splash::close();
     println!("[launch] {name} exited ({status})");

@@ -78,7 +78,7 @@ pub fn save_files(data: &Path) -> Vec<String> {
         return found;
     }
     let mut places = vec![data.to_path_buf()];
-    places.extend(fs::read_dir(data).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir() && p.file_name().is_some_and(|n| n != "saves")));
+    places.extend(fs::read_dir(data).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_dir() && p.file_name().is_some_and(|n| !n.eq_ignore_ascii_case("saves"))));
     for p in places {
         let saves = p.join("saves");
         if saves.is_dir() {
@@ -294,7 +294,7 @@ pub fn restore(backup: &Backup, data: &Path) -> Result<usize, String> {
     let mut groups: Vec<(String, Vec<(&SaveFile, String)>)> = Vec::new();
     for f in &backup.files {
         let parts: Vec<&str> = f.path.split(['\\', '/']).collect();
-        let at = if parts[0] == "saves" { 0 } else if parts.len() > 1 && parts[1] == "saves" { 1 } else { usize::MAX };
+        let at = if parts[0].eq_ignore_ascii_case("saves") { 0 } else if parts.len() > 1 && parts[1].eq_ignore_ascii_case("saves") { 1 } else { usize::MAX };
         let bad = |p: &&str| p.trim().is_empty() || p.trim_matches('.').is_empty() || p.contains([':', '*', '?', '"', '<', '>', '|']);
         if at == usize::MAX || parts.len() < at + 2 || parts.iter().any(bad) {
             return Err(format!("{}: not a save path", f.path));
@@ -366,7 +366,36 @@ pub fn restore(backup: &Backup, data: &Path) -> Result<usize, String> {
 }
 
 /// Invoke-Restore: the newest-but-current backup chosen by name; the current saves first.
+/// Why a restore must wait: a game (game_scarlett*) is running, so a run is live.
+pub fn run_live() -> Option<String> {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE {
+            return None;
+        }
+        let mut e: PROCESSENTRY32W = std::mem::zeroed();
+        e.dwSize = size_of::<PROCESSENTRY32W>() as u32;
+        let mut found = None;
+        let mut ok = Process32FirstW(snap, &mut e) != 0;
+        while ok {
+            let n = String::from_utf16_lossy(&e.szExeFile[..e.szExeFile.iter().position(|&c| c == 0).unwrap_or(260)]);
+            if n.to_ascii_lowercase().starts_with("game_scarlett") {
+                found = Some(format!("a run is live ({n}, pid {})", e.th32ProcessID));
+                break;
+            }
+            ok = Process32NextW(snap, &mut e) != 0;
+        }
+        CloseHandle(snap);
+        found
+    }
+}
+
 pub fn restore_named(name: &str, data: &Path, which: &str) -> Result<String, String> {
+    if let Some(why) = run_live() {
+        return Err(format!("{why}; close the game first"));
+    }
     let place = place(name);
     let b = backups(&place).into_iter().find(|b| b.name == which).ok_or_else(|| format!("backup {which} is gone"))?;
     let made = backup(data, &place, keep(), name, &b.name);
