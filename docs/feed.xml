@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>What 395 watched runtimes actually are: mostly VIctory forks, about half of each still the parent&#x27;s code</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#watch-list-census-400-runtimes</link><guid isPermaLink="false">watch-list-census-400-runtimes</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+<rss version="2.0"><channel><title>i95 News</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html</link><description>Regular reports on the GTA VI (GTA 6) PC ports: fps gains, crash fixes, DLSS and frame generation, new runtimes, read from every author&#x27;s commits.</description><language>en</language><item><title>CTA, an all-Rust runtime written from scratch, is looking for contributors</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#cta-looking-for-contributors</link><guid isPermaLink="false">cta-looking-for-contributors</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
+
+Almost every runtime i95 watches is a VIctory fork, and about half of a typical fork&#x27;s files are still identical to its parent. ClaudeTheftAuto (CTA) takes the other road. It&#x27;s a new runtime of its own, in Rust and GPL-3.0, built for a mid-range PC: an RTX 4060 with 8 GB of RAM and 8 GB of video memory at 1080p.
+
+How it works
+
+The game&#x27;s own x86-64 code runs natively, and CTA stands in for th</description></item><item><title>What 395 watched runtimes actually are: mostly VIctory forks, about half of each still the parent&#x27;s code</title><link>https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html#watch-list-census-400-runtimes</link><guid isPermaLink="false">watch-list-census-400-runtimes</guid><pubDate>Mon, 30 Nov 2026 12:00:00 +0000</pubDate><description>i95
 
 Lineages
 
