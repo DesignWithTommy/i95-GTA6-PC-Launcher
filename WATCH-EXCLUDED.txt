@@ -86,3 +86,6 @@ jaipixel22/victory-crossfit-box  not a runtime
 spcwingo/klondike-js  not a runtime (solitaire)
 spcwingo/klondike-rust  not a runtime (solitaire)
 victory-c/victory-c.github.io  not a runtime (website)
+jfegalilei/ruleta-loteria-galilei  not a runtime
+lypthios/victory-lyfios  empty repo
+moesuito-dev/victory-native-prd  no source (docs, ships a zip)
