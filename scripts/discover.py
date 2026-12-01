@@ -20,7 +20,7 @@ def gh(q):
 
 known = set()
 for p in subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.split("\n"):
-    if not p or p == "WATCHLIST.md" or p.startswith("vendor/") and "/source/" in p:
+    if not p or p in ("WATCHLIST.md", "docs/news.html", "docs/feed.xml") or p.startswith("vendor/") and "/source/" in p:
         continue
     try:
         t = (root / p).read_text(encoding="utf-8", errors="ignore")
