@@ -300,6 +300,10 @@ struct Row {
     /// The fit for this PC (src/recommend.rs) and whether it is the best one.
     fit: Option<u32>,
     best: bool,
+    /// Read once when the list is made, not per paint: fps figures and play time
+    /// (runtimes::fps_stats) and an update (fetch::update_available).
+    fps: Option<(Option<String>, String)>,
+    update: Option<(String, String)>,
 }
 
 /// The list filters, cycled by clicking "Show:" (right click goes back).
@@ -672,7 +676,7 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
             // Fps figures and play time (DismalWraps' Get-SessionFigures), the fit for
             // this PC (ViceLauncher's Score.Fit) and an update tag (UpdateChecker).
             let mut v = v;
-            if let Some((figs, played)) = crate::runtimes::fps_stats(&row.name) {
+            if let Some((figs, played)) = row.fps.clone() {
                 if let Some(f) = figs {
                     v.push(("Fps", f));
                 }
@@ -681,7 +685,7 @@ fn draw(dc: HDC, w: i32, h: i32, s: &mut State, f: &Fonts) {
             if let Some(f) = row.fit {
                 v.push(("This PC", format!("{f}/100 \u{00B7} {}{}", crate::recommend::label(f), if row.best { " \u{00B7} best for this PC" } else { "" }) + &crate::preflight::gpu_info().map_or(String::new(), |g| format!(" ({})", g.name))));
             }
-            if let Some((built, latest)) = crate::fetch::update_available(&row.name) {
+            if let Some((built, latest)) = &row.update {
                 v.push(("Update", format!("available: built {built}, now {latest}")));
             }
             v
@@ -927,7 +931,8 @@ fn rows_shallow() -> Vec<Row> {
             let repo = fs::read_to_string(crate::runtimes::vendor().join(&n).join("I95.toml")).ok().and_then(|t| {
                 t.lines().find_map(|l| l.strip_prefix("upstream = \"").and_then(|r| r.split('"').next()).filter(|u| u.starts_with("https://")).map(str::to_owned))
             });
-            Row { frames: None, missing: None, checked: false, updated: crate::runtimes::field(&n, "updated").unwrap_or_else(|| "-".into()), stars: crate::runtimes::field(&n, "stars").unwrap_or_else(|| "-".into()), gpu: crate::runtimes::field(&n, "gpu").unwrap_or_default(), fork: crate::runtimes::fork(&n).unwrap_or_else(|| "Own engine".into()), about: about.to_ascii_lowercase(), name: n, title: name_part, version, licence, upstream, repo, fit: None, best: false }
+            let (fps, update) = (crate::runtimes::fps_stats(&n), crate::fetch::update_available(&n));
+            Row { frames: None, missing: None, checked: false, updated: crate::runtimes::field(&n, "updated").unwrap_or_else(|| "-".into()), stars: crate::runtimes::field(&n, "stars").unwrap_or_else(|| "-".into()), gpu: crate::runtimes::field(&n, "gpu").unwrap_or_default(), fork: crate::runtimes::fork(&n).unwrap_or_else(|| "Own engine".into()), about: about.to_ascii_lowercase(), name: n, title: name_part, version, licence, upstream, repo, fit: None, best: false, fps, update }
         })
         .collect();
     // Best first by each toml's rank (as runs come in, the ranks change);
@@ -966,8 +971,8 @@ fn rows_shallow() -> Vec<Row> {
         }
     }
     // Built before and behind its UPSTREAM: tagged (src/fetch.rs update_available).
-    for r in rows.iter_mut() {
-        if crate::fetch::update_available(&r.name).is_some() {
+    for r in rows.iter_mut().chain(old.iter_mut()) {
+        if r.update.is_some() {
             r.version = format!("Update available \u{00B7} {}", r.version);
         }
     }
@@ -1941,7 +1946,11 @@ fn advanced_command(hwnd: HWND, id: usize, code: usize) {
 /// are backed up before one is brought back.
 fn restore_saves(hwnd: HWND) {
     let name = running();
-    let data = crate::runtimes::save_root(&name);
+    if let Some(why) = crate::saves::run_live() {
+        message(hwnd, &format!("Nothing was restored: {why}. Close the game first."), MB_ICONWARNING);
+        return;
+    }
+    let current = crate::runtimes::save_root(&name);
     let all = crate::saves::backups(&crate::saves::place(&name));
     if all.is_empty() {
         message(hwnd, &format!("{name} has no save backups yet. i95 makes one before each start (I95_SAVE_BACKUP=0 turns that off)."), MB_ICONINFORMATION);
@@ -1950,15 +1959,31 @@ fn restore_saves(hwnd: HWND) {
     let title = wide("Restore saves");
     for (i, b) in all.iter().enumerate() {
         let bytes: u64 = b.files.iter().map(|f| f.size).sum();
-        let other = if !b.from.is_empty() && !b.from.eq_ignore_ascii_case(&data.display().to_string()) { format!("\n\nIt was made of {}.", b.from) } else { String::new() };
+        // Back where it was made from (its recorded folder); the current save root only when it has none.
+        let data = if b.from.is_empty() { current.clone() } else { PathBuf::from(&b.from) };
+        let other = if !b.from.is_empty() && !b.from.eq_ignore_ascii_case(&current.display().to_string()) { format!("\n\nIt was made of {}, not {}, the current save folder.", b.from, current.display()) } else { String::new() };
         let q = wide(&format!("Restore {name}'s backup {} of {} ({}, {} files, {}) into {}?{other}\n\nThe saves there now are backed up first.\n\nYes: restore it.  No: show the next older ({} of {}).  Cancel: stop.",
             i + 1, all.len(), if b.made.is_empty() { &b.name } else { &b.made }, b.files.len(), crate::verify::human(bytes), data.display(), (i + 2).min(all.len()), all.len()));
         match unsafe { MessageBoxW(hwnd, q.as_ptr(), title.as_ptr(), MB_YESNOCANCEL | MB_ICONQUESTION) } {
             IDYES => {
-                match crate::saves::restore_named(&name, &data, &b.name) {
-                    Ok(t) => message(hwnd, &t, MB_ICONINFORMATION),
-                    Err(e) => message(hwnd, &format!("Nothing was restored: {e}"), MB_ICONWARNING),
+                if !other.is_empty() {
+                    let q = wide(&format!("This backup goes back into {}, not the current save folder {}.\n\nRestore into {}?", b.from, current.display(), b.from));
+                    if unsafe { MessageBoxW(hwnd, q.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONWARNING) } != IDYES {
+                        return;
+                    }
                 }
+                // Off the window thread (hashing and copying take a while); the answer comes back as WM_RESTORED.
+                let (h, which) = (hwnd as usize, b.name.clone());
+                std::thread::spawn(move || {
+                    let text = match crate::saves::restore_named(&name, &data, &which) {
+                        Ok(t) => (t, MB_ICONINFORMATION),
+                        Err(e) => (format!("Nothing was restored: {e}"), MB_ICONWARNING),
+                    };
+                    *RESTORED.lock().unwrap_or_else(|e| e.into_inner()) = Some(text);
+                    if unsafe { IsWindow(h as HWND) } != 0 {
+                        unsafe { PostMessageW(h as HWND, WM_RESTORED, 0, 0) };
+                    }
+                });
                 return;
             }
             IDNO => continue,
@@ -2010,8 +2035,18 @@ fn draw_combo_item(d: &DRAWITEMSTRUCT) {
     fonts(|f| text(dc, &s, rect(r.left + 10, r.top, r.right - 4, r.bottom), color, f.body, DT_LEFT | DT_VCENTER | DT_END_ELLIPSIS));
 }
 
+/// A finished restore (restore_saves' thread): its message and icon.
+static RESTORED: std::sync::Mutex<Option<(String, u32)>> = std::sync::Mutex::new(None);
+const WM_RESTORED: u32 = WM_APP + 24;
+
 unsafe extern "system" fn advanced_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match msg {
+        WM_RESTORED => {
+            if let Some((t, icon)) = RESTORED.lock().unwrap_or_else(|e| e.into_inner()).take() {
+                message(hwnd, &t, icon);
+            }
+            0
+        }
         WM_PAINT => unsafe {
             let mut ps: PAINTSTRUCT = std::mem::zeroed();
             let screen = BeginPaint(hwnd, &mut ps);
