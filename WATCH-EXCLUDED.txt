@@ -98,3 +98,4 @@ lxl8800/victory-control-center  not a runtime (launcher)
 ryandtompkins2/how-to-actually-download-victory-nvidia  empty repo
 thiagotodeschini/victory-9070xt  empty repo
 victoryjaxit/victorywebsite  not a runtime (website)
+victory364/victory-boutique  not a runtime (no source)
