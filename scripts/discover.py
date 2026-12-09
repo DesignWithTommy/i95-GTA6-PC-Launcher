@@ -10,8 +10,8 @@ QUERIES = ["victory gta", "gta6 pc", "gta vi pc port", "xbox series title", "ser
            "victory nvidia", "victory amd", "victory linux", "cool_fox", "foxhound victory", "vice-tay", "xbox series compatibility layer"]
 WANT = re.compile(r"victory|vlctory|xbox series|series [xs]|gta ?(6|vi)\b|leonida|scarlett|cool.?fox|foxhound|vice-tay|vktory", re.I)
 SKIP = re.compile(r"tracker|menu de mod|portwatch|launcher|discord|rich presence|meme|release.?checker|mod menu|modmenu|script ?hook|testbench|"
-                  r"pc.?check|crack|feedback|agility.?patcher|waiting room|overlay|trmnl|widget|field report|\.github$", re.I)
-SKIP_NAMES = {"designwithtommy/i95-gta6-pc-launcher", "designwithtommy/claudetheftauto"}
+                  r"pc.?check|crack|feedback|re-?upload|backup|source.?archive|-archive|mirror|snapshot of|agility.?patcher|waiting room|overlay|trmnl|widget|field report|\.github$", re.I)
+SKIP_NAMES = {"designwithtommy/i95-gta6-pc-launcher", "designwithtommy/claudetheftauto", "codingrule/sixm"}  # sixm: listed by hand (EXTRA)
 
 def gh(q):
     o = subprocess.run(["gh", "search", "repos", q, "--limit", "100", "--sort", "updated",
@@ -70,7 +70,7 @@ if newex:
 if wl.exists():
     for line in wl.read_text(encoding="utf-8").splitlines():
         m = re.match(r"\| \[([^\]]+)\]\(https://github\.com/[^)]+\) \| (\d+) \| ([0-9-]+) \| (.*) \|$", line)
-        if m and m[1] not in found and m[1] not in known:
+        if m and m[1] not in found and m[1] not in known and not SKIP.search(m[1] + " " + m[4]):
             found[m[1]] = {"fullName": m[1], "stargazersCount": int(m[2]), "updatedAt": m[3], "description": m[4]}
 found = {n: r for n, r in found.items() if n not in excluded}
 rows = {}
@@ -83,6 +83,17 @@ for g in sorted(rows, key=lambda g: -len(rows[g])):
     out += [f"## {g} ({len(rows[g])})", "", "| Repo | Stars | Updated | Author's description |", "|---|---|---|---|"]
     out += [f"| [{n}](https://github.com/{n}) | {s} | {u} | {d[:160]} |" for s, n, d, u in sorted(rows[g], reverse=True)]
     out.append("")
+# Kept by hand: runtimes off GitHub (the search can't see them; i95 only downloads source from github.com)
+# and projects that aren't a runtime yet. Source links only: never a prebuilt download.
+EXTRA = [
+    ("Off GitHub", "| Repo | Branch | Author's description |", [
+        "| [Callimann8/mandy-fork](https://clearfieldswimming.com/Callimann8/mandy-fork) (= [leonida/mandy](https://clearfieldswimming.com/leonida/mandy)) | `beta` (far ahead of `main`) "
+        "| Leonida Continued: the Xbox Series title on Windows, a Direct3D 12 runtime grown from VIctory; 16-18 fps at Series X 1440p, RTX 4060 Ti (author). Source only: its prebuilt downloads are not trusted. |"]),
+    ("Multiplayer (no in-game client yet)", "| Repo | Branch | Author's description |", [
+        "| [CodingRule/SixM](https://github.com/CodingRule/SixM) | `main` | Multiplayer framework (dedicated server, Lua resources) for GTA VI; pre-alpha, nothing runs inside the game yet. |"]),
+]
+for g, head, lines in EXTRA:
+    out += [f"## {g} ({len(lines)})", "", head, "|---|---|---|", *lines, ""]
 wl.write_text("\n".join(out), encoding="utf-8", newline="\n")
 new = sorted(set(found) - before)
 print(f"watched: {len(found)}; new runtimes: {len(new)}" + (f" ({', '.join(new[:15])}{', ...' if len(new) > 15 else ''})" if new else ""))

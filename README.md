@@ -8,7 +8,7 @@ It does **not** include the game. You need your own copy of the Xbox Series game
 
 ## Is GTA 6 playable on PC yet?
 
-**Not properly.** The best projects reach 20 to 30+ frames a second in the open world, but only on fast graphics cards, and some graphics are still missing. Two authors (Vice-Tay and El1xr) report 30 minutes of play at over 20 fps. Outside checks are rare: only one project (VIctory-NVIDIA) has been checked by the PortWatch tracker.
+**Not properly.** The best projects reach 20 to 30+ frames a second in the open world, but only on fast graphics cards, and some graphics are still missing. El1xr's author reports 30 minutes of play at over 20 fps. Take-Two DMCA notices have taken 13 listed projects off GitHub, the former leaders among them, and 8 more were deleted by their authors; i95 no longer builds them.
 
 ## Why use i95 instead of downloading a "GTA 6 PC" exe?
 
@@ -38,9 +38,9 @@ The first start of each project takes a while (it builds the project and prepare
 
 ## Which project should I try?
 
-Start at the top of the standings. On NVIDIA: Vice-Tay, VIctory-NVIDIA, VIctorious or Vilocity. On AMD: VIctorious, mavis-9070xt or VIctory-RDNA.
+Start at the top of the standings. On NVIDIA: victory-tapin, El1xr, VIctory-Neo or VIctory_sm86. On AMD: mavis-9070xt, amd-7000s or victory-amd-um.
 
-All 45 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. Another 300+ runtimes on GitHub are watched in [WATCHLIST.md](WATCHLIST.md), refreshed every update; repos that ship prebuilt exes or dlls, or look like malware lures, are left out ([WATCH-EXCLUDED.txt](WATCH-EXCLUDED.txt)). What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
+All 25 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. Another 300+ runtimes on GitHub are watched in [WATCHLIST.md](WATCHLIST.md), refreshed every update; repos that ship prebuilt exes or dlls, look like malware lures or re-upload taken-down code are left out ([WATCH-EXCLUDED.txt](WATCH-EXCLUDED.txt)). What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
 
 ## Questions
 
@@ -58,4 +58,4 @@ Thanks to every project author ([CREDITS.md](docs/CREDITS.md)), and to [vuyp](ht
 
 i95 is GPL-3.0-or-later ([LICENSE](LICENSE)). Each project keeps its own licence in `vendor/<name>/LICENSE`. Grand Theft Auto, GTA and Rockstar Games are trademarks of Take-Two Interactive. Xbox is a trademark of Microsoft. i95 isn't affiliated with or endorsed by them.
 
-<sub>Keywords: GTA 6 PC, GTA VI PC, GTA 6 PC download, GTA 6 PC port, GTA 6 launcher, Grand Theft Auto VI PC, Grand Theft Auto 6 Windows, Xbox Series X|S to PC, Scarlett, VIctory, victory-fork, Vice-Tay, VIctory-NVIDIA, VIctorious, El1xr, Hydra, victory-tapin, AnyXboxX, Kelvaroq, KLBF Lab, Vilocity, cool_fox, ClaudeTheftAuto, CTA.</sub>
+<sub>Keywords: GTA 6 PC, GTA VI PC, GTA 6 PC download, GTA 6 PC port, GTA 6 launcher, Grand Theft Auto VI PC, Grand Theft Auto 6 Windows, Xbox Series X|S to PC, Scarlett, VIctory, victory-fork, El1xr, Hydra, victory-tapin, VIctory-Neo, VIctory_sm86, mavis-9070xt, ClaudeTheftAuto, CTA.</sub>

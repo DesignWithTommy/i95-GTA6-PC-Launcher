@@ -77,7 +77,7 @@ pub fn command(program: impl AsRef<std::ffi::OsStr>) -> Command {
 }
 
 const GAME_EXE: &str = "game_scarlett_master.exe";
-pub const DEFAULT: &str = "vicetay";
+pub const DEFAULT: &str = "tapin";
 /// i95's own build: TuxBox's providers with i95's fixes and
 /// shader translator, vendored at vendor/i95-own.
 pub const TUXBOX: &str = "i95-own";

@@ -99,3 +99,14 @@ ryandtompkins2/how-to-actually-download-victory-nvidia  empty repo
 thiagotodeschini/victory-9070xt  empty repo
 victoryjaxit/victorywebsite  not a runtime (website)
 victory364/victory-boutique  not a runtime (no source)
+freecrow2013-rgb/victory_nvda  ships victory (1).exe
+jacobx12/victory-nvidia  ships victory (18).exe
+oneroa/larp-zen3  ships vkd3d-proton/d3d12.dll,vkd3d-proton/d3d12core.dll
+reterrydavis/revictory  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+richardmcguireyw767-hue/rgang-russianvictory-gtaviport  ships VERSION/3pbg.exe
+sanzaru-js/ezvictory-release  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+the-decrypter/gta6-saveswap  ships GTA6-SaveSwap.exe
+v0idlxb/grand-theft-auto-vi-pc-port  ships victory.exe
+vixworksinc/vix-pc  ships dlss/nvngx_dlss.dll,fsr/amd_fidelityfx_framegeneration_dx12.dll,fsr/amd_fidelityfx_loader_dx12.dll
+zanzysefu/victory-nvidia-test  ships victory.exe
+zelbrad/vida  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll

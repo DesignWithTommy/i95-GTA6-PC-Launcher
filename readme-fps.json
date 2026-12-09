@@ -11,18 +11,7 @@
   "is off in the launcher: on, it took this PC from 24 to 14 fps (-Flackerfix",
   "Fps 20 | Every frame held at 50 ms (the title's audio stuttered in the intro with it)"
  ],
- "amdum": [
-  "2. Then the frame rate: 30 fps or more, then as high a frame rate and as low",
-  "Ray tracing off, walking (7,000-9,000 draws) | 50-55 ms (18-20 fps), 9 frames in 10 under 63 ms | 23-25 GB private in one run of 7 minutes with the settings of the evening of 2026-11-28 (25-27 GB that afternoon, 28-30 GB before)",
-  "Ray tracing off, standing still | about 40 ms (25 fps) | the same",
-  "Ray tracing on (-RayTracing), walking (9,000 draws) | about 77 ms (13 fps) in one run of 7 minutes on the night of 2026-11-28; it was 92 ms on the same route without that night's fix | 27 GB private at the start of that run, 31.8 GB at its ",
-  "Menus, loading screens | 33 ms (30 fps)",
-  "median (21 fps), 9 frames in 10 under 55 ms, private bytes 26.6 GB at most.",
-  "It was 70-73 ms a frame (14 fps) on this PC with the settings of the fork it",
-  "…s work, not the processor's, and the frame here is set by the processor (a tester on an RX 9070 XT and a Ryzen 5 7600X: 12 fps at 7,700 draws with the card a third busy). It does not go with -Fsr4K or -FrameGen: the host's FSR is for the Se",
-  "VICTORYSIMSTEPMAXMS=125 | The game's longest simulation step in ms (the title's is 66.7): below 15 fps the game no longer runs in slow motion. One of 100, 125, 150, 200, 250 (floats the title's read-only data holds; one displacement of one ",
-  "VICTORYFRAMEINTERVALMS=16.667 | Lets the title go above 30 fps (menus and videos reach 60; the game's clock stays right)"
- ],
+ "amdum": [],
  "anyxboxx": [
   "> - 📈 About 24 fps median in the world in Full HD, 30 fps (the game's own cap) in scenes of up to about 4,000 draws (Series X mode, RTX 4070 SUPER and i7-13700KF, warm cache, a 14-minute session through the launcher on 2026-11-27), about 20",
   "> - ⛔ Known limits: ray tracing is off, so indoor and shadowed areas are dark; some graphics are missing; the game caps itself at 30 fps; it uses 20–25 GB of RAM, so 32 GB is recommended.",
@@ -89,39 +78,37 @@
   "far trees and some far buildings are then missing. For a sharper picture at about 5 fps, use"
  ],
  "foxhound": [
-  "Frame rate | 30 fps (the title's own), 40, 60 (see What frame rate will I get?)",
-  "the run (a second start, not a first). 30 fps (33.3 ms) is the title's own limit.",
-  "Heavier scenes later on | one played session: four minutes at 16 to 21 fps with 8,000 draws a frame (before this release)",
-  "limit, DLSS Quality and Frame Generation, median 27.9 fps with dips to 16 to 22 in the heaviest early shots.",
-  "It is not a stable 30 fps yet. Where the frame rate falls, the card is idle a third of the time: one thread",
-  "goes to copying the title's changed buffers (17 to 25 ms a frame at 8,000 draws). That is the work ahead; 60 fps",
-  "shaders. They are off (VICTORYBVHBUILDER=1 turns them on: about 3 fps and a broken picture today). An",
-  "Reported, not reproduced here: an all-white picture with only the HUD at 10 fps, and a bright white glare",
-  "Frame rate: see above. The launcher's 40 and 60 fps settings tell the title to run faster; the layer does",
-  "Launcher: DLSS Balanced and a steady 30 fps by default (60 can be chosen: more frames in light scenes, uneven in busy ones);",
-  "Launcher: a \"Cache folder\" row (the caches are several GB; VICTORYCACHEDIR), and the 40 and 60 fps",
-  "and the frame rate matched the run without it (median 27.9 fps, Series S profile, DLSS Quality and Frame",
-  "Memory leak in long play (reports: 5 fps after 10 minutes, lag and stuttering sound): the title leaves",
-  "Slow scene starts on every run (3 to 9 fps for the first 30 s of a new game, objects missing), also after",
-  "Can it do 60 fps? Not yet as rendered frames: the layer needs 26 ms a frame in the lightest gameplay. What",
-  "launcher's 40 and 60 fps settings change what the title asks for; they help only where the layer is faster than",
-  "a second. Below 30 fps everything, sound aside, runs slower than real time.",
-  "RTX 4070 SUPER | Ryzen 7 7800X3D | 32 GB | 30 fps (this is the PC it is tuned on)",
-  "RTX 4070 SUPER | Ryzen 7 5800X3D | 32 GB DDR4 | about 30 fps, frequent stutter",
-  "RTX 4070 SUPER | Core i5-12600KF | 32 GB DDR4 | 10-15 fps in the first scene, 30 later",
-  "RTX 3080 12 GB | Ryzen 7 5700X | 32 GB DDR4 | about 15 fps",
-  "RTX 2080 SUPER | Ryzen 5 2600 | not given | about 12 fps",
-  "RX 9060 XT 16 GB | Ryzen 5 7500F | 32 GB DDR5 | 10-25 fps",
-  "I get 10 to 15 fps on a card like yours. Three things to check. (1) The first run compiles pipelines while",
-  "VICTORYFRAMEINTERVALMS | off | experimental: the title's own 30 fps setting patched to a higher rate"
+  "6 GB | 16 GB | Series S (1080p class) | DLSS Performance / FSR Performance | Auto | Off | No | Under 30 fps at any upscaler mode (see Small cards); page file of at least 40 GB on an SSD",
+  "6 GB | 32 GB | Series S (1080p class) | DLSS Performance / FSR Performance | Auto | Off | No | Under 30 fps at any upscaler mode",
+  "8 GB | 16 GB | Series S (1080p class) | DLSS Performance / FSR Performance | Auto | Off | No | Laptop cards: under 30 fps at any mode. Desktop cards: borderline, the low to mid 20s in busy scenes. Page file of at least 40 GB on an SSD",
+  "12 GB | 32 GB | Series X, 2560x1440 | DLSS Balanced / FSR Balanced | Auto | Off unless 30 fps are rendered steadily without it | Yes, with the title profile | Short drives on a 0.8.3 test build with these defaults: about 20 fps median, the ",
+  "16 GB | 32 GB | Series X, 2560x1440; 4K output on a 4K monitor | DLSS Balanced (4K: Performance) / FSR the same | Auto | Off unless 30 fps are rendered steadily without it | No | At least the 12 GB figures; 4K is untested",
+  "Frame rate: 30 fps, the program's own, for everyone. The 40 fps, 60 fps and No limit settings are",
+  "F3) shows a steady 30 rendered fps in busy scenes: generated frames over fewer than 30 feel worse than they look.",
+  "Small cards (6 and 8 GB, laptop cards above all): no 30 fps at any upscaler mode. At the Series S profile with",
+  "PIPELINEWAITALL off, PIPELINEWAITMS=500 | PIPELINEWAITALL=1, PIPELINEWAITMS=100 | 0.8.3 let every draw wait for its pipeline: a cold cache ran at under 1 fps for minutes",
+  "0.8.3's notes said the first four took short drives from about 20 to 25 fps median. Those runs had different numbers",
+  "\"Frame generation: off under 30 fps\" (VICTORYFRAMEGENMINFPS=30) is a choice, not the default: by default",
+  "Under 1 fps for minutes in a new scene. 0.8.3 let every draw wait for its pipeline; 0.8.3.5 waits as 0.8.2 did.",
+  "10 to 15 fps on a 12 GB card or better. Judge the second start; start through the launcher (it sets the",
+  "VICTORYFRAMEINTERVALMS | off | experimental: the program's own 30 fps setting patched to a higher rate",
+  "…| the longest step the program's timers take, in milliseconds (67 to 1000). The program's own limit is 1/15 s, so below 15 fps it ran slower than real time (at 12 fps, at 80 % of its speed); with 250 it keeps its speed down to 4 fps. Frames",
+  "VICTORYFACESHAPESFIRSTUSE | on | the pipelines of the title profile's faceshapes programs are made at their first use, waited for up to VICTORYFACESHAPESWAITMS (10 s); =0 within the frame's wait budget, as other pipelines",
+  "VICTORYLDSUNBOUNDED | on | the title profile's ldsunbounded programs translate without the shared-memory bound; =0 bounded as every other (a translation change)",
+  "VICTORYFITBARS, VICTORYFITAS | on, not set | black bars keep the picture's shape on screens of another shape (VICTORYFITBARS=0: no bars; VICTORYFITAS=x: the monitor size to assume, its shape sets the bars)",
+  "VICTORYTHINSEENFIRST, LOOKUPS, VIEWS, QUIETWRITES | on (in the code) | less waiting between the threads that translate command lists (0 turns each off)",
+  "VICTORYVIEWSSPLIT | on (in the code) | the descriptor shapes under their own lock (0: one lock, as before)",
+  "VICTORYATOMICSUBLOOP | on for NVIDIA (in the code) | atomic subtractions on group memory written as loops, which NVIDIA's compiler needs (0/1 overrides; a translation change)",
+  "VICTORYLOCKTRIM | on (in the code) | a streamed write into memory with nothing guarded takes no lock of the write watch (0: the lock every time, as before)",
+  "VICTORYRESIDENCYPRIORITY | off | memory the card uses every frame marked high priority, on PCs of 24 GB and more",
+  "VICTORYD3D12CHECK | on | 0: no Windows 10 Direct3D 12 question (see Troubleshooting, Linux); works in Further switches"
  ],
  "hydra": [
-  "> Early / Experimental Status — Not Ready for Full Playthroughs Yet: Reaching 21.7–22.8 base FPS (43–48+ FPS with FSR 3 Frame Generation 2x) at 1080p on an RTX 3060 + Ryzen 5 5600X (p99 = 59.3 ms, -41.8% draw calls) is a major milestone, bu",
-  "…g (open-world bay view, 3.9–4.7k draws/frame, FG OFF): GPUPASSPROF 37.6 → 33.6 ms, CPU preparing 37–44 → 19–25 ms, base FPS 16–17 → 17.4–20.3. In dense districts (5.3–5.5k draws) base FPS is still about 15.6–15.9. Your numbers depend on GPU",
-  "Median Base FPS (1080p, FG OFF) | 16.21 FPS | 17.41 FPS | 21.67 FPS (peak 22.8 FPS, +33.7%)",
-  "Mean Base FPS (1080p, FG OFF) | 15.52 FPS | 17.49 FPS | 21.54 FPS (+38.8%)",
-  "1080p Output FPS w/ FSR 3 FG 2x | ~32 FPS | ~35 FPS | ~43–48 FPS",
-  "Performance (10.0 pts) | 9.5 / 10.0 pts (95%) | Waves 1–2B (+34.6% W1 + +14.0% W2B steady driving FPS → 16.3 avg / 17.1 pk, -21.9% prep), bcpack-v2 -55% world load (212s), live NVIDIA Reflex (On+Boost), UAVPOOL, VICTORYTEARING, GPUROSKIP, #"
+  "> - Stable 25+ FPS NATIVE (WITHOUT Frame Generation!) on an RTX 3060 12 GB + Ryzen 5 5600X + HDD (up to 28–35 FPS on highways/bridges, and ~50+ FPS with FSR 3 / DLSS Frame Generation 2×!).",
+  "Native Gameplay FPS (NO Frame Gen!) | 13.6 FPS med | 15.8–22.2 FPS | Stable 25+ FPS (28–35 highway) | ~+60–85% over v2.0",
+  "FPS with Frame Generation (2×) | ~27–32 FPS | ~32–44 FPS | ~50+ FPS (auto ASYNCSUBMIT) | Smooth 50+ FPS",
+  "> 5 simple steps from ZIP to stable 25+ FPS native gameplay (~10s boot after shader warm)!",
+  "Hardware Ray Tracing (VICTORYHWRT) is OFF by default so everyone gets crisp stand-in reflections, clean water, and stable 25+ FPS out of the box."
  ],
  "ka1qux": [
   "Series X profile, ray tracing off | 95 ms | 10.5 fps",
@@ -232,8 +219,12 @@
   "…unexpected crash, and the boat checkpoint can be reloaded. A completed mission, whole-story compatibility and sustained 30 FPS remain unverified. [Current progress](PROGRESS.md) · [Validation history](DEVLOG.md) · [Measurements](measurement"
  ],
  "linkoarts": [
-  "The card's keep-awake load is off | On an RTX 4060 it cost up to 3 frames a second.",
-  "branch [next](../../tree/next) | where this build's changes are carried onto newer VIctory-NVIDIA code and compiled by GitHub at every push; build 0.12 was made from it"
+  "…Russian, memory saving. Not started by us before the release. In 0.21 on an RTX 4060 the game's graphics at Medium gave 48.7 frames a second on screen (40 before), at Low 35.7 real frames.",
+  "0.20 | 20.1 | 40.0 | 40 ms",
+  "0.21, as the game has it (played, a third more draws) | 19.2 | 38.4 | 45 ms",
+  "0.21, Medium | 24.4 | 48.7 | 33 ms",
+  "0.21, Low (window behind, frame generation not doubling) | 35.7 | 35.7 | 24 ms",
+  "The presets' author measured 28 / 35 / 36 / 40 / 45 fps on a 16 GB AMD card."
  ],
  "mavis9070xt": [
   "A stable 20 fps in the open world on a 16 GB card and 32 GB of RAM, then 30,",
@@ -262,9 +253,13 @@
   "Fps 60 | a frame rate cap (30 is the title's own)"
  ],
  "neo": [
+  "> change: 33 fps at 1440p on an RTX 3090 Ti, 66 with frame generation,",
   "your own files: 33 frames a second at 2560x1440 on an RTX 3090 Ti, 66 on",
   "Speed | On an RTX 3090 Ti with a Ryzen 9 9950X3D: 33 to 34 frames a second rendered and 66 to 68 shown at 2560x1440; 38 to 39 at 1920x1080 on the Series S profile. [The table](#frame-rates) has the scenes.",
-  "FSR 3 does (22 to 24 real frames a second instead of 27), and frame",
+  "a shell (play.cmd --fps 30). A start with no command at all, victory.exe",
+  "…(from 7 December; three before). On a stand-in for a slower six-core processor that took the walk from 19.9 to 22.0 and 23.8 frames a second, with a third to a sixth of the frames over 50 ms ([what changed](docs/neo-changes.md)). A real Ryz",
+  "seconds in eight runs of eight. It costs about 0.25 frames a second",
+  "than FSR 3 does (22 to 24 real frames a second instead of 27), and frame",
   "victory.exe play --series-s --fps 30 | the title's own frame rate",
   "framegen-ready | none | Frame generation loaded but off at the start, so that F1 can switch it on while you play. Not the default, because ready-but-off cost an RTX 5070 Ti frames (14 a second against 20).",
   "fps | 1 to 1000; 1000 is no cap | Frames a second at most. 30 is the game's own rate.",
@@ -272,7 +267,8 @@
   "card-mb | a number of MB; 0: not looked for | The graphics card's own memory, for the settings a small card starts with (under 9,000: an 8 GB card). Found out by itself unless given.",
   "texture-max | a number of texels: 1024, 2048; 0 is no cap | No texture is kept larger than this many texels a side on the card, so more of them fit: softer up close. A card under 9 GB starts with 1024 by itself (--set VICTORYTEXTUREMAX=0: n",
   "preload | none | Makes every shader before the game starts (15 to 20 minutes, once).",
-  "set | NAME=VALUE, as often as needed | Adds or overrides one of the layer's switches: --set VICTORYX=1. It is the only way in: play clears every VICTORY... variable of the window it is started from, so that a start is the same on every PC.",
+  "set | NAME=VALUE, as often as needed | Adds or overrides one of the layer's switches: --set VICTORYX=1. It is the only way in: play clears every VICTORY... variable of the window it is started from, so that a start is the same on every PC. ",
+  "Frame rate: at 1440 about 1 frame a second lower for the first three",
   "cell at 17 to 19 frames a second.",
   "Graphics card with 8 GB | Series S profile. The card stays under its budget (5.1 of 8 GB) at 11 to 18 frames a second in chapter 1 | an RTX 4060 Ti and a Radeon RX 6600, by their owners; a stand-in here",
   "A processor with six cores | The walk with camera turns at 2560x1440 with frame generation: 27 to 28 frames a second where sixteen cores make 32 to 33, and four times the frames over 50 ms (about 200 in a minute of turns against 55). Steadi",
@@ -281,7 +277,6 @@
   "world loaded; one hand-back later the run went on at 33 frames a second.",
   "17.3 frames a second and the game no longer stood still for 3 to 10",
   "room is then lit as it should be, at 28 to 31 frames a second where the",
-  "Some interiors run at 6 to 12 frames a second: a bar in \"Welcome",
   "Rendered frames stop at 60 a second. The title steps its world at",
   "speed up to 60 rendered frames a second: the same loop of an idle",
   "animation took 7.43 s at 36.9 frames a second, 7.33 s at 30, and 6.07 s at",
@@ -289,7 +284,9 @@
   "Or name the rate yourself with --fps 28 (30 where the scene sustains 33",
   "minute with eight, 207 and 187 with three, at the same frame rate (26.8",
   "still and slower (24.5 frames a second, 114 frames over 50 ms): worth a",
+  "up to 141 ms a dispatch there (6 to 12 frames a second in a bar of",
   "The game keeps its speed above 30 frames a second, up to 60 rendered.",
+  "33.9 frames a second in the cell where it was 33.2 to 33.3. The first",
   "the base that first held 30 frames a second: list calls translated on"
  ],
  "nv8gbgonza": [
@@ -404,13 +401,11 @@
   "Speed (in-world) | 🟢 Wave 6 CPU overhaul (baseline 6–12.9 fps) | Measured before Wave 6 (3ea0d32 + Wave 5 + M.2 NVMe pagefile): 6.1 fps (164.1 ms, 5,086 draws) in heavy prison cell, 7 fps (143.5 ms) outdoors, 11–12.9 fps (77–89 ms) in cutsc"
  ],
  "slaktarn": [
-  "Opening scenes (2026-11-29) | 20 to 22 fps | about twice that on screen",
-  "A parking lot in the open world (2026-11-30) | about 18 fps | about 36 on screen",
-  "cuts drop to a few fps for a second or more. The goal is a steady 30 real frames per second",
-  "start on some PCs), low memory mode, pipeline wait, 120 fps and unlimited caps; ray tracing is off",
-  "sticks (thanks to pmaho), characters stretched to a point, a 3 fps scene, trees popping.",
-  "Low | 1080p | 3.1 Performance | on | Series X, 30 fps cap | off",
-  "release build on the tested PC (2026-11-30): 12 to 21 real fps, the picture right, no crash."
+  "Smooth | 2560x1440 | AMD FSR Quality | FSR 2x | 60 fps | the tested settings, the default",
+  "Low | 1920x1080 | AMD FSR Performance | off | 30 fps | weaker cards",
+  "Medium | 1920x1080 | AMD FSR Quality | FSR 2x | 60 fps | mid-range cards",
+  "High | 2560x1440 | AMD FSR Quality | off | 60 fps | strong cards",
+  "Ultra | 3840x2160 | AMD FSR Quality | FSR 2x | 60 fps | cards with 16 GB"
  ],
  "sleyfork": [
   "Frame rate, median | 20.6 fps at about 6,000 draws a frame; 19-24 fps once the area has loaded",

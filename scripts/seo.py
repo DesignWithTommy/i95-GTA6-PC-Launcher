@@ -56,7 +56,7 @@ for l in (root / "STANDINGS.md").read_text(encoding="utf-8").splitlines():
         fast.append((int(m.group(1)), m.group(2), m.group(3), nums[0]))
 fast.sort()
 desc = (f"Every GTA VI (GTA 6) PC port in one free, open-source Windows launcher: {n} Xbox Series runtimes such as "
-        "VIctory-NVIDIA, Vilocity and Vice-Tay, built from source, ranked by fps, with author reports. No game files, not playable yet."
+        "victory-tapin, El1xr and VIctory-Neo, built from source, ranked by fps, with author reports. No game files, not playable yet."
         + (f" At 20 fps or more: {', '.join(f[1] for f in fast)}." if fast else ""))
 h = re.sub(r"<title>[^<]*</title>", f"<title>{html.escape(title)}</title>", h, count=1)
 h = strip_meta(h, SOCIAL)
