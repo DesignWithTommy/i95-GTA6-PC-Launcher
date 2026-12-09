@@ -1,0 +1,66 @@
+# i95 launcher spec for vendor/mergedamd: maxawer's victory-merged-amd, an avatarmanz/VIctory-7900XTX based VIctory for AMD Radeon (tuned on an RX 9070 XT) with Belobug's RX 9070 XT fixes, working ray tracing on RDNA4 and a SteamVR mod (README.md:1-29, 125-131).
+# Build is its Install.cmd -> scripts/install.ps1:48 (+--locked); env is Play.cmd -> scripts/play.ps1 with no switches, its settings from scripts/settings.ps1:6-59 (Series X, 4K output, world at 1920x1080, 60 fps interval).
+# Not done: settings.ps1:64-66 adds VICTORY_SHADER_OPT=59 only on an RX 90x0 card (preset_rx9000); Play-VR.cmd -VREmu's stand-in SteamVR headset (play.ps1:53-62, 70; copies its own vrsettings files).
+name = "mergedamd"
+fork = "VIctory-7900XTX"
+gpu = "AMD RX 9070 XT"   # the card it is tuned for (README.md:9, 33, 97; the picker's filter)
+rank = 1   # i95 rank: score 70.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "victory-merged-amd 2e7ff0e (GPL-3.0): a VIctory-7900XTX based fork for AMD with Belobug's RX 9070 XT fixes, ray tracing on RDNA4 and a SteamVR mod, on an RX 9070 XT 16 GB + Ryzen 7 9850X3D, 32 GB, at Series X 4K with the world at 1080p, no frame generation: 23.0 fps median over a 7-minute run, 26 in the first playable scene, 13-17 in the second mission's town, 14-15 with ray tracing on, no device loss; 32 GB of RAM needed (author); not yet run here"
+upstream = "https://github.com/maxawer/victory-merged-amd"
+updated = "2026-11-28 23:33"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 3   # GitHub stars when last checked
+build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # scripts/install.ps1:48 (+--locked); README.md:135
+exe = "target/diag/victory.exe"   # play.ps1:37
+diag_build = []   # the build above is already its diagnostics build
+cwd = "."   # play.ps1:66: run from the repository root (victory.toml is read there)
+run = ["run", "--console", "series-x", "{game_exe}", "--execute"]   # play.ps1:67 (-Console series-x, its default, :15)
+prewarm = ["shaders", "{game}/shaders.rpf"]   # install.ps1:88 (then `warm --used` after a session, scripts/warm.ps1:16)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"
+cache_env = "VICTORY_CACHE_DIR"   # play.ps1:19, 43 (its own %LOCALAPPDATA%\victory\cache-merged-amd)
+agility = false   # apps/victory/src has no D3D12SDKVersion export: the system's D3D12 is used
+
+# play.ps1's switches (:3-12; README.md:99-108) and Play-VR.cmd
+preset_ray_tracing = ["VICTORY_BVH_BUILDER=1", "VICTORY_RAYS_MISS=0"]   # -RayTracing (play.ps1:45; README.md:54-58: 14-15 fps in heavy scenes)
+preset_trees = ["VICTORY_PORT_CONSTANTS_ORDER=1"]   # -Trees (:48; README.md:102: costs frame rate, most in towns)
+preset_panel = ["VICTORY_PANEL=1"]   # -Panel (:44)
+preset_fps30 = ["VICTORY_FRAME_INTERVAL_MS="]   # -Fps30 (settings.ps1:60)
+preset_series_s = ["--console=series-s"]   # -Console series-s (:15; README.md:104: a softer picture)
+preset_rx9000 = ["VICTORY_SHADER_OPT=59"]   # settings.ps1:62-66: set by itself on RX 9060/9070 cards (AMD's shader compiler crashes on about thirty pipelines otherwise)
+preset_vr = ["VICTORY_VR=1", "VICTORY_VR_MODE=3d"]   # Play-VR.cmd:4 -> play.ps1 -VR (:46; README.md:60-86: SteamVR must be installed)
+preset_vr_cinema = ["VICTORY_VR=1", "VICTORY_VR_MODE=cinema"]   # Play-VR.cmd -VRMode cinema (:22, 46)
+
+[env]   # scripts/settings.ps1:6-59 (play.ps1:42)
+VICTORY_TEXTURE_NO_WAIT = "1"   # :7
+VICTORY_RELAY = "1"   # :9
+VICTORY_WIDE_BACK = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_INDIRECT_WINDOW = "1"
+VICTORY_RELAY_COPY = "1"
+VICTORY_CARD_STEPS = "0"   # :16: card steps made shore trees come and go
+VICTORY_INDIRECT_BATCH = "2"
+VICTORY_MAP_THREADS = "1"
+VICTORY_TITLE_PRIORITIES = "0"
+VICTORY_CARD_AWAKE = "1"
+VICTORY_SHOW_AFTER = "1"
+VICTORY_AMBIENT = "0.8"
+VICTORY_D3D12_DRED = "light"
+VICTORY_JOIN_PARTS = "8"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_PORT_CONSTANTS = "1"   # :26-30
+VICTORY_PORT_DESCRIPTORS = "1"
+VICTORY_PORT_CBV = "1"
+VICTORY_PORT_GUARD = "1"
+VICTORY_PORT_JOURNAL = "1"
+VICTORY_NO_WATCHDOG = "1"   # :31
+VICTORY_THIN = "0"   # :32
+VICTORY_OUTPUT = "3840x2160"   # :33-34: the title's 4K mode, the world at 1920x1080 (README.md:34)
+VICTORY_RENDER_SCALE = "0.5"
+VICTORY_FRAME_INTERVAL_MS = "16.667"   # :35 (-Fps30 leaves it out)
+VICTORY_PIPELINE_BOOK = "1"   # :36
+VICTORY_LATE_WAIT = "2"   # :40: a present waits for its own frame (no flashing tiles)
+VICTORY_RAYS_MISS = "1"   # :43
+VICTORY_PORT_CBV_WRITTEN = "2"   # :48
+VICTORY_CARD_BUFFERS_MIN_MB = "1"   # :54
+VICTORY_PORT_CONSTANTS_ORDER = "0"   # :58

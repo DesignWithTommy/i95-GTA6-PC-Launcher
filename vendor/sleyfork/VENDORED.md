@@ -1,3 +1,3 @@
-# Vendored: victory-sley-fork
+# Vendored: Spaghetih/victory-sley-fork
 
-Copied unchanged from Spaghetih/victory-sley-fork at ba6ce8e (full hash in UPSTREAM). GPL-3.0 (see LICENSE); all credit to its authors.
+Pinned to d281f6e96e57b2949364051d99454b9ac18c6042 (UPSTREAM); fetched from GitHub at that commit on first use. Its LICENSE applies; all credit to its authors.

@@ -12,7 +12,7 @@ It does **not** include the game. You need your own copy of the Xbox Series game
 
 ## Why use i95 instead of downloading a "GTA 6 PC" exe?
 
-Fake "GTA 6 PC" downloads are a common way to spread malware. **i95 never runs a program someone else built.** It downloads each project's public source code and builds it on your own PC, so what runs is exactly what you can read on GitHub.
+Fake "GTA 6 PC" downloads are a common way to spread malware. **i95 never runs a program someone else built.** It downloads each project's public source code and builds it on your own PC, so what runs is exactly what you can read on GitHub (or the author's own Git host).
 
 ## How to start
 
@@ -38,13 +38,13 @@ The first start of each project takes a while (it builds the project and prepare
 
 ## Which project should I try?
 
-Start at the top of the standings. On NVIDIA: victory-tapin, El1xr, VIctory-Neo or VIctory_sm86. On AMD: mavis-9070xt, amd-7000s or victory-amd-um.
+Start at the top of the standings. On NVIDIA: victory-tapin, El1xr, Victory NVIDIA Megafork or VIctory-Neo. On AMD: victory-merged-amd, AFK-VI or mavis-9070xt.
 
-All 25 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. Another 300+ runtimes on GitHub are watched in [WATCHLIST.md](WATCHLIST.md), refreshed every update; repos that ship prebuilt exes or dlls, look like malware lures or re-upload taken-down code are left out ([WATCH-EXCLUDED.txt](WATCH-EXCLUDED.txt)). What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
+All 34 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. Another 400+ runtimes are watched in [WATCHLIST.md](WATCHLIST.md), refreshed every update; repos that ship prebuilt exes or dlls, look like malware lures or re-upload taken-down code are left out ([WATCH-EXCLUDED.txt](WATCH-EXCLUDED.txt)). What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
 
 ## Questions
 
-- **Windows 10?** Most projects work, but some (like KLBF Lab) need Windows 11's newer DirectX 12.
+- **Windows 10?** Most projects work, but some need Windows 11's newer DirectX 12.
 - **Is this a crack?** No. No game files, keys or protection bypasses.
 - **Who made the projects?** Their authors, credited in [CREDITS.md](docs/CREDITS.md). i95 is only the launcher around them.
 

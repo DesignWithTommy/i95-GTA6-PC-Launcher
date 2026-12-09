@@ -26,12 +26,13 @@ OURS=dict(cta=P(10),amdbetter=W(),altracing=P(5.9,0,.25,.55),nvhybrid=P(31.9),**
  victory8gb=P(0,.25,.25,1),peppa=P(23.5,0,.25,.55),sleyfork=P(20.6),
  foxhound=P(18.5),sm86=P(28.5),slaktarn=P(22),
  kitty6=P(20.5,0,.25,.25),
- apexvi=P(7,0,.25,.55),nvidiart=P(21.9),pilotebox=P(21),victorious=P(30,0,.25,.55),danzi=P(11,.1,.25,.55),hydra=P(19),el1xr=P(24.4,0,.25,.55))
+ apexvi=P(7,0,.25,.55),nvidiart=P(21.9),pilotebox=P(21),victorious=P(30,0,.25,.55),danzi=P(11,.1,.25,.55),hydra=P(19),el1xr=P(24.4,0,.25,.55),
+ victoryrtx=P(16,0,.25,.55),mergedamd=P(23,.25,.25,.55),megafork=P(21,0,.25,.55),victorylite=P(6.9,0,.25,0),sandbar=P(23.5,0,.25,0),clancy=P(29,0,.25,0),victoryx=P(38.4,0,.25,0),afkvi=P(20,0,.25,.55),mandy=P(17,.25,.25,.25),mandybeta=P(17,0,.25,.25),neutrino=P(17,0,.25,.25),cnflarp=P(0,0,.25,0))
 rows=[]
 for f in glob.glob('vendor/*/I95.toml'):
     n=f.replace('\\','/').split('/')[-2]; t=open(f,encoding='utf-8').read()
     if re.search(r'^pin = true',t,re.M) and n not in OURS: continue   # pinned local runtimes rank only with i95's own data (cta)
-    u=re.search(r'^upstream = "https://github.com/([^"]+)"',t,re.M).group(1)
+    u=re.search(r'^upstream = "https://(?:github\.com/)?([^"]+)"',t,re.M).group(1)   # a Gitea upstream keeps its host
     e=pw.get(u.lower()); g=dict(e['gta']) if e else OURS.get(n)
     # Same inputs for every runtime: story and picture are PortWatch's own judgment, which
     # i95-assessed runtimes lack (story 0, render .25), so a tracked 3 fps runtime outranked

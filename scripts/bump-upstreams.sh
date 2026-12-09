@@ -7,9 +7,17 @@ changed=()
 for d in vendor/*/; do
   n=$(basename "$d"); t="$d/I95.toml"
   [ -f "$t" ] && [ -f "$d/UPSTREAM" ] || continue
-  repo=$(sed -n 's#^upstream *= *"https://github.com/\([^/"]*/[^/"]*\)/*".*#\1#p' "$t" | head -1); repo=${repo%.git}   # trailing / or .git dropped, as fetch.rs repo() does
-  [ -n "$repo" ] || continue
-  new=$(gh api "repos/$repo/commits/HEAD" -q .sha 2>/dev/null) || { echo "$n: $repo unreachable"; continue; }
+  repo=$(sed -n 's#^upstream *= *"https://github.com/\([^/"]*/[^/"]*\)/*".*#\1#p' "$t" | head -1); repo=${repo%.git}   # trailing / or .git dropped, as fetch.rs host_repo() does
+  if [ -n "$repo" ]; then
+    new=$(gh api "repos/$repo/commits/HEAD" -q .sha 2>/dev/null) || { echo "$n: $repo unreachable"; continue; }
+  else
+    # A Gitea upstream (fetch.rs GITEA_HOSTS): its `branch =` (default main), read with git ls-remote.
+    url=$(sed -n 's#^upstream *= *"\(https://\(clearfieldswimming.com\|git.gtahub.st\)/[^/"]*/[^/"]*\)/*".*#\1#p' "$t" | head -1)
+    [ -n "$url" ] || continue
+    br=$(sed -n 's#^branch *= *"\([^"]*\)".*#\1#p' "$t" | head -1)
+    new=$(git ls-remote "$url" "refs/heads/${br:-main}" < /dev/null 2>/dev/null | cut -f1)
+    [ -n "$new" ] || { echo "$n: ${url#https://} unreachable"; continue; }
+  fi
   old=$(head -1 "$d/UPSTREAM" | tr -d '[:space:]' | tr 'A-F' 'a-f')
   [ ${#new} -eq 40 ] && [ "$new" != "$old" ] || continue
   printf '%s\n' "$new" > "$d/UPSTREAM"

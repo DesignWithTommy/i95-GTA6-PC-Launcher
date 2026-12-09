@@ -1,0 +1,55 @@
+# i95 launcher spec for vendor/victoryx: VictoryX-dev's VictoryX, a VIctory fork with its own runtime core (VICTORYX_* switches), measured on an RX 9070 XT.
+# Build is README.md:256-259 / docs/BUILDING.md:42-44 from its runtime/ workspace (not its .msi releases); run and env are its desktop launcher's known-stable start
+# (launcher/src/profile.rs:4-11, the SWITCHES table :346-415, the command line :526-547) with the launcher's defaults (launcher/src/settings.rs:236-262).
+# runtime/.cargo/config.toml and runtime/rust-toolchain.toml are only read from runtime/, and i95 builds from the tree's root: build_env carries their settings.
+# Not done: the title argument -skipToIIS the launcher passes after `--` (profile.rs:544-547; intro_video false, settings.rs:249); its F10 game settings (settings.ini; the Best preset writes those, recommend.rs:60-77, here as env);
+# DLSS's DLLs (not included upstream, README.md:95), SDL3.dll (optional controller backend), and the auto console/stream budget by VRAM (profile.rs:60-75, 120-175): presets below.
+name = "victoryx"
+fork = "VIctory"   # README.md:287: "a modified fork of it and several of its forks"
+gpu = "AMD RX 9070 XT"   # its reference card (README.md:111-118; the picker's filter)
+rank = 12   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VictoryX f1ac5db (GPL-3.0-or-later): a VIctory fork with its own runtime core, on an RX 9070 XT 16 GB + Ryzen 7 7800X3D at Series X, 4K output with FSR 4 Quality and ray tracing on, frame generation off: 38.4 fps average over a seven-scene benchmark (35.6 driving, 37.6 flying, 1% lows 15.8-35.3); 48.3 fps at 1440p with its Best preset; traversal hitches remain (author); not yet run here"
+upstream = "https://github.com/VictoryX-dev/VictoryX"
+updated = "2026-12-09 08:42"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 16   # GitHub stars when last checked
+build = ["cargo", "build", "--manifest-path", "runtime/Cargo.toml", "--release", "--locked", "-p", "victory"]   # README.md:258-259; docs/BUILDING.md:43 (needs DXC from the Windows SDK, BUILDING.md:19)
+build_env = ["CFLAGS_x86_64_pc_windows_msvc=/std:c11 /arch:AVX2", "TRACY_CLIENT_SYS_CXXFLAGS=-DTRACY_NO_CALLSTACK", "CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS=-C target-cpu=x86-64-v3", "RUSTUP_TOOLCHAIN=1.98.1"]   # runtime/.cargo/config.toml:1-16 (libdeflate needs /std:c11); runtime/rust-toolchain.toml (BUILDING.md:17)
+exe = "runtime/target/release/victory.exe"   # BUILDING.md:43 (its replacement shaders land in runtime/target/shader-replace, found two folders up, :63)
+diag_build = ["cargo", "build", "--manifest-path", "runtime/Cargo.toml", "--profile", "diag", "--locked", "-p", "victory", "--features", "diagnostics"]   # BUILDING.md:31, 44
+diag_exe = "runtime/target/diag/victory.exe"
+cwd = "runtime/target/release"   # launcher/src/settings.rs:413-418: the launcher runs it from victory.exe's own folder
+run = ["run", "{game_exe}", "--execute"]   # profile.rs:526-535 (Series X, the runtime's default; runtime/docs/environment-variables.md:11)
+# no prewarm: it has no shaders/warm command (runtime/apps/victory/src/main.rs:75-190); every pipeline is made at the menu at start (VICTORYX_WARM_FROM_BLOBS, docs/KNOWN_ISSUES.md:21)
+watch = ["runtime/apps", "runtime/crates", "runtime/shaders", "runtime/Cargo.toml", "runtime/Cargo.lock"]   # runtime/Cargo.toml:3 members (+ the replacement shaders build.rs compiles)
+game_env = "VICTORYX_GAME_DIR"   # runtime/docs/environment-variables.md:101
+cache_env = "VICTORYX_CACHE_DIR"   # environment-variables.md:102 (its launcher: %LOCALAPPDATA%\VictoryX\game\cache, docs/RUNTIME_SWITCHES.md:22)
+agility = true   # runtime/apps/victory/src/agility.rs:24: D3D12SDKVersion 620 (1.620.2); with i95's 1.614.1 in D3D12\ it asks Windows for 614 itself (:36-48)
+
+# AMD FidelityFX SDK v2.4.0 (the version and files its scripts/fetch-third-party.ps1:64 and packaging/third-party.txt:13-17 pin, from AMD's GPUOpen GitHub only),
+# Kits/FidelityFX/signedbin's four DX12 DLLs and its licence into %LOCALAPPDATA%\i95\fidelityfx for FSR 4 / FSR 3.1 and FSR frame generation (not shipped: AMD licence)
+setup = [
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# Its launcher's choices (launcher/src/settings.rs, profile.rs) and the measured settings (README.md:118-145)
+preset_best = ["VICTORYX_UPSCALER=fsr", "VICTORYX_UPSCALER_SCALE=ultra quality", "VICTORYX_SHARPENING=0.3", "VICTORYX_FRAME_GENERATION=off"]   # ★ Best preset (launcher/src/recommend.rs:60-77 on AMD; README.md:142, 145: 48.3 fps at 1440p)
+preset_reference_4k = ["VICTORYX_RESOLUTION=4k", "VICTORYX_UPSCALER_SCALE=quality", "VICTORYX_FRAME_RATE=1000"]   # README.md:118: its benchmark baseline (4K, FSR 4 Quality, RT on, uncapped)
+preset_fsr_fg = ["VICTORYX_FRAME_GENERATOR=fsr", "VICTORYX_FRAME_GENERATION=2x"]   # README.md:41, 134 (FSR FG 2x on its present queue)
+preset_series_s = ["--console=series-s"]   # profile.rs:146-160: what auto passes on a card under 12 GB (stream budget 2500 at 9-11 GB, :60-75)
+preset_8gb = ["--console=series-s", "--stream-budget=2000"]   # profile.rs:60-75 (8 GB: 2000 MB, its FAQ's answer to running out while driving)
+preset_12gb_series_x = ["--stream-budget=3000"]   # profile.rs:68 (12 GB as Series X)
+preset_30fps = ["VICTORYX_FRAME_RATE=30"]   # settings.rs:248 choices (RUNTIME_SWITCHES.md:24)
+preset_40fps = ["VICTORYX_FRAME_RATE=40"]
+preset_uncapped = ["VICTORYX_FRAME_RATE=1000"]   # RUNTIME_SWITCHES.md:51
+preset_rt_off = ["VICTORYX_RT=0"]   # environment-variables.md:188
+preset_overlay = ["VICTORYX_PERF_OVERLAY=1"]   # profile.rs:400 (F9 in game)
+preset_skip_intro = ["VICTORYX_SKIP_INTRO=1"]   # environment-variables.md (its launcher passes -skipToIIS instead, profile.rs:544-547)
+preset_system_d3d12 = ["VICTORYX_AGILITY=0"]   # environment-variables.md:108 (for bisecting 0x887A0005)
+
+[env]   # profile.rs:346-398 with settings.rs:236-262's defaults
+VICTORYX_FRAME_RATE = "60"   # settings.rs:248 (profile.rs:360)
+VICTORYX_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # profile.rs:372 (fidelityfx\ beside victory.exe in its package); i95: where the setup step puts AMD's DLLs; missing there = no FSR (environment-variables.md:83)
+VICTORYX_DS_TRIGGERS = "1"   # settings.rs:252 (profile.rs:377)
+VICTORYX_PROMPTS = "auto"   # settings.rs:253 (profile.rs:380)
+VICTORYX_TRAINER = "1"   # settings.rs:251 (profile.rs:385)
+VICTORYX_WARM_FROM_BLOBS = "1"   # profile.rs:390-398, always (RUNTIME_SWITCHES.md:35)

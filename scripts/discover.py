@@ -20,7 +20,7 @@ def gh(q):
 
 known = set()
 for p in subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.split("\n"):
-    if not p or p in ("WATCHLIST.md", "docs/news.html", "docs/feed.xml") or p.startswith("vendor/") and "/source/" in p:
+    if not p or p in ("WATCHLIST.md", "docs/news.html", "docs/feed.xml") or p.startswith("docs/digest/") or p.startswith("vendor/") and "/source/" in p:
         continue
     try:
         t = (root / p).read_text(encoding="utf-8", errors="ignore")
@@ -35,6 +35,13 @@ for q in QUERIES:
         if n in known or n in SKIP_NAMES or SKIP.search(n + " " + d) or not WANT.search(n + " " + d):
             continue
         found[n] = r
+# Watched by name, whatever the search returns: runtimes a reader pointed out (Linux/macOS hosts, Leonida's continuation).
+TRACK = ["brcly/Tux_Box", "avivetech/Leonida", "ProjectLeonida/Mandy-MacOS", "0xjohnnydev/macbox-gdk"]
+for n in TRACK:
+    o = subprocess.run(["gh", "api", f"repos/{n}", "--jq", "{fullName: .full_name, stargazersCount: .stargazers_count, updatedAt: .pushed_at, description: .description}"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if o.returncode == 0 and n.lower() not in known:
+        r = json.loads(o.stdout); found[r["fullName"].lower()] = r
 
 def lineage(n, d):
     d = d.lower()
@@ -83,14 +90,12 @@ for g in sorted(rows, key=lambda g: -len(rows[g])):
     out += [f"## {g} ({len(rows[g])})", "", "| Repo | Stars | Updated | Author's description |", "|---|---|---|---|"]
     out += [f"| [{n}](https://github.com/{n}) | {s} | {u} | {d[:160]} |" for s, n, d, u in sorted(rows[g], reverse=True)]
     out.append("")
-# Kept by hand: runtimes off GitHub (the search can't see them; i95 only downloads source from github.com)
-# and projects that aren't a runtime yet. Source links only: never a prebuilt download.
+# Kept by hand: projects that aren't a runtime yet. Source links only: never a prebuilt download.
 EXTRA = [
-    ("Off GitHub", "| Repo | Branch | Author's description |", [
-        "| [Callimann8/mandy-fork](https://clearfieldswimming.com/Callimann8/mandy-fork) (= [leonida/mandy](https://clearfieldswimming.com/leonida/mandy)) | `beta` (far ahead of `main`) "
-        "| Leonida Continued: the Xbox Series title on Windows, a Direct3D 12 runtime grown from VIctory; 16-18 fps at Series X 1440p, RTX 4060 Ti (author). Source only: its prebuilt downloads are not trusted. |"]),
     ("Multiplayer (no in-game client yet)", "| Repo | Branch | Author's description |", [
         "| [CodingRule/SixM](https://github.com/CodingRule/SixM) | `main` | Multiplayer framework (dedicated server, Lua resources) for GTA VI; pre-alpha, nothing runs inside the game yet. |"]),
+    ("Off GitHub", "| Repo | Branch | Author's description |", [
+        "| [BasGame1/gta2pc](https://gitlab.com/BasGame1/gta2pc) (GitLab) | `main` | Fork of Leonida (by NotRexed) to bring GTA VI and other Xbox games to Windows. |"]),
 ]
 for g, head, lines in EXTRA:
     out += [f"## {g} ({len(lines)})", "", head, "|---|---|---|", *lines, ""]

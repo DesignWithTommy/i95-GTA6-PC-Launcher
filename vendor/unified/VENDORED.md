@@ -1,4 +1,3 @@
-# Vendored: unified
+# Vendored: Itsbatt/victory-unified
 
-Copied unchanged from https://github.com/Itsbatt/victory-unified at upstream commit d5b5fca (full hash in UPSTREAM).
-GPL-3.0-or-later (see LICENSE); all credit to Itsbatt and the authors it credits. Builds as its own workspace.
+Pinned to 92dc8785eb4e5244aea85e41652d428ebd1e663a (UPSTREAM); fetched from GitHub at that commit on first use. Its LICENSE applies; all credit to its authors.

@@ -1,3 +1,3 @@
 # Vendored: ka1qux/BRVIctory-ka1qux
 
-Copied unchanged from https://github.com/ka1qux/BRVIctory-ka1qux at 05e4d50 (full hash in UPSTREAM). GPL-3.0 (see LICENSE); all credit to its authors.
+Pinned to 05e4d5017c62f2ccb3ebe98f06a5cdcbe7064563 (UPSTREAM); fetched from GitHub at that commit on first use. Its LICENSE applies; all credit to its authors.

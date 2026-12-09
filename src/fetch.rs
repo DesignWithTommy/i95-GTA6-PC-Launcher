@@ -104,13 +104,30 @@ fn cache_dir(name: &str, commit: &str) -> PathBuf {
     super::runtimes::pack_dir().join("src").join(format!("{name}-{}", &commit[..12]))
 }
 
-/// "owner/repo" from a github.com upstream URL.
-fn repo(upstream: &str) -> Option<String> {
-    let rest = upstream.trim().trim_end_matches('/').trim_end_matches(".git").split("github.com/").nth(1)?;
-    let mut parts = rest.split('/');
+/// clearfieldswimming.com (Mandy and its forks) and git.gtahub.st.
+/// Gitea forges holding source ports off GitHub: clearfieldswimming.com (Mandy and its forks), git.gtahub.st.
+/// Source only: release files there are never fetched.
+const GITEA_HOSTS: &[&str] = &["clearfieldswimming.com", "git.gtahub.st"];
+
+/// (host, "owner/repo") from an https upstream URL on github.com or a GITEA_HOSTS host.
+fn host_repo(upstream: &str) -> Option<(&'static str, String)> {
+    let rest = upstream.trim().trim_end_matches('/').trim_end_matches(".git").strip_prefix("https://")?;
+    let (host, path) = rest.split_once('/')?;
+    let host = ["github.com"].iter().chain(GITEA_HOSTS).find(|h| h.eq_ignore_ascii_case(host))?;
+    let mut parts = path.split('/');
     let (o, r) = (parts.next()?, parts.next()?);
     let ok = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c));
-    (ok(o) && ok(r)).then(|| format!("{o}/{r}"))
+    (ok(o) && ok(r) && parts.next().is_none()).then(|| (*host, format!("{o}/{r}")))
+}
+
+
+/// The zip of `commit`'s tree: GitHub's codeload, or Gitea's /archive/<commit>.zip.
+fn archive_url(host: &str, repo: &str, commit: &str) -> String {
+    if host == "github.com" {
+        format!("https://codeload.github.com/{repo}/zip/{commit}")
+    } else {
+        format!("https://{host}/{repo}/archive/{commit}.zip")
+    }
 }
 
 /// Makes sure `root` (from source()) exists: downloads and unpacks the
@@ -132,9 +149,9 @@ pub fn ensure(name: &str, vendor_dir: &Path, root: &Path, upstream: Option<&str>
         println!("[fetch] {name}: bundled source {} ready", root.display());
         return Ok(());
     }
-    let repo = upstream.and_then(repo).ok_or_else(|| format!("{name}: its toml's upstream is not a github.com repository"))?;
-    let url = format!("https://codeload.github.com/{repo}/zip/{commit}");
-    if !ask(&format!("Download {name}'s source from github.com/{repo} (commit {}) into {}?\n\nIt is downloaded once and kept; it is built on this PC.", &commit[..7], root.display())) {
+    let (host, repo) = upstream.and_then(host_repo).ok_or_else(|| format!("{name}: its toml's upstream is not a repository on github.com or {}", GITEA_HOSTS.join(", ")))?;
+    let url = archive_url(host, &repo, &commit);
+    if !ask(&format!("Download {name}'s source from {host}/{repo} (commit {}) into {}?\n\nIt is downloaded once and kept; it is built on this PC.", &commit[..7], root.display())) {
         return Err(format!("{name}: download declined"));
     }
     let parent = root.parent().ok_or("no source folder")?;
@@ -216,9 +233,19 @@ fn ask(text: &str) -> bool {
 mod tests {
     #[test]
     fn repo_from_upstream() {
-        assert_eq!(super::repo("https://github.com/proneonn/Vertex").as_deref(), Some("proneonn/Vertex"));
-        assert_eq!(super::repo("https://github.com/a/b.git/").as_deref(), Some("a/b"));
-        assert_eq!(super::repo("https://example.com/a/b"), None);
+        assert_eq!(super::host_repo("https://github.com/proneonn/Vertex").map(|x| x.1).as_deref(), Some("proneonn/Vertex"));
+        assert_eq!(super::host_repo("https://github.com/a/b.git/").map(|x| x.1).as_deref(), Some("a/b"));
+        assert_eq!(super::host_repo("https://example.com/a/b"), None);
+    }
+
+    #[test]
+    fn gitea_archive() {
+        let (h, r) = super::host_repo("https://clearfieldswimming.com/Callimann8/mandy-fork/").unwrap();
+        assert_eq!((h, r.as_str()), ("clearfieldswimming.com", "Callimann8/mandy-fork"));
+        assert_eq!(super::archive_url(h, &r, "abc"), "https://clearfieldswimming.com/Callimann8/mandy-fork/archive/abc.zip");
+        assert_eq!(super::host_repo("https://evil.example/leonida/mandy"), None);
+        assert_eq!(super::host_repo("https://clearfieldswimming.com/leonida/mandy/releases"), None);
+        assert_eq!(super::host_repo("https://git.gtahub.st/recklessfish/CNF-Larp").map(|(h, r)| format!("{h}/{r}")).as_deref(), Some("git.gtahub.st/recklessfish/CNF-Larp"));
     }
 }
 

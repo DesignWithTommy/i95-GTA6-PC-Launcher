@@ -1,3 +1,3 @@
-# Vendored: foxhound
+# Vendored: readmet3xt-lab/foxhound
 
-Copied unchanged from readmet3xt-lab/foxhound at 9f8838b (full hash in UPSTREAM). GPL-3.0 (see LICENSE); all credit to its authors.
+Pinned to 5e44415b46633791dbea30253105317d9b6e29e3 (UPSTREAM); fetched from GitHub at that commit on first use. Its LICENSE applies; all credit to its authors.

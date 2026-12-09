@@ -1,0 +1,132 @@
+# i95 launcher spec for vendor/afkvi: so-afk-so's AFK-VI, a personal build of crossducking's RAZDA4A XEN Wave 15 (a VIctory fork) measured on an RX 9070 XT.
+# Build is a plain release build of its runtime (compilar_estable.ps1:46; docs/README-RAZDA4A.md:38): its Zen 4 / fat-LTO / PGO flags (compilar_estable.ps1:25-37, compilar_pgo.ps1) are dropped.
+# Env and run are presets/afk/AFK_4_Recomendado.bat (README.md:245, its measured setup), with its forced choices: frame generation on, balanced profile, no launcher window (:34-37).
+# Not done: RAZDA4A XEN's own release bundle (README-RAZDA4A.md:7, 41, 53: prebuilt exe, D3D12\, fidelityfx\; the AFK scripts copy from it, compilar_estable.ps1:42): D3D12 and FidelityFX come from the setup steps below instead;
+# its log file (VICTORY_LOG_FILE, AFK_4_Recomendado.bat:76) and launcher_prefs.bat; the revictory/ folder (README.md:70, 232: scripts and patches for another runtime, ReTerryDavis/ReVIctory, which its author now plays).
+name = "afkvi"
+fork = "VIctory"   # via RAZDA4A XEN (README.md:3-4)
+gpu = "AMD RX 9070 XT"   # its one test card (README.md:5; the picker's filter)
+rank = 6   # i95 rank: score 65.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "AFK-VI 561609c (GPL-3.0-or-later): a personal RAZDA4A XEN Wave 15 build, on an RX 9070 XT 16 GB + Ryzen 7 7800X3D + 32 GB at Series S with FSR 3.1 frame generation: 20.0 fps rendered over 20 min of street, city driving and an interior (22.8 at 1-4k draws, 16.6 at 8k+), about 40 shown, no crash; 20.2 with its Zen 4 PGO build, not done here; its author now plays ReVIctory instead (author); not yet run here"
+upstream = "https://github.com/so-afk-so/afk-vi"
+updated = "2026-12-09 16:21"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 2   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # compilar_estable.ps1:46 (without its RUSTFLAGS/LTO/PGO, :25-37)
+exe = "target/release/victory.exe"   # compilar_estable.ps1:48 (copied out as RAZDA4A_XEN_estable.exe, which AFK_4_Recomendado.bat:234 runs)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # Cargo.toml:77-83
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # AFK_4_Recomendado.bat:233 (pushd to its folder; victory.example.toml is read from the root)
+run = ["run", "{game_exe}", "--console", "series-s", "--execute"]   # AFK_4_Recomendado.bat:234
+prewarm = ["warm", "--used", "--jobs", "{jobs}"]   # warm_shaders.bat:22 (`warm --used --jobs 6`; apps/victory/src/main.rs:132 Warm; AFK_4_Recomendado.bat:143-144: run it after playing)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # AFK_4_Recomendado.bat:71
+cache_env = "VICTORY_CACHE_DIR"   # AFK_4_Recomendado.bat:72
+agility = false   # apps/victory/src/agility.rs:16-20: D3D12SDKVersion 620, exported only when target\<profile>\D3D12\D3D12Core.dll is there at build time (apps/victory/build.rs:12-31; i95 ships 1.614.1): the setup step below is its own `cargo xtask agility`
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org, SHA-512 checked, into target\{debug,release,diag}\D3D12 and build.rs touched for the next build (xtask/src/agility.rs:23-67; compilar_estable.ps1:39-43 does the same from RAZDA4A's bundle)
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub, Kits/FidelityFX/signedbin's DX12 DLLs into %LOCALAPPDATA%\i95\fidelityfx for FSR frame generation and the 4K FSR upscaler
+# (crates/victory-gpu/src/framegen.rs:44, crates/victory-hle/src/modules/fidelityfx.rs:33; the author used RAZDA4A's own fidelityfx\ folder, FSR 3.1.6, AFK_4_Recomendado.bat:74, 226; not shipped: AMD licence)
+setup = [
+  "agility: cargo xtask agility [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# The launch script's switches (AFK_4_Recomendado.bat:26-30, "RAZDA4A XEN.bat":22-26) and the README's tried settings
+preset_native = ["VICTORY_FIDELITYFX_FRAMEGEN=0", "VICTORY_SUBMIT_FRAMES=2"]   # --nofg (AFK_4_Recomendado.bat:94-102; README-RAZDA4A.md:56, Pure Native)
+preset_safe = ["VICTORY_ALLOW_TEARING=0", "VICTORY_VSYNC=1", "VICTORY_SUBMIT_FRAMES=1", "VICTORY_THIN_THREADS=4", "VICTORY_STAGING_BAR=0", "VICTORY_SEGMENT_TIGHT=85", "VICTORY_TEXTURE_KEEP_PERCENT=54", "VICTORY_TEXTURE_ROOM_PERCENT=74", "VICTORY_TEXTURE_STAGE_MB=64", "VICTORY_STAGING_MAX_MB=96", "VICTORY_STAGING_IDLE_MS=1000", "VICTORY_WINDOW_BUDGET_MB=96", "VICTORY_WINDOW_IDLE_MS=2000", "VICTORY_SEND_SPARE_MB=24", "VICTORY_SCRATCH_SPARE_MB=32", "VICTORY_READ_KEEP_MB=16", "VICTORY_CARD_BUFFERS_MIN_KB=128", "VICTORY_CARD_BUFFERS_MB=768", "VICTORY_CARD_ROOM_FOR_TARGETS_MB=1536", "VICTORY_LIST_IDLE_MOST=128", "VICTORY_LIST_IDLE_TRIM_S=30", "VICTORY_LATE_WAIT_LISTS=128", "VICTORY_SNAPSHOT_POOL=24"]   # --safe, 8-12 GB VRAM (:191-216)
+preset_razda4a = ["VICTORY_FIDELITYFX_FRAMEGEN=0", "VICTORY_SUBMIT_FRAMES=2", "VICTORY_AMBIENT_AIR=1.5", "VICTORY_AMBIENT_REFLECT=1.0", "VICTORY_WC_KEEP_STORES=1", "VICTORY_PRESENT_LAG=", "VICTORY_PACE=", "VICTORY_PAGE_ASK=", "VICTORY_TIMER_LOG="]   # "RAZDA4A XEN.bat":70-151, the Wave 15 base before the author's changes (AFK_4_Recomendado.bat:81-84, 103-115, 125-126)
+preset_pace = ["VICTORY_PACE=1", "VICTORY_FRAME_INTERVAL_MS=16.667"]   # README.md:49 (VIctory-Neo's adaptive pace: tried and dropped, about 2 fps lower)
+preset_page_ask = ["VICTORY_PAGE_ASK=1"]   # README.md:51 (no gain measured)
+preset_skip_intro = ["VICTORY_SKIP_INTRO=1"]   # XEN_SKIP_INTRO=1 (AFK_4_Recomendado.bat:19, 218)
+
+[env]   # AFK_4_Recomendado.bat:71-223 (frame generation on, balanced profile)
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # :74 (%ROOT%\fidelityfx); i95: where the setup step puts AMD's DLLs
+VICTORY_LOG = "warn,victory_gpu::host=info,victory_gpu::pipeline=info,victory_gpu::pace=info,victory_gpu::frame=info"   # :75
+VICTORY_FSR_PC = "1"   # :78-91
+VICTORY_AMBIENT = "0.75"
+VICTORY_AMBIENT_AIR = "1.0"   # :81-82 (the author's: less haze, Wave 15 had 1.5)
+VICTORY_AMBIENT_REFLECT = "0.5"   # :83-84 (half the reflections, Wave 15 had 1.0)
+VICTORY_SCALAR_SPLITS = "0"
+VICTORY_SHOW_AFTER = "1"
+VICTORY_KEEP_SHOWN = "2"
+VICTORY_TEXTURE_AWAY_MS = "10000"
+VICTORY_TEXTURE_NO_WAIT = "1"
+VICTORY_TEXTURE_LOOK_MS = "350"
+VICTORY_SKIP_PIPELINES = "240cb516c1af0bc3"
+VICTORY_FIDELITYFX_FRAMEGEN = "1"   # :94 with XEN_FRAMEGEN=1 (:35)
+VICTORY_FRAMEGEN_AHEAD = "1"   # :95-102 (frame generation on)
+VICTORY_SUBMIT_FRAMES = "1"
+VICTORY_PRESENT_LAG = "2"   # :103-105 (README.md:48)
+VICTORY_FRAMEGEN_EMA = "1"
+VICTORY_FRAMEGEN_HUDLESS = "1"
+VICTORY_ALLOW_TEARING = "1"
+VICTORY_VSYNC = "0"
+VICTORY_FRAME_INTERVAL_MS = "0"
+VICTORY_PACE = "0"   # :111-112 (README.md:49)
+VICTORY_PAGE_ASK = "0"   # :113-114 (README.md:51)
+VICTORY_TIMER_LOG = "1"
+VICTORY_TITLE_FPS = "60"
+VICTORY_FILE_PHYSICAL = "1"   # :118-135
+VICTORY_STAGING_BAR = "1"
+VICTORY_STAGE3_UNPIN_AFFINITY = "1"
+VICTORY_LANE_CORE = "1"
+VICTORY_HEAP_RECHECK = "0"
+VICTORY_WC_NO_BACK = "1"
+VICTORY_WC_NO_BACK_MIN_KB = "256"   # (VICTORY_WC_KEEP_STORES left out, :125-126: faces)
+VICTORY_JOIN_PARTS = "12"
+VICTORY_THIN = "1"
+VICTORY_THIN_THREADS = "5"
+VICTORY_LAND_THREADS = "2"
+VICTORY_LAND_SKIP = "1"
+VICTORY_WIDE_BACK = "1"
+VICTORY_WIDE_SPIN = "0"
+VICTORY_HELPER_PRIORITY = "1"
+VICTORY_COMPUTE_WAIT_MS = "5000"   # :137-151
+VICTORY_COMPUTE_LATE_WAIT_MS = "400"
+VICTORY_SCREEN_WAIT_MS = "500"
+VICTORY_PIPELINE_WAIT_MS = "200"
+VICTORY_PIPELINE_FIRST_WAIT_MS = "12"
+VICTORY_PIPELINE_FIRST_CS_MS = "20"
+VICTORY_PIPELINE_WORKERS = "2"
+VICTORY_SCREEN_WORKERS = "1"
+VICTORY_LIBRARY = "1"
+VICTORY_LIBRARY_STORE_LATER = "1"
+VICTORY_LIBRARY_SAVE_S = "60"
+VICTORY_PIPELINE_BOOK = "1"
+VICTORY_CARD_STEPS = "2"   # :153-174
+VICTORY_PLACED_ORDER = "1"
+VICTORY_FETCH_CHECK = "1"
+VICTORY_RELAY = "2"
+VICTORY_RELAY_COPY = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_JOIN_BARRIERS = "1"
+VICTORY_UP_QUEUE = "1"
+VICTORY_INDIRECT_WINDOW = "0"
+VICTORY_INDIRECT_BATCH = "1"
+VICTORY_MAP_THREADS = "1"
+VICTORY_CARD_AWAKE = "1"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_HOLES_ONCE = "30"
+VICTORY_FILE_CACHE = "1"
+VICTORY_CLOSED_PLAN = "1"
+VICTORY_PORT_JOURNAL = "1"
+VICTORY_PORT_GUARD = "1"
+VICTORY_PORT_DESCRIPTORS = "1"
+VICTORY_SWEEP_ASYNC = "1"
+VICTORY_RESIDENCY = "1"   # :176-189
+VICTORY_SEGMENT_TIGHT = "92"
+VICTORY_WAIT_RESIDENT = "textures"
+VICTORY_SCRATCH_SPARE_MB = "128"
+VICTORY_READ_KEEP_MB = "32"
+VICTORY_STAGING_IDLE_MS = "1500"
+VICTORY_WINDOW_IDLE_MS = "2500"
+VICTORY_KEEP_FREED = "0"
+VICTORY_LIST_IDLE_MOST = "512"
+VICTORY_LIST_IDLE_TRIM_S = "60"
+VICTORY_LATE_WAIT_LISTS = "256"
+VICTORY_BURY_LAG = "4"
+VICTORY_SNAPSHOT_POOL = "32"
+VICTORY_KBM_PC = "1"   # :220-223
+VICTORY_PANEL = "1"
+VICTORY_PANEL_POS = "top-right"

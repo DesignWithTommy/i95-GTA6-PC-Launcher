@@ -1,0 +1,44 @@
+# i95 launcher spec for vendor/sandbar: SandBar-developer's VIctory-SandBar, a VIctory-NVIDIA / foxhound continuation whose own work is the memory model (the title's memory in card memory over resizable BAR).
+# Build and run are its README's "Building from source" (README.md:150-155) with Play-VIctory.cmd -> scripts/play-nvidia.ps1's defaults (:302): `victory.exe play` holds every switch itself (apps/victory/src/play.rs);
+# Series X from 12 GB of card memory, else Series S (play.rs:438-447); DLSS Quality when NVIDIA Streamline is found: VICTORY_STREAMLINE_DIR (play.rs:723-731, kept by play: :372-380), which the setup step fills.
+# The ReBar memory model needs Windows 11 24H2+, an RTX 30 or newer and resizable BAR on; without them it runs without the card pools (README.md:22-49).
+# Not done: its start screen (play-nvidia.ps1:229-272), MFG Unlocker (a third-party mod, :275-281) and AMD FSR 3 files (Get-AMD-FSR.cmd) are not fetched; F1 choices saved in %LOCALAPPDATA%\victory\sandbar-settings.txt win over i95's presets (README.md:79-86).
+name = "sandbar"
+fork = "VIctory"
+gpu = "NVIDIA RTX 3080 10 GB"   # its test card (README.md:104; the picker's filter)
+rank = 24   # i95 rank: score 61.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory-SandBar 2744906 (GPL-3.0): a VIctory-NVIDIA / foxhound continuation that puts the title's memory in card memory over resizable BAR, on an RTX 3080 10 GB + Ryzen 9 7900X3D: 28.9 fps at Series S 1280x720 without DLSS standing still, about 21 at Series X DLSS Performance to 1440p, 23-24 (1% low about 12) in the prison yard at DLSS Quality; about 7.1 GB VRAM and 18.5 GB RAM (author); not yet run here"
+upstream = "https://github.com/SandBar-developer/VIctory-SandBar"
+updated = "2026-12-09 14:39"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 324   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # README.md:153; play-nvidia.ps1:161 (-Build release, its default, :36)
+exe = "target/release/victory.exe"   # play-nvidia.ps1:136
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # play-nvidia.ps1:160 (-Build diag)
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # play-nvidia.ps1:327, 368: run from the repository root (victory.toml is read there)
+run = ["play", "{game_exe}", "--res", "1440", "--dlss", "quality", "--fg-type", "auto", "--fps", "1000"]   # play-nvidia.ps1:302 with its defaults (:52, 54, 65, 67); README.md:154
+prewarm = ["preload", "{game}"]   # apps/victory/src/main.rs:451 Preload (play-nvidia.ps1 -Preload, :342-350)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # play-nvidia.ps1:197; kept by play (play.rs:376)
+cache_env = "VICTORY_CACHE_DIR"   # play.rs:377
+agility = true   # apps/victory/src/main.rs:51: D3D12SDKVersion 614 (scripts/get-d3d12.ps1:5-10: D3D12\D3D12Core.dll 1.614.1 beside victory.exe, needed on Windows 10, README.md:99-100)
+
+# NVIDIA Streamline SDK v2.14.16 (the version its get-nvidia-sdks.ps1 fetches, :7, 128) from NVIDIA-RTX/Streamline releases, its bin\x64 into %LOCALAPPDATA%\i95\streamline (as vendor/foxhound; not shipped: NVIDIA licence)
+setup = [
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+]
+
+# play-nvidia.ps1's switches (:6-21, 31-90), as `victory play`'s options (play.rs:433-485); one --set per preset (i95 keeps one value per flag)
+preset_series_s = ["--series-s"]   # -Console series-s (:8, 43): 1280x720 inside, for cards under 12 GB (README.md:98)
+preset_series_x = ["--series-x"]   # -Console series-x (:43; play.rs:445-447)
+preset_dlss_performance = ["--dlss=performance"]   # -Dlss performance (:54): README.md:109, about 21 fps at Series X
+preset_no_dlss = ["--dlss=off"]   # -Dlss off (:10): the title's own upscaling
+preset_framegen = ["--framegen=2"]   # -FrameGen (:11, 55-58): DLSS frame generation, RTX 40 or later
+preset_fsr3_fg = ["--framegen=2", "--fg-type=fsr"]   # -FgType fsr -FrameGen (:63-65; play.rs:470-476): needs AMD's FidelityFX files (Get-AMD-FSR.cmd), not fetched here
+preset_1080to1440 = ["--res=1080to1440"]   # -Res 1080to1440 (:50-52): 1920x1080 scene upscaled by the title
+preset_30fps = ["--fps=30"]   # -Fps 30 (:66)
+preset_ray_tracing = ["--set=VICTORY_BVH_BUILDER=1"]   # -RT on (:9, 49, 224): F1's software ray tracing (play.rs:759, 1004-1018; --set wins)
+preset_hw_ray_tracing = ["--set=VICTORY_HW_RT=1"]   # -RT hardware (:49; play.rs:1010)
+
+[env]
+VICTORY_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # i95: where the setup step puts NVIDIA Streamline (play.rs:723-731); missing there = no DLSS

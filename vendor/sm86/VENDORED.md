@@ -1,3 +1,3 @@
-# Vendored: VIctory_sm86
+# Vendored: whiteh4cker-tr/VIctory_sm86
 
-Copied unchanged from _ref/emu/VIctory_sm86 at f890cb55679b877beeabd8162d47688fe708a252 (UPSTREAM), minus test-data .bin fixtures. Its LICENSE applies; all credit to its authors.
+Pinned to c00d62e7c1ab57cdd6040fed12d6330cd846985f (UPSTREAM); fetched from GitHub at that commit on first use. Its LICENSE applies; all credit to its authors.

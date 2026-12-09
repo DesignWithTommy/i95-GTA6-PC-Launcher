@@ -60,7 +60,7 @@ def cells(l):
 lines = (root / "STANDINGS.md").read_text(encoding="utf-8").split("\n")
 full = {}
 for l in lines:
-    m = re.match(r"^\| \[[^\]]+\]\((https://github\.com/[^)]+?)/?\) \|", l)
+    m = re.match(r"^\| \[[^\]]+\]\((https://(?:github\.com|git\.gtahub\.st)/[^)]+?)/?\) \|", l)
     if m and not re.match(r"^\| \d+ \|", l):
         c = cells(l)
         if len(c) >= 4:
@@ -113,7 +113,7 @@ for l in lines:
     if len(c) < 6:
         continue
     r, sc, rt, gpu, rep, ours = c[:6]
-    m = re.match(r"\[([^\]]+)\]\((https://github\.com/[^)]+?)/?\)", rt)
+    m = re.match(r"\[([^\]]+)\]\((https://(?:github\.com|git\.gtahub\.st)/[^)]+?)/?\)", rt)
     if not m:
         continue
     name, url = m.groups()

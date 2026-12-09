@@ -1,0 +1,107 @@
+# i95 launcher spec for vendor/victorylite: vix0e0e's VIctory LITE, a cool_fox / VIctory-7900XTX based VIctory for 4 GB cards and 16 GB RAM (tested on a GTX 1650 4 GB).
+# Build and env are its README's quick start (README.md:45-53): Play-4GB-VRAM.cmd with no argument (Series S, 1920x1080 output, a 960x540 scene; Play-4GB-VRAM.cmd:97-191).
+# Not done: the game-folder picker and .victory-game-dir.txt (Play-4GB-VRAM.cmd:17-51) are i95's own --game; its auto-build (:61-86) is i95's build.
+name = "victorylite"
+fork = "VIctory"
+gpu = "NVIDIA GTX 1650 4 GB"   # its test card (README.md:3; the picker's filter)
+rank = 35   # i95 rank: score 55.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory LITE 7b26ecb (GPL-3.0): a cool_fox / VIctory-7900XTX based VIctory for 4 GB cards and 16 GB RAM, on a GTX 1650 4 GB + Ryzen 5 5500 + 16 GB at Series S, 1920x1080 output with a 960x540 scene: 6.9 fps average, 8 fps peaks (v5), 8.15 fps with 512 MB card buffers (author); not yet run here"
+upstream = "https://github.com/vix0e0e/VIctory-LITE"
+updated = "2026-12-01 01:14"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 480   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # README.md:48 (+--locked, README.md:98; Play-4GB-VRAM.cmd:73)
+exe = "target/release/victory.exe"   # Play-4GB-VRAM.cmd:56
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # Cargo.toml:76-80, README.md:146
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # scripts/play.ps1:37: run from the repository root (victory.toml is read there)
+run = ["run", "{game_exe}", "--console", "series-s", "--execute"]   # Play-4GB-VRAM.cmd:191
+prewarm = ["shaders", "{game}", "--jobs", "{jobs}"]   # README.md:55-59 (victory.exe shaders <game dir>); apps/victory/src/main.rs:205 Shaders
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # Play-4GB-VRAM.cmd:18-24
+cache_env = "VICTORY_CACHE_DIR"   # Play-4GB-VRAM.cmd:89
+agility = true   # apps/victory/src/main.rs:30, 43, 103-121: D3D12SDKVersion 614, .\D3D12\, matched to the D3D12Core.dll beside victory.exe (README.md:68: needed on Windows 10 22H2)
+
+# Play-4GB-VRAM.cmd's argument and scripts/play.ps1's switch
+preset_8gb = ["VICTORY_DYNAMIC_SLOTS=262144", "VICTORY_TEXTURE_STAGE_MB=64", "VICTORY_TEXTURE_MAX_DIM=256", "VICTORY_CARD_BUFFERS_MB=128", "VICTORY_WINDOW_KB=256", "VICTORY_WINDOW_IDLE_MS=1000", "VICTORY_LIBRARY_IDLE_MS=15000", "VICTORY_SEND_SPARE_MB=16"]   # Play-4GB-VRAM.cmd 8gb (:5-15; README.md:41: 8 GB RAM with a 32-40 GB SSD pagefile)
+preset_safe = ["VICTORY_THIN=", "VICTORY_JOIN_PARTS=", "VICTORY_UPLOAD_AHEAD=", "VICTORY_UNDER_WIDE=0", "VICTORY_LAND_ECHO=0"]   # scripts/play.ps1 -Safe (:21-25)
+
+[env]   # Play-4GB-VRAM.cmd:97-187
+VICTORY_DISPLAY_MODE = "1920x1080"   # :98-100 display and render scale
+VICTORY_RENDER_SCALE = "0.5"
+VICTORY_OWN_UPSCALER = "1"
+VICTORY_TEXTURE_MAX_DIM = "512"   # :102-132 4 GB VRAM / 16 GB RAM budget
+VICTORY_TEXTURE_MAX_DIM_AUX = "256"
+VICTORY_TEXTURE_DROP_MIPS = "0"
+VICTORY_TEXTURE_PRESSURE_CAP = "1"
+VICTORY_TEXTURE_ROOM_PERCENT = "94"
+VICTORY_CARD_ROOM_FOR_TARGETS_MB = "1024"
+VICTORY_CARD_BUFFERS_MB = "512"
+VICTORY_CARD_BUFFERS_MIN_KB = "64"
+VICTORY_CARD_WINDOWS_MB = "0"
+VICTORY_MEMORY_CARD_MB = "0"
+VICTORY_WINDOW_KB = "512"
+VICTORY_WINDOW_TAILS = "1"
+VICTORY_WINDOW_IDLE_MS = "2000"
+VICTORY_SEND_SPARE_MB = "32"
+VICTORY_POOL_BLOCK_MB = "4"
+VICTORY_POOL_MAX_KB = "512"
+VICTORY_TARGET_SWEEP = "1"
+VICTORY_LIBRARY_IDLE_MS = "120000"
+VICTORY_SNAPSHOT_POOL_MB = "128"
+VICTORY_EXACT_TRIM = "1"
+VICTORY_DSTORAGE_RAM_ACCOUNTING = "1"
+VICTORY_SCRATCH_SPARE_MB = "32"
+VICTORY_POOL_IDLE_BLOCKS = "2"
+VICTORY_STAGING_SPARES = "2"
+VICTORY_STAGING_PACK = "1"
+VICTORY_TILE_IDLE_RELEASE = "1"
+VICTORY_KEEP_FREED = "0"
+VICTORY_BURY_LAG = "8"
+VICTORY_RIPE_BLOCKS = "0"
+VICTORY_TEXTURE_STAGE_MB = "256"   # :134-143 scene and texture streaming
+VICTORY_TEXTURE_STAGE_MS = "450"
+VICTORY_EARLY_TEXTURES_MS = "100"
+VICTORY_MAP_THREADS = "auto"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_SHOW_AFTER = "1"
+VICTORY_LEVELS_ON_DEMAND = "0"
+VICTORY_TEXTURE_NO_WAIT = "1"
+VICTORY_TEXTURE_BACK = "1"
+VICTORY_NO_WATCHDOG = "1"   # :145-174 pipeline, submission and non-RT stability
+VICTORY_BVH_MISS = "1"
+VICTORY_PIPELINE_WAIT_MS = "5000"
+VICTORY_PIPELINE_WORKERS = "10"
+VICTORY_PIPELINE_LOWEST = "0"
+VICTORY_DYNAMIC_SLOTS = "524288"
+VICTORY_RELAY = "2"
+VICTORY_CARD_STEPS = "2"
+VICTORY_WIDE_BACK = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_JOIN_BARRIERS = "1"
+VICTORY_INDIRECT_WINDOW = "1"
+VICTORY_RELAY_COPY = "1"
+VICTORY_INDIRECT_BATCH = "2"
+VICTORY_CARD_AWAKE = "1"
+VICTORY_MAX_ANISO = "4"
+VICTORY_WC_NO_BACK = "1"
+VICTORY_WC_NO_BACK_MIN_KB = "1024"
+VICTORY_THIN = "1"
+VICTORY_JOIN_PARTS = "8"
+VICTORY_PORT_CONSTANTS = "1"
+VICTORY_KBM_GTA = "1"
+VICTORY_HELPER_PRIORITY = "1"
+VICTORY_RAW_VIEW_CLAMP = "1"
+VICTORY_PANEL = "1"
+VICTORY_VRAM_STATS = "1"
+VICTORY_SKIP_PIPELINES = "02384a60fda6f2d0,731a39171b568298,6b39336022e5e663,81dc252c4d183e30,ced45910ad577dcb,2cb480030989538a,207bf7d2f14a87e6,3cf39f4495b908d0,c7aef9c89f12051f,cb90a66c7fe122aa,96d1ef386a0ddcfb,ca2c77616107b128,822e62ded676ef45,c7213dc64c67638b,d28b4922384831fe,cd34b8dd52ee5c0c,9db486cee396e315,82a2ad6d07417d36,827b309e779552d7,90a0692af4320129,9ffcaff533995118,904e7a51e3fab26c,b8e420aac4197681,dd24ff46af3ae6ee,60b09004fef7f2f1,8f9eb68d0c6dd5cf,71ab19b0a4669299,d3022ba8427bc72c,77edaab306206e9a,4518151afe8c6c09,c968414adaaeb93d,e06a21f3cea46973,b5a672a450b321e2,f16876929fa64f9f,878933b499cfa14d,75bd00da58a1615c,023439f44041b689,aff8936db59182b7,a567b9ef845fb680,409e2cddc90b6d0d,952fd529dd779b27,1a77e876755eff12,64fe9fa3cb71d57f,ce33eeaaf36bce05,cfd83392ec9ae408,3592426e3e9142d8,4a1a6cda9de2974b,14264103296aa43a"   # :173-174 decal defrag, heat-haze, 41 bvh_skinning and 4 RT light-probe passes (README.md:29)
+VICTORY_AMBIENT = "1.0"   # :176-185 non-RT day/night ambient and CAS sharpening
+VICTORY_AMBIENT_FLOOR = "0"
+VICTORY_AMBIENT_ONCE = "1"
+VICTORY_AMBIENT_SHADE = "0.5,0.5"
+VICTORY_AMBIENT_AIR = "0"
+VICTORY_AMBIENT_MOST = "3"
+VICTORY_AMBIENT_SPECULAR = "1.0"
+VICTORY_SHADOW_LIFT = "0"
+VICTORY_SHARPEN = "0.55"
+VICTORY_LOG = "warn,victory_gpu::host=info,victory_gpu::pipeline::make=info"   # :187

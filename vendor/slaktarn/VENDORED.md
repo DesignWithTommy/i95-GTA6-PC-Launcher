@@ -1,3 +1,3 @@
-# Vendored: SlaktarnVI
+# Vendored: Slaktarn700/SlaktarnVI
 
-Copied unchanged from _ref/emu/SlaktarnVI at 03f0f1042cb1c00f79c7d9397a89ed836439ccec (UPSTREAM), minus test-data .bin fixtures. Its LICENSE applies; all credit to its authors.
+Pinned to d9fe8b15f99fb5bd57a15d06fc7e33823101921c (UPSTREAM); fetched from GitHub at that commit on first use. Its LICENSE applies; all credit to its authors.

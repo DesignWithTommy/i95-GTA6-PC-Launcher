@@ -1,0 +1,138 @@
+# i95 launcher spec for vendor/mandy: Leonida continued ("Mandy"), the main Leonida port, whose playable runtime is the D3D12 one in d3d12/ (leonida.exe, from trustno1-coder/VIctory-NVIDIA).
+# Build is the release build its launcher's PLAY runs (scripts/play-d3d12.ps1:51-53; d3d12/scripts/build-nvidia.ps1:19-20, 95: mimalloc, no DLSS) from the d3d12/ workspace (README.md:32-35).
+# Run and env are scripts/play-d3d12.ps1 with no switches (Series X, -Lowest 1080, :139-144) -> d3d12/scripts/play-nvidia.ps1: its play set (:237-456), the no-ray-tracing
+# path (:640-648), no motion blur (:695-698), the RAM rule for a 32 GB PC (:735-743), defaults.txt (:861-863, every line) and the beta switches merged into main (:909-923).
+# d3d12/rust-toolchain.toml is only read from d3d12/, and i95 builds from the tree's root: build_env names its toolchain, msvc host (build-nvidia.ps1:58-66: a GNU build has no Agility exports).
+# Not done: DLSS (a build-time feature that links NVIDIA's NGX SDK from nvidia-sdk\DLSS, build-nvidia.ps1:21-24; Get-NVIDIA-DLSS.cmd); the F1 menu's file and SAVE AND RESTART (LEONIDA_MENU_*,
+# play-nvidia.ps1:1172-1204); its card probes (smaller cards, :470-481; the AMD rules, :909-1021: preset_amd); NVIDIA's shader heap profile it asks an administrator prompt for (:1500-1548).
+name = "mandy"
+fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:32-33; scripts/play-d3d12.ps1:1)
+gpu = "NVIDIA RTX 4060 Ti 16 GB"   # the maintainer's measured card (README.md:54; the picker's filter)
+rank = 4   # i95 rank: score 65.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "Mandy 94a6e8c (GPL-3.0-or-later): Leonida continued, a VIctory-NVIDIA based D3D12 runtime, on an RTX 4060 Ti 16 GB + Ryzen 5 7600X + 32 GB at Series X with a 2560x1440 output and the title's own dynamic resolution (1080-1440 lines): 16-18 fps rendered standing (57-60 ms median frames), about 15 held at 1440 lines; an RX 6800 14-16 walking downtown, about 13 driving (maintainer); 21.7 fps median on an RTX 4070 Laptop and 29.2 on an RTX 3090 in its defaults' release A/B; the opening and first missions play, one run 1 h 36 min into the second chapter, NVIDIA device losses 3-28 min in (testers); not yet run here"
+upstream = "https://clearfieldswimming.com/leonida/mandy"
+updated = "2026-12-09 18:11"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 121   # Gitea stars when last checked
+build = ["cargo", "build", "--manifest-path", "d3d12/Cargo.toml", "--locked", "--profile", "release", "-p", "leonida", "--features", "mimalloc"]   # build-nvidia.ps1:95 with -Build release (:19-20: no diagnostics; DLSS only with NVIDIA's SDK, :21-24)
+build_env = ["RUSTUP_TOOLCHAIN=1.98.1-x86_64-pc-windows-msvc"]   # d3d12/rust-toolchain.toml:2-3 (README.md:83); msvc: build-nvidia.ps1:58-66
+exe = "d3d12/target/release/leonida.exe"   # scripts/play-d3d12.ps1:107
+diag_build = ["cargo", "build", "--manifest-path", "d3d12/Cargo.toml", "--locked", "--profile", "diag", "-p", "leonida", "--features", "diagnostics,mimalloc"]   # build-nvidia.ps1:19-20, 95 (play-d3d12.ps1:99: the scripts' default, the build all measurements are of, play-nvidia.ps1:60-61)
+diag_exe = "d3d12/target/diag/leonida.exe"
+cwd = "d3d12"   # play-nvidia.ps1:1567 (Push-Location $root: leonida.toml is looked for there)
+run = ["run", "{game_exe}", "--execute", "--console", "series-x"]   # play-nvidia.ps1:1558 with play-d3d12.ps1:139-140 (Series X, the default)
+prewarm = ["shaders", "{game}/shaders.rpf", "--jobs", "{jobs}"]   # play-nvidia.ps1:1376-1387 (every shader into the cache before the start; apps/leonida/src/main.rs:159 Shaders)
+prewarm_pipelines = ["warm", "--jobs", "{jobs}"]   # play-nvidia.ps1:1417-1446 (-PrecompileAll, the default: every pipeline recorded in earlier runs; main.rs:191 Warm). The shipped d3d12/pipeline-recipes.bin is made by `run` itself at the first start (:1361-1371)
+watch = ["d3d12/apps", "d3d12/crates", "d3d12/xtask", "d3d12/Cargo.toml", "d3d12/Cargo.lock"]   # d3d12/Cargo.toml:3 members
+game_env = "LEONIDA_GAME_DIR"   # play-d3d12.ps1:131
+cache_env = "LEONIDA_CACHE_DIR"   # play-d3d12.ps1:132 (%LOCALAPPDATA%\Leonida\d3d12\cache-2 there)
+agility = true   # d3d12/apps/leonida/src/agility.rs:29-57 and build.rs:17-21: D3D12SDKVersion set at start from D3D12\D3D12Core.dll's own version (614 tested, get-d3d12.ps1:151, i95's 1.614.1)
+
+# AMD FidelityFX SDK v2.4.0 (the tag d3d12/scripts/get-amd-fidelityfx.ps1:18 pins, from AMD's GPUOpen GitHub only), Kits/FidelityFX/signedbin's DX12 DLLs and its licence into
+# %LOCALAPPDATA%\i95\fidelityfx for FSR 3 / FSR 4 frame generation and FSR 4 (LEONIDA_FIDELITYFX_DIR below; crates/leonida-gpu/src/fsr.rs checks AMD's signature before loading; not shipped: AMD licence)
+# NVIDIA Streamline SDK v2.14.16 (d3d12/scripts/get-nvidia-sdks.ps1:11, run by Get-NVIDIA-DLSS.cmd) from NVIDIA-RTX/Streamline releases, its bin\x64 into %LOCALAPPDATA%\i95\streamline for DLSS frame generation (preset_framegen)
+setup = [
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+]
+
+# play-d3d12.ps1's switches (README.md:132-150; play-nvidia.ps1:11-84) and the script's card rules
+preset_amd = ["LEONIDA_RELAY=0", "LEONIDA_FSR_FRAMEGEN=auto", "LEONIDA_TEXTURE_ROOM_PERCENT=80"]   # an AMD card: relay off (:909-913; unset = off on AMD, crates/leonida-gpu/src/shadow.rs:2046-2051), FSR frame generation auto (:986-1021, the fidelityfx setup step), textures' room with frame generation (:1128-1132)
+preset_framegen = ["LEONIDA_STREAMLINE_DIR=%LOCALAPPDATA%\\i95\\streamline", "LEONIDA_FRAME_GEN=2", "LEONIDA_FG_LIMIT_FPS=200", "LEONIDA_TEXTURE_ROOM_PERCENT=80"]   # RTX 40 and 50 with Streamline: on by itself there (:579-611; README.md:57), the streamline setup step
+preset_fsr_framegen = ["LEONIDA_FSR_FRAMEGEN=1", "LEONIDA_TEXTURE_ROOM_PERCENT=80"]   # -FsrFrameGen, cards without DLSS frame generation (RTX 20 and 30; :26-29, 572, 1102-1117)
+preset_hold_1440 = ["LEONIDA_RENDER_SCALE=1", "LEONIDA_RENDER_SCALE_MIN="]   # -Resolution 1440 (README.md:56, 136: 66-68 ms, about 15 fps)
+preset_lowest_720 = ["LEONIDA_RENDER_SCALE_MIN=0.5"]   # -Lowest 720 (README.md:137)
+preset_series_s_1080 = ["--console=series-s", "LEONIDA_RENDER_SCALE=1", "LEONIDA_RENDER_SCALE_MIN="]   # d3d12/scripts/play-S-1080p.ps1:3 (Series S rendering 1080p, the title's own upscaler)
+preset_quality = ["LEONIDA_RELAY=1", "LEONIDA_CARD_STEPS=0"]   # -Quality (:617): fewer stretched bodies, slower
+preset_motion_blur = ["LEONIDA_SKIP_PIPELINES="]   # -MotionBlur (:695-698; README.md:139)
+preset_ray_tracing = ["LEONIDA_BVH_BUILDER=1", "LEONIDA_AMBIENT=0", "LEONIDA_AMBIENT_MOST=", "LEONIDA_BVH_MISS=", "LEONIDA_RT_RESOLVE=", "LEONIDA_ACTIVATE_RAYS=", "LEONIDA_AMBIENT_AIR=", "LEONIDA_AMBIENT_ALPHA=", "LEONIDA_REFLECT_MOST=", "LEONIDA_STATIC_SAMPLERS_LINEAR="]   # -RayTracing (:624-632; README.md:143)
+preset_hardware_rt = ["LEONIDA_HW_RT=1", "LEONIDA_AMBIENT=0", "LEONIDA_AMBIENT_MOST=", "LEONIDA_BVH_MISS=", "LEONIDA_AMBIENT_AIR=", "LEONIDA_AMBIENT_ALPHA=", "LEONIDA_REFLECT_MOST=", "LEONIDA_STATIC_SAMPLERS_LINEAR="]   # -HardwareRT, a trial (:618-632; README.md:144)
+preset_background_off = ["LEONIDA_D3D12_BACKGROUND=0"]   # README.md:61-62: no NVIDIA device loss in 30-96 min for three testers (Windows Developer Mode only; more stutter for one)
+preset_fullscreen = ["LEONIDA_FULLSCREEN=1"]   # -Fullscreen (:613)
+
+[env]   # play-nvidia.ps1:237-456, the play set
+LEONIDA_TEXTURE_NO_WAIT = "1"   # :239 says 0; :915-923 makes it 1 unless chosen
+LEONIDA_RELAY = "2"   # :239 (on an AMD card left unset, :909-913: preset_amd)
+LEONIDA_CARD_STEPS = "2"
+LEONIDA_TEXTURE_STAGE_MS = "24"   # :240-247 (defaults.txt:23-29)
+LEONIDA_TEXTURE_FRAME_MS = "8"
+LEONIDA_WIDE_BACK = "1"   # :248-251
+LEONIDA_CARD_REHASH_RUNS = "1"
+LEONIDA_JOIN_COPIES = "1"
+LEONIDA_INDIRECT_WINDOW = "1"
+LEONIDA_RELAY_COPY = "1"
+LEONIDA_FETCH_CHECK = "1"
+LEONIDA_SUBMIT_SENDER = "1"   # :252-257
+LEONIDA_INDIRECT_BATCH = "4"   # :258-264
+LEONIDA_MAP_THREADS = "1"
+LEONIDA_TITLE_PRIORITIES = "0"
+LEONIDA_PORT_GUARD = "1"   # :265-275
+LEONIDA_PORT_JOURNAL = "1"
+LEONIDA_CARD_AWAKE = "0"   # :276-285
+LEONIDA_STORE_BESIDE = "1"   # :286-301
+LEONIDA_ALIAS_DIRECT = "1"
+LEONIDA_PAIRED_FOR = "ae0deeafe219c15c,407eca669212d400,18d957e62926ed3e,5e3dd99e0f067aee,57f1b81de55c2842,02384a60fda6f2d0,339d476c267c03c7,39998898c90889b2,c042a10ed3428758,c85cb6bc1cd8e2ad,c80d02ddc38ef279,be6ce5d849d51127,922e1d0ee1e19a85,1f1fbd86759b3da2,0ffd3b911e35e7d0,71883e40620a567a,3c9d23fa83d63d43,4031c6c05fa7ec48,bc76c37f9fa3672b,0a5ecfee6b79e13b,d3e5b737ea7cc150,55d2bce91ec9abcc,f8f712930c606707,40bc5fd052acfdf4,294e7cdd91ebd1f1,b7953a05b189dfc1,a53a7977fe762268,be14e72d86362031,0a5d4f9047b3dce4,8dd8d739047fe557,12b0005a30bc18a9,2620618869072a85,eb9a057a81d18c42,89ed0b981f99573c,b2711644ca5566cc,0903802745985664,ce2378e5e8711aad,136986812880cead,3c196d81eca7ff15,acf14a70f37fb012,f79824724d8e2daf,f0aa2b1e79275592,c4183d3cbee28e8e,2e92491c2ae5472b"   # :302-341
+LEONIDA_QUICK_FIND_WINDOWS = "1"   # :342-370
+LEONIDA_PORT_DESCRIPTORS = "1"
+LEONIDA_COPY_SCOPED = "1"
+LEONIDA_INDEX_HEAP_SPANS = "1"
+LEONIDA_AHEAD_SPLIT = "1"
+LEONIDA_SHOW_AFTER = "1"   # :371-378
+LEONIDA_AMBIENT = "0.8"
+LEONIDA_AMBIENT_MOST = "2"
+LEONIDA_D3D12_DRED = "faults"
+LEONIDA_THIN = "1"
+LEONIDA_JOIN_PARTS = "8"
+LEONIDA_UPLOAD_AHEAD = "1"   # (LEONIDA_THIN_THREADS left to the runtime, :379-381)
+LEONIDA_TEXTURE_HASH_BACKOFF = "1"   # :382-386
+LEONIDA_AMBIENT_AIR = "1.5"   # :387-388
+LEONIDA_NAN_SCRUB = "1"
+LEONIDA_REFLECT_MOST = "0.5"   # :389-394
+LEONIDA_AMBIENT_ALPHA = "4"   # :395-400
+LEONIDA_STATIC_SAMPLERS_LINEAR = "PS_Composite"   # :401-413
+LEONIDA_EARLY_DEPTH = "1"   # :414-417
+LEONIDA_PLACED_TITLE = "1"
+LEONIDA_PIPELINE_WAIT_MS = "10000"
+LEONIDA_DYNAMIC_SLOTS = "524288"
+LEONIDA_CARD_BUFFERS_MIN_MB = "1"   # :427-431 (on a card under 6 GB the script drops CARD_BUFFERS_MB, :470-481)
+LEONIDA_CARD_BUFFERS_MIN_KB = "64"
+LEONIDA_CARD_BUFFERS_MB = "1536"
+LEONIDA_FILL_TITLE = "1"   # :432-455
+LEONIDA_WC_NO_BACK = "1"
+LEONIDA_MEMORY_MAP = "0"
+LEONIDA_SECTION_MB = "16"
+LEONIDA_RENDER_SCALE_MIN = "0.75"   # -Lowest 1080 (play-d3d12.ps1:143) over a 2560x1440 output (README.md:55): :527-560 scales by the screen (Get-AutoOutput, :523), 1 on a 1080p screen
+LEONIDA_OWN_UPSCALER = "1"   # :560
+LEONIDA_BVH_MISS = "1"   # :640-648, ray tracing off
+LEONIDA_RT_RESOLVE = "1"
+LEONIDA_ACTIVATE_RAYS = "1"
+LEONIDA_SKIP_PIPELINES = "51e19585b4753814,aaabcd7a8ec90db8,9f3ecb8d133084bf,2a00e6082220d9a5"   # :695-698, the title's motion blur left out
+LEONIDA_WINDOWS_BAR_MB = "3072"   # :735-743 on a PC with 19-48 GB of RAM (resizable BAR; nothing without it)
+LEONIDA_WINDOWS_BAR_CARD_MIN_MB = "11776"
+LEONIDA_PIPELINE_BOOK = "1"   # :853 (and defaults.txt:68)
+LEONIDA_DATA_DIR = "%LOCALAPPDATA%\\Leonida\\d3d12\\data"   # play-d3d12.ps1:62, 133 (its saves and data, shared with a Mandy install)
+LEONIDA_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # play-nvidia.ps1:993, 1103-1111 (amd-sdk\FidelityFX\bin there); i95: where the setup step puts AMD's DLLs, read only with FSR on
+# defaults.txt (play-nvidia.ps1:861-863: each where the start does not set it)
+LEONIDA_MIP_BIAS = "1"   # defaults.txt:10-11
+LEONIDA_HDR = "1"   # :13-15 (only with Windows HDR on)
+LEONIDA_ALLOCATOR_TRIM = "0"   # :17-21
+LEONIDA_TITLE_AFFINITY_FREE = "1"   # :31-35
+LEONIDA_DSTORAGE_ALIAS_REFRESH = "1"   # :36-40
+LEONIDA_HWRT_FREED_GATHERED_SCATTER = "1"   # :42-47
+LEONIDA_TITLE_PRIORITY_MAX = "0"   # :48-55
+LEONIDA_ASYNC_PRELUDES = "1"   # :57-64
+LEONIDA_PIPELINE_PREFETCH = "1"
+LEONIDA_SCREEN_EARLY = "1"
+LEONIDA_PIPELINE_SIBLINGS = "1"
+LEONIDA_COPY_RANGE_SEARCH = "1"   # :75-79
+LEONIDA_REMAP_SKIP_SAME = "1"
+LEONIDA_TEXBACK_RANGE_LOCK = "1"
+LEONIDA_QUEUE_SUSPEND = "1"
+LEONIDA_HWRT_BLAS_DIRECT = "1"
+LEONIDA_REFLEX = "0"   # :80-82
+LEONIDA_HWRT_READABLE_PROBE = "1"   # :83-86
+LEONIDA_HW_RT_REFIT_BUILT = "1"
+LEONIDA_EVENT_MEMORY = "1"   # :87-92
+LEONIDA_WAIT_RESIDENT = "0"   # :93-99
+LEONIDA_HOLES_KEPT = "all"   # :100-108
+LEONIDA_PIPELINE_TAGS = "1"   # :110-114
+LEONIDA_ANTILAG2 = "1"   # :116-119 (AMD; one log line elsewhere)

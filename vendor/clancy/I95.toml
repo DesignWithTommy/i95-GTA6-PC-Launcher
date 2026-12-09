@@ -1,0 +1,52 @@
+# i95 launcher spec for vendor/clancy: ka1qux's Clancy (clancy-larp), a renamed larp / larp-amd based layer (VIctory lineage, NOTICE:8-24) tuned on an RX 7800 XT.
+# Build and run are its README's "Building from source" and "Running without the launcher" (README.md:366-368, 388-393); env is docs/launchers/3-Play-SeriesX-KBM.bat's (:37-49) with the author's
+# own picture at the screen's size (README.md:391; PERF_PLAN.md:8-9). i95 runs clancy.exe directly, not Clancy Launcher (apps/clancy-launcher).
+# Third-party DLLs go beside clancy.exe as its launcher puts them from a clone (README.md:370-373; apps/clancy-launcher/src/deps.rs:1-13): the setup steps fetch them from Microsoft, AMD and NVIDIA.
+# The replacement shaders are compiled by the build (Windows SDK dxc.exe, README.md:362-364) into target\shader-replace, found from target\release (crates/clancy-gpu/src/shader_replace.rs:4-7).
+# Not done: nvidia-shader-heap.cmd (`clancy.exe nv-profile --mb 2048`, run as administrator; README.md:124-139) against Device Lost on NVIDIA; Intel XeSS (deps.rs:39-43); controls.ini.
+name = "clancy"
+fork = "larp"
+gpu = "AMD RX 7800 XT 16 GB"   # its test card (README.md:64; PERF_PLAN.md:7; the picker's filter)
+rank = 13   # i95 rank: score 62.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "Clancy ae11740 (GPL-3.0): a larp / larp-amd based layer (VIctory lineage), on an RX 7800 XT 16 GB + i5-13600KF + 32 GB at Series X, 2560x1440 at the screen's size with FSR 4 as anti-aliasing: about 29 fps median at the standard start (28.3-30.3 across runs), 25 with AMD frame generation (49-54 shown); 17.7-18.2 under an 8 GB card's limits (author); not yet run here"
+upstream = "https://github.com/ka1qux/clancy-larp"
+updated = "2026-12-09 14:16"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 109   # GitHub stars when last checked
+build = ["cargo", "build", "--locked", "--release", "-p", "clancy"]   # README.md:367
+exe = "target/release/clancy.exe"   # README.md:370
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "clancy", "--features", "diagnostics"]   # Cargo.toml:76-80
+diag_exe = "target/diag/clancy.exe"
+cwd = "."   # 3-Play-SeriesX-KBM.bat:59 (pushd the Clancy folder)
+run = ["run", "{game_exe}", "--console", "series-x", "--execute"]   # README.md:392; 3-Play-SeriesX-KBM.bat:60
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/clancy/build.rs
+game_env = "CLANCY_GAME_DIR"   # docs/environment-variables.md:119; 3-Play-SeriesX-KBM.bat:18
+cache_env = "CLANCY_CACHE_DIR"   # docs/environment-variables.md:120; 3-Play-SeriesX-KBM.bat:37
+agility = false   # apps/clancy/src/agility.rs:24: D3D12SDKVersion 620 (1.620.2), not i95's 1.614.1: the agility setup step puts it
+
+# Its launcher's dependencies (README.md:69-81; deps.rs:21-36), from their makers, into D3D12\, fsr\ and dlss\ beside clancy.exe (target\release and target\diag)
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fsr: powershell -NoProfile -Command \"$b='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0/Kits/FidelityFX/signedbin/'; foreach ($o in 'target\\release\\fsr','target\\diag\\fsr') { New-Item -ItemType Directory -Force $o | Out-Null; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll') { $p=Join-Path $o $f; if (-not (Test-Path $p)) { Invoke-WebRequest -UseBasicParsing ($b+$f) -OutFile $p } } }\" [asks first: download]",
+  "dlss: powershell -NoProfile -Command \"$b='https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/lib/Windows_x86_64/rel/'; foreach ($o in 'target\\release\\dlss','target\\diag\\dlss') { New-Item -ItemType Directory -Force $o | Out-Null; foreach ($f in 'nvngx_dlss.dll','nvngx_dlssg.dll') { $p=Join-Path $o $f; if (-not (Test-Path $p)) { Invoke-WebRequest -UseBasicParsing ($b+$f) -OutFile $p } } }\" [asks first: download]",
+]
+
+# Its launcher templates (docs/launchers/README.md:17-21) and README options
+preset_series_s = ["--console=series-s"]   # 3-Play-SeriesS-KBM.bat:60; README.md:395
+preset_pad_xbox = ["CLANCY_CONTROLS=pad", "CLANCY_PROMPTS=xbox", "CLANCY_KEYBOARD_DRIVING=0", "CLANCY_MOUSE_CAMERA=", "CLANCY_VEHICLE_AUTO_CENTER="]   # 4-Play-SeriesX-Gamepad-Xbox.bat:42-44
+preset_pad_ps = ["CLANCY_CONTROLS=pad", "CLANCY_PROMPTS=playstation", "CLANCY_DS_TRIGGERS=1", "CLANCY_KEYBOARD_DRIVING=0", "CLANCY_MOUSE_CAMERA=", "CLANCY_VEHICLE_AUTO_CENTER="]   # 5-Play-SeriesX-Gamepad-PS.bat:42-45
+preset_60fps = ["CLANCY_FRAME_RATE=60"]   # docs/environment-variables.md:51; PERF_PLAN.md:10 (the author's 60 fps cap)
+preset_30fps = ["CLANCY_FRAME_RATE=30"]
+preset_fsr_fg = ["CLANCY_FRAME_GENERATION=2x"]   # docs/environment-variables.md:80: 2x, needs FSR or DLSS upscaling
+preset_no_upscaler = ["CLANCY_UPSCALER=off"]   # docs/environment-variables.md:77: the title's own
+preset_8gb = ["--stream-budget=2500"]   # README.md:309-310, 395; the launcher's 2500 MB pick (apps/clancy-launcher/src/play.rs:283-288)
+preset_overlay = ["CLANCY_PERF_OVERLAY=1"]   # docs/environment-variables.md:113 (F9 panel from the start)
+
+[env]   # 3-Play-SeriesX-KBM.bat:42-49
+CLANCY_CONTROLS = "mnk"
+CLANCY_PROMPTS = "keys"
+CLANCY_MOUSE_CAMERA = "direct"
+CLANCY_KEYBOARD_DRIVING = "1"
+CLANCY_VEHICLE_AUTO_CENTER = "0"
+CLANCY_DISPLAY_MODE = "borderless"
+CLANCY_PRELOAD_THREADS = "high"
+CLANCY_DISPLAY_SIZE = "host"   # README.md:391; PERF_PLAN.md:9 (the picture at the screen's size, how the author plays)
