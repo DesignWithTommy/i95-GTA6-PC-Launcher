@@ -8,7 +8,7 @@
 name = "larparc"
 fork = "larp"   # README.md:1-5 (gamingwithhomie/larp); docs/INTEL-ARC-B580.md:96-100 credits iceboerg00/larp-amd (XeSS-FG), Darner and DelusionFix
 gpu = "Intel Arc B580 12 GB"   # its one test card (README.md:1-5; docs/INTEL-ARC-B580.md:90, driver 32.0.101.9175; the picker's filter)
-rank = 29   # i95 rank: score 62.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 31   # i95 rank: score 62.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "CNF Larp Arc B580 86a539c (GPL-3.0-or-later): larp with Intel Arc fixes; Arc B580 12 GB, i5-13400F, 32 GB, ReBAR on: about 7 fps inside the strip club with full hardware ray tracing (GPU-bound), about 10-15+ fps outdoors and in general play by resolution and XeSS mode, no 0x887A0006/0x887A0020 device losses and no panics (README.md:19; docs/INTEL-ARC-B580.md:83-92; author); not yet run here"
 upstream = "https://git.gtahub.st/maximaster3557/cnf-larp-arc-b580"
 updated = "2026-12-07 14:18"   # the pinned upstream commit's date (git.gtahub.st API, local time)

@@ -8,7 +8,7 @@
 name = "nvlite"
 fork = "larp"   # README.md:1, 7, 17 (CNF larp v1.1.0); CREDITS.md:5-8 (VIctory, VIctory-NVIDIA / Darner, XCL); its branch backup/victory-v1-main is the older VIctory-NVIDIA-Lite
 gpu = "NVIDIA RTX 5060 Laptop 8 GB"   # its test PC (release v2026.12.07.01 notes: RTX 5060 Laptop 8 GB / 16 GB RAM)
-rank = 11   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 13   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-NVIDIA-Lite df0772e (GPL-3.0-or-later): Dipuuu111's merge onto CNF's larp v1.1.0 for 8 GB NVIDIA cards and 16 GB PCs, with discrete-GPU selection, a Series S native upscaler fallback, a RAM-sized Series X stream budget and F10 clarity settings, on an RTX 5060 Laptop 8 GB + 16 GB: 37.0 fps median raw on Series S at native 1080p, upscaler and frame generation off (LARP_GUARD_HOT=30), 31.85 on Series X at native 1080p, 23.3 with RT Ultra (overnight benchmark, release notes); not yet run here"
 upstream = "https://github.com/Dipuuu111/VIctory-NVIDIA-Lite"
 updated = "2026-12-06 15:54"   # the pinned upstream commit's date (scripts/runtime-info.py)

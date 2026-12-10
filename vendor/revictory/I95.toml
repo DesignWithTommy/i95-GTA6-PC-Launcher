@@ -1,0 +1,130 @@
+# i95 launcher spec for vendor/revictory: ReTerryDavis's ReVIctory, a VIctory fork (via fxceless/victory-fork, README.md:703-708) for AMD RDNA 3/4 first and NVIDIA RTX in progress, measured on an RX 9070 XT.
+# Build is README.md:96-100's release build (its launcher's standalone exe); env and run are scripts/play.ps1's defaults on AMD (:208-216, 239-362: -Fast, -Stream, -SoftPages, -GpuOpt, -PcQuality, HDR10 auto, cap 30)
+# with `victory run <exe> --execute` from the tree's root (:410, 504-505; victory.toml is read there). rust-toolchain.toml (1.98.1) sits at the root, so cargo reads it itself.
+# Its committed vendor DLLs (bin/fidelityfx-2.4.0: AMD FidelityFX; bin/streamline: NVIDIA Streamline and DLSS) are never used: the first prebuild step deletes every .dll and .exe of the tree.
+# apps/victory/build.rs:14-32, 41-47, 183-184 reads fixed paths ../../bin/fidelityfx-2.4.0 and ../../bin/streamline and packs those files into victory.exe (zlib, BLAKE3), and fails without them,
+# so the second prebuild step puts AMD's and NVIDIA's own copies there (the setup steps below fetch them into %LOCALAPPDATA%\i95), or empty stand-ins until setup has run (the first build comes before setup).
+# The packed copies are only written out by its no-argument launcher window (apps/victory/src/launcher.rs:305, 369-401, 417-447; main.rs:539-543), which i95 never starts: `run` loads
+# FidelityFX and Streamline from VICTORY_FIDELITYFX_DIR and VICTORY_STREAMLINE_DIR (crates/victory-core/src/config.rs:104-105; apps/victory/src/run.rs:115-136, 190), set below to i95's copies.
+# Its committed AMD DLLs are byte-identical to AMD's v2.4.0 signedbin (same git blob ids); the Streamline ones could not be compared without downloading them.
+# Not done: its launcher window (Tactical Slate, launcher.rs; GPU and VRAM-tier detection, pagefile helper, shader-pack downloader from its GitHub releases: prebuilt data, not fetched);
+# play.ps1's NVIDIA auto-detection (:222-236: preset_nvidia instead), its saved F1 cap (:246-251), its log file (-Log, :364-368) and its warm-before-play step (:420-500: prewarm below).
+name = "revictory"
+fork = "VIctory"   # via fxceless/victory-fork and community forks (README.md:703-708)
+gpu = "AMD RX 9070 XT"   # its primary test card (README.md:58; .github/assets/status-amd.svg; the picker's filter)
+rank = 4   # i95 rank: score 68.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "ReVIctory dd307da (GPL-3.0-or-later): a VIctory fork for AMD RDNA 3/4 (NVIDIA RTX in progress) with hardware DXR 1.1 ray tracing, FSR 4 / 3.1 and DLSS with frame generation, HDR10 and a mods loader, on an RX 9070 XT 16 GB + Ryzen 9 9950X3D + 64 GB at 5120x2160 with hardware ray tracing on, uncapped: about 45 fps (45.4 median, up to 73; 37.5 in the diag build), about 90 shown with FSR 4.1.2 Performance and 2x FSR frame generation, 61+ at 1080p; about 20 fps on an RTX 4070 SUPER 12 GB at Series X, diag build (author); not yet run here"
+upstream = "https://github.com/ReTerryDavis/ReVIctory"
+updated = "2026-12-09 01:23"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 1171   # GitHub stars when last checked
+# 1. Every committed .dll and .exe goes (outside target\ and .git\), the bundled bin\ ones included.
+# 2. build.rs needs bin\fidelityfx-2.4.0\{LICENSE.txt, amd_fidelityfx_{loader,upscaler,framegeneration}_dx12.dll} and bin\streamline\{sl.interposer, sl.common, sl.dlss, sl.dlss_g, sl.pcl, sl.reflex,
+#    nvngx_dlss, nvngx_dlssg}.dll (build.rs:14-32): copied from i95's output folder (%LOCALAPPDATA%\i95, or the folder location.txt names) where the setup steps put AMD's and NVIDIA's files;
+#    a file not fetched yet becomes an empty stand-in, so the build passes and the exe packs nothing usable from it.
+prebuild = [
+  "powershell -NoProfile -Command \"Get-ChildItem -Recurse -File -Force -Include *.dll,*.exe | Where-Object { $_.FullName -notmatch '\\\\(target|\\.git)\\\\' } | Remove-Item -Force\"",
+  "powershell -NoProfile -Command \"$p=Join-Path $env:LOCALAPPDATA 'i95'; $l=Join-Path $p 'location.txt'; if (Test-Path $l) { $t=(Get-Content $l -Raw).Trim(); if ($t) { $p=$t } }; $f=Join-Path $p 'fidelityfx'; $s=Join-Path $p 'streamline-2.14.1'; New-Item -ItemType Directory -Force 'bin\\fidelityfx-2.4.0','bin\\streamline' | Out-Null; if (Test-Path (Join-Path $f 'amd_fidelityfx_upscaler_dx12.dll')) { Copy-Item (Join-Path $f 'amd_fidelityfx_*_dx12.dll') 'bin\\fidelityfx-2.4.0' -Force; Copy-Item (Join-Path $f 'LICENSE-AMD-FidelityFX.md') 'bin\\fidelityfx-2.4.0\\LICENSE.txt' -Force }; if (Test-Path (Join-Path $s 'sl.interposer.dll')) { Copy-Item (Join-Path $s '*.dll') 'bin\\streamline' -Force }; foreach ($n in 'fidelityfx-2.4.0\\LICENSE.txt','fidelityfx-2.4.0\\amd_fidelityfx_loader_dx12.dll','fidelityfx-2.4.0\\amd_fidelityfx_upscaler_dx12.dll','fidelityfx-2.4.0\\amd_fidelityfx_framegeneration_dx12.dll','streamline\\sl.interposer.dll','streamline\\sl.common.dll','streamline\\sl.dlss.dll','streamline\\sl.dlss_g.dll','streamline\\sl.pcl.dll','streamline\\sl.reflex.dll','streamline\\nvngx_dlss.dll','streamline\\nvngx_dlssg.dll') { $o=Join-Path 'bin' $n; if (-not (Test-Path $o)) { New-Item -ItemType File $o | Out-Null; Write-Host ('i95: ' + $o + ' is an empty stand-in until the setup steps fetch it') } }\"",
+]
+build = ["cargo", "build", "--locked", "--release", "-p", "victory"]   # README.md:96-100 (Option A); needs the VS C++ Build Tools (README.md:69-70)
+exe = "target/release/victory.exe"   # README.md:102; play.ps1:379 (-Build release)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # README.md:121; Cargo.toml:84-90 (play.ps1's default build, :183)
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # play.ps1:410 (Push-Location to the tree's root: victory.toml is read there)
+run = ["run", "{game_exe}", "--execute"]   # play.ps1:504-505 (no --console unless -Console: Series X, apps/victory/src/main.rs:388-401)
+prewarm = ["warm", "--used", "--jobs", "{jobs}"]   # play.ps1:420-500's warm before play (`victory warm --used`, README.md:132-141); main.rs:352-367 Warm
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members (bin\ is rewritten by the prebuild steps, so it is not watched)
+game_env = "VICTORY_GAME_DIR"   # crates/victory-core/src/config.rs:103
+cache_env = "VICTORY_CACHE_DIR"   # config.rs:96 (saves: VICTORY_DATA_DIR, default %LOCALAPPDATA%\revictory\data, :99, 153)
+agility = false   # apps/victory/src/main.rs:53-81, 186-201: D3D12SDKVersion 621, asked for only when D3D12\D3D12Core.dll is beside victory.exe (another 1.6xx is asked for as its own version); i95 ships 1.614.1: the agility setup step puts 1.621.0
+
+# Microsoft.Direct3D.D3D12 1.621.0 from nuget.org into target\{release,diag}\D3D12, SHA-256 checked (the version and package its launcher fetches itself, apps/victory/src/launcher/agility.rs:26-27, 181-240; README.md:49-56, 105:
+#   Windows 10's own D3D12 stops at shader model 6.5; Windows 11 runs without it).
+# NVIDIA Streamline v2.14.1 from NVIDIA's GitHub into %LOCALAPPDATA%\i95\streamline-2.14.1: bin\x64's sl.*.dll and nvngx_*.dll, the version it bundles (README.md:441-444; build.rs:22-32), for DLSS and
+#   DLSS frame generation on NVIDIA (VICTORY_STREAMLINE_DIR; crates/victory-gpu/src/dlss.rs:789-808); its own folder, not the v2.14.16 one other runtimes share.
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR 4 / 3.1 and FSR frame generation (VICTORY_FIDELITYFX_DIR; victory.example.toml:9-14;
+#   crates/victory-gpu/src/framegen.rs:74-76 names this file of this release). Not shipped: AMD and NVIDIA licences.
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.621.0.zip'; Invoke-WebRequest -UseBasicParsing https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.621.0/microsoft.direct3d.d3d12.1.621.0.nupkg -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.621.0'; Expand-Archive -Force $t $x; $b=Join-Path $x 'build\\native\\bin\\x64'; if ((Get-FileHash (Join-Path $b 'D3D12Core.dll') -Algorithm SHA256).Hash -ne '156098a8827828f378fc62d1a148b44cd062429e7dec14f109540f7b5b2048df' -or (Get-FileHash (Join-Path $b 'd3d12SDKLayers.dll') -Algorithm SHA256).Hash -ne 'c88965578df1e99c12beb178c77aee0c0359c85f0f50e506cb08afe12ec10cdd') { Remove-Item -Recurse -Force $t,$x; exit 1 }; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $b 'D3D12Core.dll'),(Join-Path $b 'd3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline-2.14.1'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.1.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.1/streamline-sdk-v2.14.1.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.1'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' -and $_.FullName -notmatch '\\\\development\\\\' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# play.ps1's switches (:163-205; README.md:200-273) and its author's measured setup
+preset_measured = ["VICTORY_HW_RT=1", "VICTORY_RT_PRESET=", "VICTORY_FSR_4K=performance", "VICTORY_FSR_VERSION=4", "VICTORY_FSR_FRAMEGEN=1", "VICTORY_FRAME_INTERVAL_MS=0"]   # status-amd.svg, README.md:585-589: hardware RT, FSR 4.1.2 Performance + 2x FG, uncapped (its 5120x2160 output is its monitor's)
+preset_rt = ["VICTORY_HW_RT=1", "VICTORY_RT_PRESET="]   # -RayTracing (:258, 346; README.md:223, 585-593)
+preset_fsr4 = ["VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4"]   # -Fsr4K quality (:168-170, 277; falls back to FSR 3.1 where the card has no FSR 4)
+preset_fsr3 = ["VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=3"]   # -Fsr3 quality (:262-265)
+preset_fsr_fg = ["VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4", "VICTORY_FSR_FRAMEGEN=1"]   # -Fsr4K quality -FrameGen (:284-287; README.md:447-448)
+preset_nvidia = ["VICTORY_NVIDIA=1", "VICTORY_MESH_SPLIT=1", "VICTORY_PORT_CBV=0", "VICTORY_PORT_CONSTANTS=0", "VICTORY_SUBMIT_PREP=0", "VICTORY_RELAY_COPY=0", "VICTORY_TITLE_CBV_ALIGN=all", "VICTORY_TITLE_RING_PAGES=96", "VICTORY_CARD_BUFFERS_MIN_KB=64", "VICTORY_CARD_BUFFERS_MB=1536", "VICTORY_CARD_WINDOWS_MB=0", "VICTORY_RIPE_BLOCKS=0", "VICTORY_SYNC_FINE=1", "VICTORY_WC_NO_BACK=1", "VICTORY_WC_NO_BACK_MIN_KB=1024", "VICTORY_NONCOHERENT_NO_BACK=1", "VICTORY_LEAVE_OUT=02384a60fda6f2d0,731a39171b568298", "VICTORY_FRAMEGEN_VERSION=3"]   # -Nvidia (:348-360; auto on an NVIDIA card, :222-236)
+preset_dlss = ["VICTORY_NVIDIA=1", "VICTORY_MESH_SPLIT=1", "VICTORY_PORT_CBV=0", "VICTORY_PORT_CONSTANTS=0", "VICTORY_SUBMIT_PREP=0", "VICTORY_RELAY_COPY=0", "VICTORY_TITLE_CBV_ALIGN=all", "VICTORY_TITLE_RING_PAGES=96", "VICTORY_CARD_BUFFERS_MIN_KB=64", "VICTORY_CARD_BUFFERS_MB=1536", "VICTORY_CARD_WINDOWS_MB=0", "VICTORY_RIPE_BLOCKS=0", "VICTORY_SYNC_FINE=1", "VICTORY_WC_NO_BACK=1", "VICTORY_WC_NO_BACK_MIN_KB=1024", "VICTORY_NONCOHERENT_NO_BACK=1", "VICTORY_LEAVE_OUT=02384a60fda6f2d0,731a39171b568298", "VICTORY_FRAMEGEN_VERSION=3", "VICTORY_DLSS=1", "VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4"]   # -Dlss quality on NVIDIA (:266-270, 277; RTX 20+, README.md:61-63)
+preset_dlss_fg = ["VICTORY_NVIDIA=1", "VICTORY_MESH_SPLIT=1", "VICTORY_PORT_CBV=0", "VICTORY_PORT_CONSTANTS=0", "VICTORY_SUBMIT_PREP=0", "VICTORY_RELAY_COPY=0", "VICTORY_TITLE_CBV_ALIGN=all", "VICTORY_TITLE_RING_PAGES=96", "VICTORY_CARD_BUFFERS_MIN_KB=64", "VICTORY_CARD_BUFFERS_MB=1536", "VICTORY_CARD_WINDOWS_MB=0", "VICTORY_RIPE_BLOCKS=0", "VICTORY_SYNC_FINE=1", "VICTORY_WC_NO_BACK=1", "VICTORY_WC_NO_BACK_MIN_KB=1024", "VICTORY_NONCOHERENT_NO_BACK=1", "VICTORY_LEAVE_OUT=02384a60fda6f2d0,731a39171b568298", "VICTORY_FRAMEGEN_VERSION=3", "VICTORY_DLSS=1", "VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4", "VICTORY_DLSS_FRAMEGEN=1", "VICTORY_FSR_FRAMEGEN=0", "VICTORY_DLSS_FG_MULT=2"]   # -DlssFrameGen (:271-282; 2x on RTX 40+, README.md:461-465)
+preset_series_s = ["--console=series-s"]   # -Console series-s (:182, 504; README.md:218: output capped at 1920x1080; the launcher's default at 8 GB or less, README.md:59-60)
+preset_cap60 = ["VICTORY_FRAME_INTERVAL_MS=16.667"]   # README.md:237
+preset_uncapped = ["VICTORY_FRAME_INTERVAL_MS=0"]   # README.md:237
+preset_skip_intro = ["VICTORY_SKIP_BINK=intro"]   # -SkipIntro (:296; README.md:222)
+preset_no_hdr = ["VICTORY_HDR10="]   # -NoHdr (:290-295; README.md:220)
+preset_kbm = ["VICTORY_KBM_GTA=1"]   # README.md:258 (PC keyboard and mouse on the stand-in pad)
+preset_safe = ["VICTORY_UNDER_WIDE=0", "VICTORY_LAND_ECHO=0", "VICTORY_THIN=", "VICTORY_JOIN_PARTS=", "VICTORY_UPLOAD_AHEAD=", "VICTORY_TITLE_QUALITY=", "VICTORY_SMALL_CULL=", "VICTORY_LOD_SCALE=", "VICTORY_PORT_GUARD=", "VICTORY_PORT_JOURNAL=", "VICTORY_PORT_DESCRIPTORS=", "VICTORY_PORT_CONSTANTS=", "VICTORY_CARD_BUFFERS_MIN_KB=", "VICTORY_UP_QUEUE=", "VICTORY_JOIN_BARRIERS=", "VICTORY_WIDE_SPIN=", "VICTORY_PLACED_ORDER=", "VICTORY_GPU_ONLY=", "VICTORY_ASYNC_ALIAS=", "VICTORY_PIPELINE_WAIT_MS=", "VICTORY_PIPELINE_BOOK=", "VICTORY_PICKED_WRITES=", "VICTORY_PRECISE_BARRIERS=", "VICTORY_TITLE_CBV_ALIGN=", "VICTORY_TITLE_RING_PAGES=", "VICTORY_TITLE_PUMP_RETIRE=", "VICTORY_TITLE_PUMP_POLL=", "VICTORY_TITLE_PUMP_WAIT_US=", "VICTORY_TITLE_POLL_MID=", "VICTORY_SEND_STAGE=", "VICTORY_TITLE_SUBMIT_MERGE=", "VICTORY_INDIRECT_BATCH_WIDE=", "VICTORY_CLAMP_SCAN=", "VICTORY_JOIN_SEND=", "VICTORY_TITLE_STREAM_RING=", "VICTORY_TITLE_TEX_JOB_CAPS=", "VICTORY_SOFT_PAGES=", "VICTORY_SOFT_TITLE_MAPS=", "VICTORY_SOFT_WRITE_PAGES=", "VICTORY_JOIN_BARRIERS_MORE=", "VICTORY_JOIN_CLAMP_BARRIERS=", "VICTORY_TARGET_BARRIERS=", "VICTORY_LEGACY_MUL=", "VICTORY_SUBMIT_PREP=", "VICTORY_PORT_CBV=", "VICTORY_WINDOWS_BAR_MB=", "VICTORY_SHADER_OPT=", "VICTORY_FAST_MATH=", "VICTORY_NATIVE_FP16=", "VICTORY_MESH_SPLIT=", "VICTORY_JOIN_BORROW=", "VICTORY_RECOMP=", "VICTORY_RT_PRESET="]   # -Safe (:209-216, 253-254: none of -Fast, -Stream, -SoftPages, -GpuOpt, -PcQuality; README.md:211, 617: the first thing to try)
+
+[env]   # play.ps1's defaults on AMD (:208-216: -Fast, -Stream, -SoftPages, -GpuOpt, -PcQuality; no -Nvidia, :361-362), release build
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # :389-397 (bin\fidelityfx-2.4.0 in its tree); i95: where the setup step puts AMD's DLLs
+VICTORY_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline-2.14.1"   # :398-403 (bin\streamline in its tree); i95: where the setup step puts NVIDIA's DLLs
+VICTORY_TEXTURE_NO_WAIT = "1"   # :239-245
+VICTORY_RELAY_COPY = "1"
+VICTORY_AMBIENT = "0.8"
+VICTORY_FRAME_INTERVAL_MS = "33.333"   # the title's 30 fps cap (:242-244)
+VICTORY_THIN = "1"   # :255-256 (not -Safe)
+VICTORY_JOIN_PARTS = "8"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_TITLE_QUALITY = "directionalShadowQuality=1,localShadowQuality=1,volumetricsQuality=2,volumetricsRaymarchQuality=0,waterQuality=2,decalQuality=1,computeScratchQuality=1"   # -PcQuality (:259-262)
+VICTORY_SMALL_CULL = "1.35"
+VICTORY_LOD_SCALE = "0.85"
+VICTORY_DLSS = "0"   # :274-276 (no -Dlss)
+VICTORY_DLSS_FRAMEGEN = "0"   # :282-283
+VICTORY_HDR10 = "auto"   # :290-292 (HDR10 when Windows HDR is on, SDR otherwise; README.md:490-496)
+VICTORY_PORT_GUARD = "1"   # -Fast (:299-325)
+VICTORY_PORT_JOURNAL = "1"
+VICTORY_PORT_DESCRIPTORS = "1"
+VICTORY_PORT_CONSTANTS = "1"
+VICTORY_UP_QUEUE = "1"
+VICTORY_JOIN_BARRIERS = "1"
+VICTORY_WIDE_SPIN = "200"
+VICTORY_PLACED_ORDER = "1"
+VICTORY_GPU_ONLY = "1"
+VICTORY_ASYNC_ALIAS = "1"
+VICTORY_PIPELINE_WAIT_MS = "5"
+VICTORY_PIPELINE_BOOK = "1"   # what `warm --used` warms (README.md:132-141)
+VICTORY_PICKED_WRITES = "2"
+VICTORY_PRECISE_BARRIERS = "1"
+VICTORY_TITLE_CBV_ALIGN = "256"
+VICTORY_TITLE_RING_PAGES = "64"
+VICTORY_TITLE_PUMP_RETIRE = "1"
+VICTORY_TITLE_PUMP_POLL = "1"   # :312-315
+VICTORY_TITLE_PUMP_WAIT_US = "1500"
+VICTORY_TITLE_POLL_MID = "1"
+VICTORY_SEND_STAGE = "1"   # :316-318 (32.1 against 30.8 fps uncapped, standing)
+VICTORY_TITLE_SUBMIT_MERGE = "1"   # :319-321 (29.0 against 27.8 fps median)
+VICTORY_INDIRECT_BATCH_WIDE = "1"   # :322-323 (with -SoftPages)
+VICTORY_CLAMP_SCAN = "1"
+VICTORY_JOIN_SEND = "1"
+VICTORY_TITLE_STREAM_RING = "32"   # -Stream (:327)
+VICTORY_TITLE_TEX_JOB_CAPS = "2"
+VICTORY_SOFT_PAGES = "1"   # -SoftPages (:328-335)
+VICTORY_SOFT_TITLE_MAPS = "2"
+VICTORY_SOFT_WRITE_PAGES = "1"
+VICTORY_JOIN_BARRIERS_MORE = "1"   # -GpuOpt (:337-347)
+VICTORY_JOIN_CLAMP_BARRIERS = "1"
+VICTORY_TARGET_BARRIERS = "1"
+VICTORY_CARD_BUFFERS_MIN_KB = "256"   # (over -Fast's 1024, :302)
+VICTORY_LEGACY_MUL = "data"
+VICTORY_SUBMIT_PREP = "full"
+VICTORY_PORT_CBV = "1"
+VICTORY_WINDOWS_BAR_MB = "1024"
+VICTORY_SHADER_OPT = "255"
+VICTORY_FAST_MATH = "1"
+VICTORY_NATIVE_FP16 = "1"
+VICTORY_MESH_SPLIT = "0"
+VICTORY_JOIN_BORROW = "1"
+VICTORY_RECOMP = "2"
+VICTORY_RT_PRESET = "nort"   # (no -RayTracing, :346)
+VICTORY_NVIDIA = "0"   # :361-362 (AMD)

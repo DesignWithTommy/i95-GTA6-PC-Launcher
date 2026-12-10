@@ -11,7 +11,7 @@
 name = "larpgtx"
 fork = "larp"   # README.md:1-5 ("larp (Community Enhanced Fork)", a modified VIctory); README.md:127-131 credits VIctory, Darner and XCL
 gpu = "NVIDIA GTX 1080 Ti 11 GB"   # its one test card (GTX_EDITION.md:3, 39; its release notes; the picker's filter)
-rank = 32   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 34   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "larp-gtx-edition e25d398 (GPL-3.0-or-later): a larp fork for GPUs without ray tracing or mesh shaders (no-rt shader fallbacks, mesh-shader emulation), on a GTX 1080 Ti 11 GB at 720p output: 20-44 fps indoors and 12-22 fps in the open world at FSR ultra performance (432x240), 16-30 and about 15-20 at FSR quality; about 29 fps (57 shown) in cutscenes with FSR frame generation on Series S (author); not yet run here"
 upstream = "https://git.gtahub.st/spoffer/larp-gtx-edition"
 updated = "2026-12-09 05:03"   # the pinned upstream commit's date (git.gtahub.st API, local time)

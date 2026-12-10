@@ -10,8 +10,8 @@
 name = "bogdy"
 fork = "larp"   # NOTICE.md:8-13 ("starts from larp's amd-test branch at commit f0d4e50 (v1.1.0-amd)"); VIctory through larp (:14-16)
 gpu = "AMD RX 9060 XT 16 GB"   # its one test PC (main's docs/TEST_PC.md:5-14; the picker's filter); needs RX 6000 (RDNA 2) or newer (main's README.md:23)
-rank = 8   # i95 rank: score 66.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
-about = "VIctory Bogdy 9346710 (GPL-3.0-or-later): BY BOGDY 6 PC EDITION V1.7, a larp-based layer for AMD, on an RX 9060 XT 16 GB + Ryzen 5 3600X + 64 GB at 1440p, FSR 4, FSR frame generation, max quality: rendered 48.4 fps under 2,500 objects a frame, 27.8 at 2,500-4,500, 24.7 at 4,500-6,000, 22.6 at 6,000-8,000, 18.9 over 8,000 (3-4 min sessions); V1.3: 24.1 median over about 7 min; 30 fps and long-session stability still open goals (author); not yet run here"
+rank = 10   # i95 rank: score 66.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory Bogdy 7be67f3 (GPL-3.0-or-later): BY BOGDY 6 PC EDITION V1.7, a larp-based layer for AMD, on an RX 9060 XT 16 GB + Ryzen 5 3600X + 64 GB at 1440p, FSR 4, FSR frame generation, max quality: rendered 48.4 fps under 2,500 objects a frame, 27.8 at 2,500-4,500, 24.7 at 4,500-6,000, 22.6 at 6,000-8,000, 18.9 over 8,000 (3-4 min sessions); V1.3: 24.1 median over about 7 min; 30 fps and long-session stability still open goals (author); not yet run here"
 upstream = "https://github.com/ByBogdy/victory-bogdy"
 branch = "engine/v1"   # the current engine (main is docs and an old snapshot; README.md:113 on main)
 updated = "2026-12-09 08:14"   # the pinned upstream commit's date (scripts/runtime-info.py)

@@ -6,7 +6,7 @@
 name = "turing"
 fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:29-31, TURING.md:3-5), with fixes from foxhound, VIctory-NVIDIA-Lite, VIctory-RTX3050-4gb, ScarlettPort and Project-Echidna (README.md:121-129, 174-179)
 gpu = "NVIDIA RTX 2060 6 GB"   # its one test card (README.md:36-37, TURING.md:9-10; the picker's filter)
-rank = 17   # i95 rank: score 63.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 19   # i95 rank: score 63.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-Turing a077160 (GPL-3.0-or-later): VIctory-NVIDIA tuned for RTX 20 cards with 6 GB and 16 GB of RAM, on an RTX 2060 6 GB + Ryzen 5 2600X + 16 GB at Series S with DLSS Performance: 13-14 fps in the open world (74-77 ms a frame), no crash in 10+ min; 26-29 shown (13-15 rendered) with DLSS Ultra Performance and FSR 3 frame generation, with ghosting; stock upstream ran out of RAM at the world load there (author); not yet run here"
 upstream = "https://github.com/AirKyzzZ/VIctory-Turing"
 updated = "2026-12-02 06:00"   # the pinned upstream commit's date (scripts/runtime-info.py)

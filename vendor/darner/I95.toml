@@ -9,7 +9,7 @@
 name = "darner"
 fork = "VIctory"   # DARNER_ variables and a VIctory-style layer; its README names no fork: "a modified version of earlier GPL work" (THIRD-PARTY-NOTICES.md:8-12)
 gpu = "NVIDIA"   # README.md:149-150, 2454-2456 (GeForce RTX; tested on an RTX 5070 12 GB)
-rank = 5   # i95 rank: score 68.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 6   # i95 rank: score 68.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Darner 35006bc (GPL-3.0-or-later): a layer for GeForce RTX cards with DLSS, DLSS or FSR frame generation 2x-6x and an F1 menu; RTX 5070 12 GB, Ryzen 7 9800X3D, Series X at 2560x1440 with DLSS Quality: mostly 26-30 fps rendered in the opening rooms (33-38 ms), no device losses or crashes in the measured runs, 15-17 fps before its new base; no ray tracing yet (README.md:2419-2431; author); not yet run here"
 upstream = "https://git.gtahub.st/TrustNo1/Darner"
 updated = "2026-12-09 00:19"   # the pinned upstream commit's date (git.gtahub.st API, local time)

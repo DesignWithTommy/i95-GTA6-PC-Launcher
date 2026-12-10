@@ -6,7 +6,7 @@
 name = "deviant"
 fork = "VIctory"   # README.md:7 ("An experimental fork of VIctory"); README.md:290-300 credits fxceless/victory-fork, VIctory-7900XTX, cool_fox, DexNom, Belobug and CNF Larp
 gpu = "NVIDIA GTX 1070 8 GB"   # its primary test card (README.md:11, 17-26; the picker's filter)
-rank = 27   # i95 rank: score 62.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 29   # i95 rank: score 62.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "deVIant 47c2737 (GPL-3.0-or-later): a VIctory fork that emulates mesh shaders on cards without them, on a GTX 1070 8 GB + Ryzen 7 5700X + 32 GB at Series S, 1280x720 scene upscaled to 1920x1080 by its own TAAU + RCAS, no frame generation, diag build: 12.4 fps median in an interior, 10.2-11.3 on the exterior porch and deck (warm cache); 8.8-9.0 on an exterior street before its 8 GB tuning; occasional access violations or device failures remain (author); not yet run here"
 upstream = "https://github.com/DanShag/deVIant"
 updated = "2026-12-06 18:16"   # the pinned upstream commit's date (scripts/runtime-info.py)

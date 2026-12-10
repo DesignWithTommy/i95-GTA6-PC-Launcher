@@ -1,0 +1,158 @@
+# i95 launcher spec for vendor/razda4a: crossducking's RAZDA4A ENGINE (formerly RAZDA4A XEN) Engine R P01, its Wave 15 VIctory fork in victory\ (victory/README.md:1-12; README.md:5-7, 95), measured on an RX 9060 XT.
+# Build is Build-P01.ps1:34 (README.md:62-66): the diag profile with diagnostics, the executable P01 ships and was measured with (README.md:75), from victory\: --manifest-path, with build_env for its
+# rust-toolchain.toml (1.98.1), which cargo does not read from the tree's root (victory\.cargo\config.toml holds only the xtask alias). Env and run are its launcher's P01 profile
+# (victory/tools/launcher/Services/P01.cs:9-125: "the 104 measured switches", README.md:47) and its start (ProcessRunner.cs:27-49: `run --console series-s <exe> --execute` from the exe's folder).
+# Its committed vendor DLLs (D3D12\D3D12Core.dll: Microsoft's Agility SDK; fidelityfx\: AMD FidelityFX) are never used: the prebuild step deletes every .dll and .exe of the tree.
+# Nothing in the runtime names those folders (Build-P01.ps1:22-46 and the release zip copy them; README.md:12): FidelityFX comes from VICTORY_FIDELITYFX_DIR (crates/victory-core/src/config.rs:99),
+# set below to AMD's copy, and the Agility SDK from target\diag\D3D12 beside victory.exe (apps/victory/src/agility.rs:29-36), where its own `cargo xtask agility` puts Microsoft's.
+# Its committed AMD DLLs are byte-identical to AMD's v2.4.0 signedbin (same git blob ids; SHA256SUMS.txt); its D3D12Core.dll was not compared.
+# Not done: its WPF launcher (victory/tools/launcher, .NET 8) and Start-P01.cmd (downloads its prebuilt P01.1 release, README.md:11); the profile's per-copy folders (P01.cs:13-19: data, physical,
+# logs\pacing.csv, logs\route-gate.csv, logs\last_run.log): saves and physical backing keep their defaults (%LOCALAPPDATA%\victory\data and \physical, config.rs:94, 141-148;
+# crates/victory-hle/src/modules/xmem.rs:834-847); the legacy Wave 14 BAT files (README.md:7: historical; presets below only borrow their switches).
+name = "razda4a"
+fork = "VIctory"   # via RAZDA4A XEN Wave 15 (victory/README.md:7-8; README.md:95: "Built on Victory and contributions to RAZDA4A XEN")
+gpu = "AMD RX 9060 XT 16 GB"   # its test rig 2 (README.md:15; benchmarks/hw06-game.md:3; the picker's filter)
+rank = 41   # i95 rank: score 60.9 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "RAZDA4A ENGINE e73bbe6 (GPL-3.0-or-later): Engine R P01, the renamed RAZDA4A XEN (Wave 15, a VIctory fork), on an RX 9060 XT 16 GB + Ryzen 5 5600 + 16 GB, Windows 10, at Series S with frame generation off and its P01 profile: 15.79 fps native over a 155-second manual walk (18.84 in its first 100 s; p99 171.8 ms, 28 frames over 150 ms), ended normally; steady 30 native fps while driving is its goal, not reached (author); not yet run here"
+upstream = "https://github.com/crossducking/RAZDA4A-ENGINE"
+updated = "2026-12-07 17:30"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 103   # GitHub stars when last checked
+# Every committed .dll and .exe goes (outside target\ and .git\): D3D12\D3D12Core.dll and fidelityfx\*.dll (SHA256SUMS.txt:5-8).
+prebuild = [
+  "powershell -NoProfile -Command \"Get-ChildItem -Recurse -File -Force -Include *.dll,*.exe | Where-Object { $_.FullName -notmatch '\\\\(target|\\.git)\\\\' } | Remove-Item -Force\"",
+]
+build = ["cargo", "build", "--manifest-path", "victory/Cargo.toml", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # Build-P01.ps1:20, 34 (README.md:66); needs the VS C++ Build Tools (README.md:53)
+build_env = ["RUSTUP_TOOLCHAIN=1.98.1"]   # victory/rust-toolchain.toml
+exe = "victory/target/diag/victory.exe"   # Build-P01.ps1:36 (copied out as RAZDA4A_XEN.exe, :42)
+cwd = "victory/target/diag"   # ProcessRunner.cs:32 (WorkingDirectory: the runtime's own folder)
+run = ["run", "--console", "series-s", "{game_exe}", "--execute"]   # ProcessRunner.cs:31 (Series S, README.md:47)
+prewarm = ["warm", "--jobs", "{jobs}"]   # README.md:23-28 (P01.1's second stage, every recorded pipeline; its first, `shaders --jobs <n> <game folder>`, ShaderWarmup.cs:26, is left to the run); apps/victory/src/main.rs:132-145 Warm
+watch = ["victory/apps", "victory/crates", "victory/xtask", "victory/Cargo.toml", "victory/Cargo.lock"]   # victory/Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # P01.cs:12; config.rs:98
+cache_env = "VICTORY_CACHE_DIR"   # P01.cs:13; config.rs:91
+agility = false   # apps/victory/src/agility.rs:16-20: D3D12SDKVersion 620, exported only when target\diag\D3D12\D3D12Core.dll is there at build time (apps/victory/build.rs:10-30; i95 ships 1.614.1): the setup step below is its own `cargo xtask agility`
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org, SHA-512 checked, into victory\target\{debug,release,diag}\D3D12 and build.rs touched for the next build (victory/xtask/src/agility.rs:1-12, 23-67;
+#   Build-P01.ps1:31-33 copies its committed D3D12Core.dll there instead; the first build, before this step, runs on Windows' own D3D12: Windows 10's stops at shader model 6.5, agility.rs:3-8).
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for the PC FSR upscaler and FSR 3.1.6 frame generation (crates/victory-hle/src/modules/fidelityfx.rs:1-3, 33;
+#   crates/victory-gpu/src/framegen.rs:1-3; the release zip's fidelityfx\ folder, P01.cs:16; not shipped: AMD licence).
+setup = [
+  "agility: cd victory && cargo xtask agility [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# P01 changes one thing at a time (STATUS.md:9-14); the legacy launch script's switches ("RAZDA4A XEN.bat":23-24, 84-92, 168-192; docs/en/running.md:15-17)
+preset_no_prefetch = ["VICTORY_DIRECT_PREFETCH=0"]   # STATUS.md:12 (the A run of its A/P comparison; README.md:47: off outside the launcher)
+preset_r01 = ["VICTORY_DIRECT_PREFETCH=", "VICTORY_DIRECT_BURST="]   # README.md:40 (R01, without prefetch: 12.02 fps over the same window)
+preset_fg = ["VICTORY_FIDELITYFX_FRAMEGEN=1", "VICTORY_FRAMEGEN_AHEAD=0", "VICTORY_SUBMIT_FRAMES=1"]   # --fg ("RAZDA4A XEN.bat":84-92; presets/2_Main_FrameGen_2x_Smooth.bat: FSR 3.1.6 HUD-less 2x; P01's own score leaves it out, PROJECT.md:5-7)
+preset_safe = ["VICTORY_ALLOW_TEARING=0", "VICTORY_VSYNC=1", "VICTORY_SUBMIT_FRAMES=1", "VICTORY_THIN_THREADS=4", "VICTORY_STAGING_BAR=0", "VICTORY_SEGMENT_TIGHT=85", "VICTORY_TEXTURE_KEEP_PERCENT=54", "VICTORY_TEXTURE_ROOM_PERCENT=74", "VICTORY_TEXTURE_STAGE_MB=64", "VICTORY_STAGING_MAX_MB=96", "VICTORY_STAGING_IDLE_MS=1000", "VICTORY_WINDOW_BUDGET_MB=96", "VICTORY_WINDOW_IDLE_MS=2000", "VICTORY_SEND_SPARE_MB=24", "VICTORY_SCRATCH_SPARE_MB=32", "VICTORY_READ_KEEP_MB=16", "VICTORY_CARD_BUFFERS_MIN_KB=128", "VICTORY_CARD_BUFFERS_MB=768", "VICTORY_CARD_ROOM_FOR_TARGETS_MB=1536", "VICTORY_LIST_IDLE_MOST=128", "VICTORY_LIST_IDLE_TRIM_S=30", "VICTORY_LATE_WAIT_LISTS=128", "VICTORY_SNAPSHOT_POOL=24"]   # --safe, 8-12 GB VRAM ("RAZDA4A XEN.bat":168-192; README.md:13; docs/en/performance.md: 12.7 fps on an RX 7600 8 GB, Wave 14)
+preset_intro = ["VICTORY_SKIP_INTRO="]   # P01.cs:95 skips the intro; this plays it
+preset_panel = ["VICTORY_PANEL=1"]   # P01.cs:67 (off); F3 frame statistics (README.md:13)
+
+[env]   # P01.cs:20-124, the P01 launch profile (paths: P01.cs:12-19, see above)
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # P01.cs:16 (<root>\fidelityfx); i95: where the setup step puts AMD's DLLs
+VICTORY_LOG = "warn,phase2_prof=info,victory_gpu::host=info,victory_gpu::pipeline=info,victory_hle::modules::xmem=info,victory_hle::modules::dstorage=info,victory_hle::modules::kernel=info,victory_gpu::descriptor::host=info,victory_gpu::draw=info,victory_gpu::timeline=info,victory_gpu::texture=info,victory_gpu::list::thin=info,victory_gpu::queue::behind=info,victory_gpu::watch=info,victory_gpu::port_cbv=info,victory_gpu::host::send=debug"   # :20
+VICTORY_ALLOW_TEARING = "1"   # :21-124
+VICTORY_AMBIENT = "0.75"
+VICTORY_AMBIENT_AIR = "1.5"
+VICTORY_AMBIENT_REFLECT = "1.0"
+VICTORY_ASK_ONCE = "1"
+VICTORY_BURY_LAG = "4"
+VICTORY_CARD_AWAKE = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_CARD_STEPS = "2"
+VICTORY_CLOSED_PLAN = "1"
+VICTORY_COMPUTE_LATE_WAIT_MS = "400"
+VICTORY_COMPUTE_WAIT_MS = "5000"
+VICTORY_DIRECT_BURST = "0"   # :33-34 (README.md:47-49: direct prefetch on, P01's change)
+VICTORY_DIRECT_PREFETCH = "1"
+VICTORY_DSTORAGE_STAGING_MB = "0"
+VICTORY_FETCH_CHECK = "1"
+VICTORY_FIDELITYFX_FRAMEGEN = "0"   # :37 (frame generation off)
+VICTORY_FILE_CACHE = "1"
+VICTORY_FILE_PHYSICAL = "1"   # :39 (the XMem file backing, README.md:49)
+VICTORY_FRAME_INTERVAL_MS = "0"
+VICTORY_FRAMEGEN_AHEAD = "1"
+VICTORY_FRAMEGEN_EMA = "1"
+VICTORY_FRAMEGEN_HUDLESS = "1"
+VICTORY_FSR_PC = "1"
+VICTORY_HEAP_RECHECK = "0"
+VICTORY_HELPER_PRIORITY = "1"
+VICTORY_HOLES_ONCE = "30"
+VICTORY_INDIRECT_BATCH = "1"
+VICTORY_INDIRECT_WINDOW = "0"
+VICTORY_JOIN_BARRIERS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_JOIN_PARTS = "12"
+VICTORY_KBM_PC = "1"
+VICTORY_KEEP_FREED = "0"
+VICTORY_KEEP_SHOWN = "2"
+VICTORY_LAND_SKIP = "1"
+VICTORY_LAND_THREADS = "2"
+VICTORY_LANE_CORE = "0"
+VICTORY_LATE_WAIT_LISTS = "256"
+VICTORY_LIBRARY = "1"
+VICTORY_LIBRARY_SAVE_S = "60"
+VICTORY_LIBRARY_STORE_LATER = "1"
+VICTORY_LIST_IDLE_MOST = "512"
+VICTORY_LIST_IDLE_TRIM_S = "60"
+VICTORY_MAP_THREADS = "1"
+VICTORY_MEMORY_MAP = "0"
+VICTORY_PANEL = "0"
+VICTORY_PHASE2_PROFILE = "0"
+VICTORY_PIPELINE_BOOK = "1"
+VICTORY_PIPELINE_FIRST_CS_MS = "20"
+VICTORY_PIPELINE_FIRST_WAIT_MS = "12"
+VICTORY_PIPELINE_WAIT_MS = "200"
+VICTORY_PIPELINE_WORKERS = "2"
+VICTORY_PLACED_ORDER = "1"
+VICTORY_PORT_CBV = "1"   # :75 (part of the shader-cache key: prewarm runs with it too, README.md:23)
+VICTORY_PORT_CBV_PLACE = "0"
+VICTORY_PORT_CBV_SHADOW = "0"
+VICTORY_PORT_CONSTANTS = "1"
+VICTORY_PORT_DESCRIPTORS = "1"
+VICTORY_PORT_GUARD = "1"
+VICTORY_PORT_JOURNAL = "1"
+VICTORY_PROF_CHECKPOINT1 = "1"
+VICTORY_PROF_DUMP_CMP_TOP = "1"
+VICTORY_READ_KEEP_MB = "32"
+VICTORY_RELAY = "2"
+VICTORY_RELAY_COPY = "1"
+VICTORY_RESIDENCY = "1"
+VICTORY_SCALAR_SPLITS = "0"
+VICTORY_SCRATCH_SPARE_MB = "128"
+VICTORY_SCREEN_WAIT_MS = "500"
+VICTORY_SCREEN_WORKERS = "1"
+VICTORY_SEGMENT_TIGHT = "92"
+VICTORY_SEND_BAR = "0"
+VICTORY_SHOW_AFTER = "1"
+VICTORY_SKIP_INTRO = "1"
+VICTORY_SNAPSHOT_POOL = "32"
+VICTORY_STAGE3_DIRECT_CBV = "0"
+VICTORY_STAGE3_INPLACE_TABLES = "1"
+VICTORY_STAGE3_LAZY_SWEEP = "0"
+VICTORY_STAGE3_SPARSE_TABLES = "0"
+VICTORY_STAGE3_UMA_SECTIONS = "0"
+VICTORY_STAGE3_UNPIN_AFFINITY = "1"
+VICTORY_STAGING_BAR = "0"
+VICTORY_STAGING_IDLE_MS = "1500"
+VICTORY_SUBMIT_FRAMES = "2"
+VICTORY_SUBMIT_PROBE = "1"
+VICTORY_SWEEP_ASYNC = "1"
+VICTORY_TEXTURE_AWAY_MS = "3500"
+VICTORY_TEXTURE_LOOK_MS = "350"
+VICTORY_TEXTURE_NO_WAIT = "1"
+VICTORY_THIN = "1"
+VICTORY_THIN_THREADS = "5"
+VICTORY_TITLE_FPS = "60"
+VICTORY_UP_QUEUE = "1"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_VIEW_INLINE = "1"
+VICTORY_VSYNC = "0"
+VICTORY_WAIT_RESIDENT = "textures"
+VICTORY_WC_KEEP_STORES = "1"
+VICTORY_WC_NO_BACK = "1"
+VICTORY_WC_NO_BACK_MIN_KB = "256"
+VICTORY_WIDE_BACK = "1"
+VICTORY_WIDE_SPIN = "0"
+VICTORY_WINDOW_IDLE_MS = "2500"

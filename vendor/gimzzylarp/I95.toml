@@ -8,7 +8,7 @@
 name = "gimzzylarp"
 fork = "larp"   # README.md:3-4 ("A modified build of larp, itself a modified version of VIctory"); README.md:28-42 credits VIctory, XCL, Darner and larp's forks
 gpu = "NVIDIA RTX 4070 Ti SUPER"   # its development card (README.md:25; CHANGELOG.md:4: "NVIDIA RTX 40+ is the tested card"; the picker's filter)
-rank = 53   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 56   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "GimzzyLarp 489c750 (GPL-3.0-or-later): GIMZZY's larp build with keyboard and mouse from Darner, DLSS or FSR upscaling, DLSS (Streamline) or FSR frame generation, Reflex, ultrawide and first person; experimental, developed on an RTX 4070 Ti SUPER, AMD and Intel untested; no frame rate reported (author); not yet run here"
 upstream = "https://git.gtahub.st/gimzzy/GimzzyLarp"
 updated = "2026-12-09 17:01"   # the pinned upstream commit's date (git.gtahub.st API, local time)

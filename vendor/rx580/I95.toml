@@ -7,7 +7,7 @@
 name = "rx580"
 fork = "VIctory"   # via Simo's (@Nharzallah) SimLauncher fork (README.md:5; rx580/NOTES.md:3), with ports from VIctory-reloaded, VIctory-Hydra, deVIant, victory-4gb and VIctory-LITE (README.md:140-147; FPS_WAVE_LOG.md:11, 30-42)
 gpu = "AMD RX 580 8 GB"   # its one test card (README.md:23; rx580/NOTES.md:5; the picker's filter)
-rank = 49   # i95 rank: score 59.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 52   # i95 rank: score 59.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-rx580 533901a (GPL-3.0-or-later): Old Wolf, RX 580 settings on Simo's VIctory fork, on an RX 580 8 GB + i5-9600K + 32 GB at Series S: 10-13 fps at 1080p output with the title's 2/3 render scale in daylight with its tested set, about 10-18 overall; about 3 fps for the first 10-20 minutes while pipelines are made; GPU hangs (driver reset) seen 5-39 minutes in, and the New Game prison scene freezes; 20-23 GB of RAM in use (author); not yet run here"
 upstream = "https://github.com/bymsec/victory-rx580"
 updated = "2026-12-09 18:27"   # the pinned upstream commit's date (scripts/runtime-info.py)

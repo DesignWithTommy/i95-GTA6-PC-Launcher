@@ -6,7 +6,7 @@
 name = "larpamd"
 fork = "larp"   # README.md:78-80 (larp, gamingwithhomie/larp, VIctory, Darner, MrEikka/jaxe); GitHub fork of larpcity/larp
 gpu = "AMD"   # README.md:3 (RX 6000/7000/9000; RX 5000, Vega and GTX 10 are not supported, README.md:50-56)
-rank = 54   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 57   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "larp-amd 6b5c936 (GPL-3.0-or-later): larp tuned for AMD Radeon RX 6000-9000 cards, with FSR upscaling and FSR or XeSS frame generation and Anti-Lag 2; 12 GB+ cards run Series X, 8-10 GB Series S with textures one level down (README.md:22-25); tested on an RX 7800 XT with ray tracing on, no frame rate reported (CHANGELOG.md:109, 127; author); not yet run here"
 upstream = "https://github.com/iceboerg00/larp-amd"
 updated = "2026-12-08 04:21"   # the pinned upstream commit's date (scripts/runtime-info.py)

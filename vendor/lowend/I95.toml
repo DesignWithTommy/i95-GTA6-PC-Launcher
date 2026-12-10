@@ -6,7 +6,7 @@
 name = "lowend"
 fork = "VIctory"   # via VI-BR-PORT (README.md:5-6, 100-101: "VI-BR-PORT (the base), VIctory and its contributors")
 gpu = "AMD RX 7600 8 GB"   # its one measured card (README.md:15; the picker's filter)
-rank = 31   # i95 rank: score 61.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 33   # i95 rank: score 61.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-low-end 6fa8ab7 (GPL-3.0): a VI-BR-PORT based VIctory for 4C/8T CPUs and 8 GB cards, on an RX 7600 8 GB + i7-4790 + 32 GB, Windows 10, 1280x720 upscaled to 1080p with FSR frame generation: about 9 fps rendered in the open world (17-19 shown), 12.2 average over one 22-minute session (10.7 in its first 8 minutes); playable-ish, not smooth; the card stopped responding twice in about two hours, ray tracing off, about 22 GB RAM used (author); not yet run here"
 upstream = "https://github.com/caiocpl/victory-low-end"
 updated = "2026-12-03 10:27"   # the pinned upstream commit's date (scripts/runtime-info.py)

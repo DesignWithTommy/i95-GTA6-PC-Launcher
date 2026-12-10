@@ -56,6 +56,13 @@ All of the VIctory forks build on [VIctory](https://github.com/Marvisak/VIctory)
 | `vendor/rx580` | [victory-rx580](https://github.com/bymsec/victory-rx580) | bymsec | GPL-3.0 |
 | `vendor/sixmoon` | [sixmoon](https://github.com/srmooon/sixmoon) | srmooon | GPL-3.0 |
 | `vendor/turing` | [VIctory-Turing](https://github.com/AirKyzzZ/VIctory-Turing) | AirKyzzZ | GPL-3.0 |
+| `vendor/razda4a` | [RAZDA4A-ENGINE](https://github.com/crossducking/RAZDA4A-ENGINE) | crossducking | GPL-3.0 |
+| `vendor/revictory` | [ReVIctory](https://github.com/ReTerryDavis/ReVIctory) | ReTerryDavis | GPL-3.0 |
+| `vendor/darner` | [Darner](https://git.gtahub.st/TrustNo1/Darner) (git.gtahub.st) | TrustNo1 (trustno1-coder) | GPL-3.0 |
+| `vendor/jaxe` | [jaxe](https://git.gtahub.st/MrEikka/jaxe) (git.gtahub.st) | MrEikka, on CNF's larp | GPL-3.0 |
+| `vendor/larparc` | [cnf-larp-arc-b580](https://git.gtahub.st/maximaster3557/cnf-larp-arc-b580) (git.gtahub.st) | maximaster3557 | GPL-3.0 |
+| `vendor/gimzzylarp` | [GimzzyLarp](https://git.gtahub.st/gimzzy/GimzzyLarp) (git.gtahub.st) | gimzzy | GPL-3.0 |
+| `vendor/larpgtx` | [larp-gtx-edition](https://git.gtahub.st/spoffer/larp-gtx-edition) (git.gtahub.st) | spoffer | GPL-3.0 |
 
 ## Formerly listed
 

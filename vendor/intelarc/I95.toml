@@ -8,7 +8,7 @@
 name = "intelarc"
 fork = "VIctory"   # via PastiiJay's KLBF Lab, "our direct base repository" (README.md:124-126), with fxceless/victory-fork and myokex/victory-amd ports (:126-127)
 gpu = "Intel Arc A580 8 GB"   # its one test card (README.md:17, 40, 96; the picker's filter)
-rank = 14   # i95 rank: score 64.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 16   # i95 rank: score 64.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-Intel-Arc da943cf (GPL-3.0-or-later): a KLBF Lab based VIctory for Intel Arc on Windows 10, on an Arc A580 8 GB (ReBAR on) at Series S 720p with XeSS Performance to 1080p: 19.65 fps median (20.70 peak) in cutscenes, 14.10-14.60 on the port and boat, 11.65-14.10 in the open world, with 0 TDRs, crashes or visual artifacts over that session; interiors are dark with ray tracing off (author); not yet run here"
 upstream = "https://github.com/MRSEEO/VIctory-Intel-Arc"
 updated = "2026-12-06 11:39"   # the pinned upstream commit's date (scripts/runtime-info.py)

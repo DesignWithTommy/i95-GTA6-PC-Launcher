@@ -6,7 +6,7 @@
 name = "afkvi"
 fork = "VIctory"   # via RAZDA4A XEN (README.md:3-4)
 gpu = "AMD RX 9070 XT"   # its one test card (README.md:5; the picker's filter)
-rank = 12   # i95 rank: score 65.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 14   # i95 rank: score 65.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "AFK-VI 561609c (GPL-3.0-or-later): a personal RAZDA4A XEN Wave 15 build, on an RX 9070 XT 16 GB + Ryzen 7 7800X3D + 32 GB at Series S with FSR 3.1 frame generation: 20.0 fps rendered over 20 min of street, city driving and an interior (22.8 at 1-4k draws, 16.6 at 8k+), about 40 shown, no crash; 20.2 with its Zen 4 PGO build, not done here; its author now plays ReVIctory instead (author); not yet run here"
 upstream = "https://github.com/so-afk-so/afk-vi"
 updated = "2026-12-09 16:21"   # the pinned upstream commit's date (scripts/runtime-info.py)

@@ -8,7 +8,7 @@
 name = "afkvi"
 fork = "VIctory"   # via RAZDA4A XEN (README.md:3-4)
 gpu = "AMD RX 9070 XT"   # its one test card (README.md:5; the picker's filter)
-rank = 6   # i95 rank: score 65.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 12   # i95 rank: score 65.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "AFK-VI 561609c (GPL-3.0-or-later): a personal RAZDA4A XEN Wave 15 build, on an RX 9070 XT 16 GB + Ryzen 7 7800X3D + 32 GB at Series S with FSR 3.1 frame generation: 20.0 fps rendered over 20 min of street, city driving and an interior (22.8 at 1-4k draws, 16.6 at 8k+), about 40 shown, no crash; 20.2 with its Zen 4 PGO build, not done here; its author now plays ReVIctory instead (author); not yet run here"
 upstream = "https://github.com/so-afk-so/afk-vi"
 updated = "2026-12-09 16:21"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -139,7 +139,7 @@ VICTORY_PANEL_POS = "top-right"
 name = "altracing"
 fork = "VIctory"
 gpu = "NVIDIA RTX 4070 SUPER"   # the card it is tuned for (README.md:3, 23; the picker's filter)
-rank = 25   # i95 rank: score 60.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 39   # i95 rank: score 60.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-altracing 95e1ca8 (GPL-3.0): a foxhound fork running the title's own ray tracing (BVH builder on) at Series X native 1440p on an RTX 4070 SUPER 12 GB + Ryzen 5 7600: walkable at 5.5-6.2 fps, 8.7 fps with DLSS Performance, no crashes in 4 runs (author); not yet run here"
 upstream = "https://github.com/whoalin1/victory-altracing"
 updated = "2026-11-28 05:40"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -224,7 +224,7 @@ VICTORY_LATE_WAIT = "2"
 name = "amd7000s"
 fork = "VIctory"
 gpu = "AMD RX 7900 XTX"   # the card it is tuned for (README.md:17; the picker's filter)
-rank = 17   # i95 rank: score 62.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 26   # i95 rank: score 62.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "AMD-7000s 2dbeb5d (GPL-3.0): a VIctory fork for an RX 7900 XTX + Ryzen 7 9800X3D, Series X profile: the 30 fps cap held in light scenes, about 24 fps in heavy ones (author); not yet run here"
 upstream = "https://github.com/qekz/amd-7000s"
 updated = "2026-11-27 21:41"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -314,7 +314,7 @@ VICTORY_LOG = "info,victory_gpu::texture=warn"
 name = "amdum"
 fork = "VIctory"
 gpu = "AMD RX 9070 XT"   # the card it is tuned for (README.md:1, 35-36; the picker's filter)
-rank = 32   # i95 rank: score 59.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 47   # i95 rank: score 59.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-amd-um 5b415cd (GPL-3.0): an avatarmanz/VIctory-7900XTX fork on an RX 9070 XT 16 GB + Ryzen 7 7800X3D + 32 GB, Series X 4K output, ray tracing off: 19-21 fps walking the open world (7-9k draws), about 25 standing, 11 with ray tracing (author; was 14 before); not yet run here"
 upstream = "https://github.com/mtrv0/victory-amd-um"
 updated = "2026-11-30 21:13"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -367,7 +367,7 @@ VICTORY_SECTION_MB = "256"   # play.ps1:46 (README.md:66)
 name = "apexvi"
 fork = "VIctory"
 gpu = "NVIDIA 6-8 GB"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 23   # i95 rank: score 61.0 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 36   # i95 rank: score 61.0 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "ApexVI 136703a (GPL-3.0): a controllable character at 6.35 to 7.5 fps by scene, 14 to 15 min runs without a crash, laptop RTX 4050 6 GB, Series S 1080p; not yet run here"
 upstream = "https://github.com/KevinPratap/ApexVI"
 updated = "2026-11-29 16:24"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -457,7 +457,7 @@ VICTORY_LEGACY_FMAD = "1"   # newest (-Safe drops it)
 name = "bettervictory"
 fork = "VIctory"
 gpu = "NVIDIA RTX 4060 Laptop 8 GB"   # its test card (README.md:43; the picker's filter)
-rank = 31   # i95 rank: score 59.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 46   # i95 rank: score 59.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "betterVIctory-Nvidia a6b7368 (GPL-3.0): a VIctory-NVIDIA/foxhound fork for 8 GB cards, on an RTX 4060 Laptop at Series X 1440p + DLSS Balanced: 17-19 fps in interiors, 5.8-9.7 in dense streets, freezes to 1.5-2.6 fps while streaming; 51-75 shown with its 3x/4x frame generation (author); not yet run here"
 upstream = "https://github.com/mazenelnahal11/bettervictory-nvidia"
 updated = "2026-11-27 10:06"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -535,7 +535,7 @@ VICTORY_LEAVE_OUT = "02384a60fda6f2d0,731a39171b568298"
 VICTORY_PIPELINE_BOOK = "1"
 VICTORY_NATIVE_1440P = "1"   # play-foxhound.ps1:94 (-Res 1440, its default)
 VICTORY_FRAME_INTERVAL_US = "16667"   # play-foxhound.ps1:125 (-Fps 60, its default, :36)
-=== bogdy 93467101cdd6ceb64fe703da20d2b78dc1a49eff
+=== bogdy 7be67f3197199e00a606fbe1cb199ac72d051be8
 # i95 launcher spec for vendor/bogdy: ByBogdy's VIctory Bogdy (BY BOGDY 6 PC EDITION) V1.7, a renamed larp (amd-test, v1.1.0-amd) with larp-amd and foxhound fixes (NOTICE.md:8-21), tuned on an RX 9060 XT.
 # Pinned to its engine/v1 branch (main's README.md:113: "The current engine is on the engine/v1 branch; main holds this README and an older runtime snapshot"); the fps below are main's README and release notes.
 # Build is scripts/BUILD_AMD.ps1:20-37 (profile amd: fat LTO, one code unit; target-cpu x86-64-v3, its default, :7) without its path remapping, artifact folder and build-info.json;
@@ -548,7 +548,8 @@ VICTORY_FRAME_INTERVAL_US = "16667"   # play-foxhound.ps1:125 (-Fps 60, its defa
 name = "bogdy"
 fork = "larp"   # NOTICE.md:8-13 ("starts from larp's amd-test branch at commit f0d4e50 (v1.1.0-amd)"); VIctory through larp (:14-16)
 gpu = "AMD RX 9060 XT 16 GB"   # its one test PC (main's docs/TEST_PC.md:5-14; the picker's filter); needs RX 6000 (RDNA 2) or newer (main's README.md:23)
-about = "VIctory Bogdy 9346710 (GPL-3.0-or-later): BY BOGDY 6 PC EDITION V1.7, a larp-based layer for AMD, on an RX 9060 XT 16 GB + Ryzen 5 3600X + 64 GB at 1440p, FSR 4, FSR frame generation, max quality: rendered 48.4 fps under 2,500 objects a frame, 27.8 at 2,500-4,500, 24.7 at 4,500-6,000, 22.6 at 6,000-8,000, 18.9 over 8,000 (3-4 min sessions); V1.3: 24.1 median over about 7 min; 30 fps and long-session stability still open goals (author); not yet run here"
+rank = 8   # i95 rank: score 66.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory Bogdy 7be67f3 (GPL-3.0-or-later): BY BOGDY 6 PC EDITION V1.7, a larp-based layer for AMD, on an RX 9060 XT 16 GB + Ryzen 5 3600X + 64 GB at 1440p, FSR 4, FSR frame generation, max quality: rendered 48.4 fps under 2,500 objects a frame, 27.8 at 2,500-4,500, 24.7 at 4,500-6,000, 22.6 at 6,000-8,000, 18.9 over 8,000 (3-4 min sessions); V1.3: 24.1 median over about 7 min; 30 fps and long-session stability still open goals (author); not yet run here"
 upstream = "https://github.com/ByBogdy/victory-bogdy"
 branch = "engine/v1"   # the current engine (main is docs and an old snapshot; README.md:113 on main)
 updated = "2026-12-09 08:14"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -618,7 +619,7 @@ BOGDY_WAIT_SPIN_US = "50"   # :68
 name = "clancy"
 fork = "larp"
 gpu = "AMD RX 7800 XT 16 GB"   # its test card (README.md:64; PERF_PLAN.md:7; the picker's filter)
-rank = 13   # i95 rank: score 62.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 22   # i95 rank: score 62.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Clancy ae11740 (GPL-3.0): a larp / larp-amd based layer (VIctory lineage), on an RX 7800 XT 16 GB + i5-13600KF + 32 GB at Series X, 2560x1440 at the screen's size with FSR 4 as anti-aliasing: about 29 fps median at the standard start (28.3-30.3 across runs), 25 with AMD frame generation (49-54 shown); 17.7-18.2 under an 8 GB card's limits (author); not yet run here"
 upstream = "https://github.com/ka1qux/clancy-larp"
 updated = "2026-12-09 14:16"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -671,7 +672,7 @@ CLANCY_DISPLAY_SIZE = "host"   # README.md:391; PERF_PLAN.md:9 (the picture at t
 name = "cnflarp"
 fork = "larp"   # README.md:1-5 ("larp ... a modified version of VIctory"); README.md:40-45 credits VIctory and XCL
 gpu = "NVIDIA"   # README.md:11-35 (NVIDIA driver profile); its release notes: "Needs ... an NVIDIA card with a current driver" (no card named)
-rank = 36   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 52   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "CNF-Larp 345fcde (GPL-3.0-or-later): CNF's larp, a modified VIctory for NVIDIA cards with DLSS or FSR upscaling, DLSS or FSR frame generation, Reflex, an F9 performance panel and an F10 settings menu, re-posted from the GTA VI Modding Fluxer; no frame rate or test card reported (author); not yet run here"
 upstream = "https://git.gtahub.st/recklessfish/CNF-Larp"
 updated = "2026-12-05 20:51"   # the pinned upstream commit's date (git.gtahub.st API, local time)
@@ -732,6 +733,7 @@ LARP_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # streamline.rs:354-35
 name = "darner"
 fork = "VIctory"   # DARNER_ variables and a VIctory-style layer; its README names no fork: "a modified version of earlier GPL work" (THIRD-PARTY-NOTICES.md:8-12)
 gpu = "NVIDIA"   # README.md:149-150, 2454-2456 (GeForce RTX; tested on an RTX 5070 12 GB)
+rank = 5   # i95 rank: score 68.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Darner 35006bc (GPL-3.0-or-later): a layer for GeForce RTX cards with DLSS, DLSS or FSR frame generation 2x-6x and an F1 menu; RTX 5070 12 GB, Ryzen 7 9800X3D, Series X at 2560x1440 with DLSS Quality: mostly 26-30 fps rendered in the opening rooms (33-38 ms), no device losses or crashes in the measured runs, 15-17 fps before its new base; no ray tracing yet (README.md:2419-2431; author); not yet run here"
 upstream = "https://git.gtahub.st/TrustNo1/Darner"
 updated = "2026-12-09 00:19"   # the pinned upstream commit's date (git.gtahub.st API, local time)
@@ -786,6 +788,7 @@ DARNER_UPDATE_CHECK = "0"   # play.rs:1935-1945: no request to git.gtahub.st for
 name = "deviant"
 fork = "VIctory"   # README.md:7 ("An experimental fork of VIctory"); README.md:290-300 credits fxceless/victory-fork, VIctory-7900XTX, cool_fox, DexNom, Belobug and CNF Larp
 gpu = "NVIDIA GTX 1070 8 GB"   # its primary test card (README.md:11, 17-26; the picker's filter)
+rank = 27   # i95 rank: score 62.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "deVIant 47c2737 (GPL-3.0-or-later): a VIctory fork that emulates mesh shaders on cards without them, on a GTX 1070 8 GB + Ryzen 7 5700X + 32 GB at Series S, 1280x720 scene upscaled to 1920x1080 by its own TAAU + RCAS, no frame generation, diag build: 12.4 fps median in an interior, 10.2-11.3 on the exterior porch and deck (warm cache); 8.8-9.0 on an exterior street before its 8 GB tuning; occasional access violations or device failures remain (author); not yet run here"
 upstream = "https://github.com/DanShag/deVIant"
 updated = "2026-12-06 18:16"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -823,7 +826,7 @@ VICTORY_D3D12_WARP = "0"   # README.md:134, 216 (hardware adapter; its launcher 
 name = "el1xr"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README; the picker's filter)
-rank = 3   # i95 rank: score 66.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 7   # i95 rank: score 66.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "El1xr 3d2e53a (GPL-3.0): VIctory tuned by Bone/Nevaa: about 24 fps over 30 minutes at 1440p on an RTX 5090, zero crashes, open world (author); not yet run here"
 upstream = "https://github.com/kylepelham/El1xr"
 updated = "2026-11-30 19:17"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -949,7 +952,7 @@ VICTORY_MENU = "1"
 name = "foxhound"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 34   # i95 rank: score 59.3 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 50   # i95 rank: score 59.3 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "foxhound 5e44415 (GPL-3.0): 30 fps (the title's cap) on a 4070 SUPER + 7800X3D, 16-21 fps in heavier scenes; not yet run here"
 upstream = "https://github.com/readmet3xt-lab/foxhound"
 updated = "2026-11-30 20:47"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1038,6 +1041,7 @@ VICTORY_NATIVE_1440P = "1"
 name = "gellhorn"
 fork = "larp"   # README.md:20-22, 51-53 (larp 1.2.3-amd.2, commit dfb8574; ReVIctory up to its 0.2.0)
 gpu = "AMD RX 7600 8 GB"   # its one test card (README.md:14-15, 295; the picker's filter)
+rank = 1   # i95 rank: score 73.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Port Gellhorn 70b473e (GPL-3.0): one patch on larp for a small PC, on an RX 7600 8 GB + Xeon E5-2680 v4 + 16 GB, Windows 10, at Series S with FSR 3.1 Performance to 1920x1080, ray tracing on and its RX 7600 profile: 30.8 fps in the city, 33.9 in the prologue's cell, 30.8 inside a house (0.9.0, cap 60); FSR frame generation 58-61 shown, paced (0.10.0); 'Gone Fishing' played to the end on its older 0.5.0 engine (author); not yet run here"
 upstream = "https://github.com/luannzin/port-gellhorn"
 updated = "2026-12-09 16:26"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1124,6 +1128,7 @@ LARP_TITLE_SETTINGS = "lod_scale=0.25,small_cull_threshold=4,grass_lod=0.25,moti
 name = "gimzzylarp"
 fork = "larp"   # README.md:3-4 ("A modified build of larp, itself a modified version of VIctory"); README.md:28-42 credits VIctory, XCL, Darner and larp's forks
 gpu = "NVIDIA RTX 4070 Ti SUPER"   # its development card (README.md:25; CHANGELOG.md:4: "NVIDIA RTX 40+ is the tested card"; the picker's filter)
+rank = 53   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "GimzzyLarp 489c750 (GPL-3.0-or-later): GIMZZY's larp build with keyboard and mouse from Darner, DLSS or FSR upscaling, DLSS (Streamline) or FSR frame generation, Reflex, ultrawide and first person; experimental, developed on an RTX 4070 Ti SUPER, AMD and Intel untested; no frame rate reported (author); not yet run here"
 upstream = "https://git.gtahub.st/gimzzy/GimzzyLarp"
 updated = "2026-12-09 17:01"   # the pinned upstream commit's date (git.gtahub.st API, local time)
@@ -1185,7 +1190,7 @@ LARP_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # streamline.rs:19-20,
 name = "hydra"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README; the picker's filter)
-rank = 33   # i95 rank: score 59.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 48   # i95 rank: score 59.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-Hydra ef9b6d6 (GPL-3.0): ~18-20 fps at 1080p (37-40 shown with FSR 3 frame generation), RTX 3060 and Ryzen 5 5600X; 'not ready for full playthroughs'; not yet run here"
 upstream = "https://github.com/tolimanl/victory-hydra"
 updated = "2026-11-30 19:46"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1334,6 +1339,7 @@ VICTORY_LOG = "warn"
 name = "intelarc"
 fork = "VIctory"   # via PastiiJay's KLBF Lab, "our direct base repository" (README.md:124-126), with fxceless/victory-fork and myokex/victory-amd ports (:126-127)
 gpu = "Intel Arc A580 8 GB"   # its one test card (README.md:17, 40, 96; the picker's filter)
+rank = 14   # i95 rank: score 64.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-Intel-Arc da943cf (GPL-3.0-or-later): a KLBF Lab based VIctory for Intel Arc on Windows 10, on an Arc A580 8 GB (ReBAR on) at Series S 720p with XeSS Performance to 1080p: 19.65 fps median (20.70 peak) in cutscenes, 14.10-14.60 on the port and boat, 11.65-14.10 in the open world, with 0 TDRs, crashes or visual artifacts over that session; interiors are dark with ray tracing off (author); not yet run here"
 upstream = "https://github.com/MRSEEO/VIctory-Intel-Arc"
 updated = "2026-12-06 11:39"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1485,6 +1491,100 @@ VICTORY_HOOK_STREAM_FINAL = "1"
 VICTORY_HOOK_WCHEAP = "1"
 VICTORY_HOOK_GLOBAL_TABLES = "1"
 VICTORY_BARRIER_TEX = "1"
+=== jaxe 66e37da734253ec35aa5e53a2cf06cfcbd4434b3
+# i95 launcher spec for vendor/jaxe: MrEikka's jaxe v2026.12.09.3 (AMD), "an Xbox Series compatibility layer for Windows, tuned for AMD Radeon cards (RX 6000 and newer)" (README.md:3), on git.gtahub.st.
+# A renamed larp (CNF's larp, a modified VIctory): "a modified version of GPL-3.0 code" (README.md:9-10) names no parent, but its crates are larp's under jaxe- names
+# (crates/jaxe-core/src/config.rs is CNF-Larp's larp-core config.rs with larp -> jaxe, line for line; crates/jaxe-gpu/src/shader_replace.rs differs in 7 of 833 lines).
+# Build is a plain release build of its one app (apps/jaxe; Cargo.toml:3 members); rust-toolchain.toml (1.98.1) and .cargo/config.toml (TRACY_CLIENT_SYS_CXXFLAGS) sit at the tree's root, so cargo reads them itself: no build_env.
+# The replacement shaders are compiled by the build (apps/jaxe/build.rs:72-91, 113: Windows SDK dxc.exe, or DXC) into target\shader-replace, but the layer looks for shader-replace beside the exe
+# or two folders up (crates/jaxe-gpu/src/shader_replace.rs:4-8, 201-212), which from target\release is the tree's root, and `run` stops without it: JAXE_SHADER_REPLACE names the build's folder.
+# Env and run are its launcher's High end profile (release/jaxe.ps1:316-483 Get-Launch, :971-996 Start-Game, with its defaults :67-70) at the author's measured size, 2560x1440 with FSR Quality
+# (release/jaxe.ps1:6655-6656, 6669-6670). i95 runs jaxe.exe directly, never that launcher (jaxe+, by sneakyacer): its update check and installer (Check-Update :1106, Install-Update :1080-1103),
+# the auto-updating mod menu VISE and multiplayer sixm (:571-610, 706-732) and its XeSS, ultrawide and ANR downloads (:821-898) are not run. jaxe.exe itself has no updater: nothing to switch off.
+# No binaries of the tree are used: `prebuild` deletes every committed .dll, .exe and .asi outside target\ (at 66e37da: release/optiscaler/OptiScaler.dll and its plugins/MFGUnlocker.asi) before each build.
+# OptiScaler (release/optiscaler: a nightly DLL, version.txt; no official vendor source) is left off: the launcher copies it beside the exe as winmm.dll for its "XeSS/ANR (OptiScaler)" frame generation
+# (release/jaxe.ps1:381-395, 739-815); jaxe.exe never loads it itself. [env] keeps everything that could load a third-party DLL off: the mods\ loader, MFG Unlocker, the OptiScaler XeFG unlock and the ultrawide mod.
+# Intel XeSS (upscaler and frame generation, JAXE_XESS_PATH, crates/jaxe-gpu/src/xess.rs:3, xefg.rs:173) is not an allowed source here: left off (JAXE_UPSCALER never xess, JAXE_XESS_FG unset).
+# Not done: the game's own settings the launcher writes into data\<title id>\settings.ini (release/jaxe.ps1:155-191, 316-326, 498-525: motion blur off, and Low end's world detail) beyond those with a variable;
+# its -skipToIIS title switch after `--` (:983-984; i95 appends preset flags at the end); its shipped cache-pack\ and save (:74-122, 1010-1016: in the release, not the source); SDL3.dll for DualSense (crates/jaxe-hle/src/modules/gameinput/sdl.rs:144-152);
+# `jaxe nv-profile` (apps/jaxe/src/main.rs:144-158, NVIDIA's shader heap, as administrator).
+name = "jaxe"
+fork = "larp"   # CNF's larp under jaxe- names (see above); README.md:9-10: "a modified version of GPL-3.0 code"; its commits are "jaxe v<version> (AMD)"
+gpu = "AMD RX 9070 XT"   # the author's measured card (release/jaxe.ps1:6655, 6669); README.md:3: AMD Radeon RX 6000 and newer (the picker's filter)
+rank = 7   # i95 rank: score 67.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "jaxe 66e37da (GPL-3.0-or-later): MrEikka's renamed larp (VIctory lineage) for AMD Radeon RX 6000 and newer, on an RX 9070 XT at Series X, 2560x1440 with FSR Quality (960p rendered), no frame generation: 57.0 fps median over two runs on the same save, 7.8 GB of video memory (v2026.12.09.2); 56.4 median, 48.9 5% lows with the camera turning (v2026.12.09.1); GPU timeouts in missions on RX 6000 still open (author); its committed binaries are deleted before building and its bundled OptiScaler is left off (no official source); not yet run here"
+upstream = "https://git.gtahub.st/MrEikka/jaxe"
+updated = "2026-12-09 12:11"   # the pinned upstream commit's date (git.gtahub.st API, local time)
+stars = 13   # git.gtahub.st stars when last checked
+# i95 never uses a bundled binary: every committed .dll, .exe and .asi (an .asi is a DLL) is deleted from the fetched tree before each build, target\ and .git left alone
+# (target\ holds this build's own jaxe.exe and the setup steps' official DLLs). At 66e37da: release/optiscaler/OptiScaler.dll (28.7 MB) and release/optiscaler/plugins/MFGUnlocker.asi (15.9 MB); no .exe.
+# Nothing the build needs is among them (no build.rs or Cargo.toml names release\). Fails the build if one cannot be deleted.
+prebuild = [
+  "powershell -NoProfile -Command \"$x='.dll','.exe','.asi'; $f=@(Get-ChildItem -Force -File | Where-Object { $x -contains $_.Extension.ToLower() }) + @(Get-ChildItem -Force -Directory | Where-Object { $_.Name -notin 'target','.git' } | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -Force -File } | Where-Object { $x -contains $_.Extension.ToLower() }); foreach ($i in $f) { Write-Output ('deleting committed binary ' + $i.FullName); Remove-Item -LiteralPath $i.FullName -Force; if (Test-Path -LiteralPath $i.FullName) { exit 1 } }\"",
+]
+build = ["cargo", "build", "--release", "--locked", "-p", "jaxe"]   # apps/jaxe/Cargo.toml:2; Cargo.toml:70-75 (fat LTO, its own); needs dxc (build.rs:72-91) and a C++ compiler (crates/jaxe-gpu/d3d12ma)
+exe = "target/release/jaxe.exe"   # release/jaxe.ps1:15 (bin\jaxe.exe in its release)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "jaxe", "--features", "diagnostics"]   # Cargo.toml:77-81
+diag_exe = "target/diag/jaxe.exe"
+cwd = "."   # release/jaxe.ps1:996 starts it from the install's root; the shader folder below is relative to it
+run = ["run", "{game_exe}", "--execute", "--console", "series-x"]   # release/jaxe.ps1:983 with Get-Launch's command (:465, Series X: High end, :327); apps/jaxe/src/main.rs:104-134
+# no prewarm: `jaxe precompile` (main.rs:141-143, 243-254; the launcher's Compile Shaders, release/jaxe.ps1:1189) makes the pipelines earlier runs met, and exits 3 with none yet (the first start),
+# which i95 takes as a failed warm; the first start compiles while playing ("a progress bar shows it", README.md:5-6; smooth compiles below)
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/jaxe/build.rs
+game_env = "JAXE_GAME_DIR"   # crates/jaxe-core/src/config.rs:12, 29; release/jaxe.ps1:972
+cache_env = "JAXE_CACHE_DIR"   # config.rs:14, 27; release/jaxe.ps1:973 (saves and settings.ini go to JAXE_DATA_DIR, default %LOCALAPPDATA%\jaxe\data, config.rs:28, 51-58)
+agility = false   # apps/jaxe/src/agility.rs:20, 31: D3D12SDKVersion 620 (1.620.2) from .\D3D12\, always exported (build.rs:31-33), not i95's 1.614.1: the agility setup step puts it (agility.rs:11-14: without it "the loader makes no device")
+
+# Official libraries only, from their makers (its release zip bundles FidelityFX and XeSS in bin\fsr and bin\xess, README.md:9-10, release/jaxe.ps1:974; not used):
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside jaxe.exe (agility.rs:11-20);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR upscaling and frame generation (crates/jaxe-gpu/src/ffx.rs:4, 329-347: JAXE_FSR_PATH; missing = no FSR);
+# NVIDIA Streamline v2.14.16 from NVIDIA's GitHub into %LOCALAPPDATA%\i95\streamline, whose bin\x64 holds nvngx_dlss.dll and nvngx_dlssg.dll: the DLSS and DLSS frame generation models jaxe looks for in
+# JAXE_DLSS_PATH (crates/jaxe-gpu/src/dlss.rs:683-690, dlssfg.rs:404; NGX itself is the driver's _nvngx.dll, dlss.rs:41, 528-570). jaxe does not use Streamline's own interposer. NVIDIA cards only (presets below).
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+]
+
+# Its launcher's choices (release/jaxe.ps1:316-483 Get-Launch) and in-game F10 settings (crates/jaxe-game/src/settings.rs:240-400), each as its variables
+preset_1080p = ["JAXE_RESOLUTION=1920x1080"]   # the High end profile's own size (release/jaxe.ps1:330, 341: FSR Quality there too; its card says 1080p, :5885)
+preset_ultra = ["JAXE_UPSCALER_SCALE=0.77"]   # :328-331, 345, 5887 (Ultra: 1440p, FSR Ultra Quality 0.77; its ultra world detail is settings.ini's, :175-181)
+preset_low_end = ["--console=series-s", "JAXE_RESOLUTION=1920x1080", "JAXE_UPSCALER_SCALE=0.5", "JAXE_TEXTURE_DETAIL=1"]   # :155-160, 327-341, 5886 (Low end: Series S, 1080p, FSR Performance, textures one level down; the rest is settings.ini's)
+preset_series_s = ["--console=series-s"]   # :465 (main.rs:116-118)
+preset_8gb = ["JAXE_STREAM_AUTO=1", "JAXE_STREAM_FLOOR_MB=3600", "JAXE_LOAD_RESET=0"]   # :437, 478: what it sets under 10-12 GB of video memory (Series X floor; 2000 on Series S)
+preset_fsr_fg = ["JAXE_FRAME_GENERATION=2x", "JAXE_FRAME_GENERATOR=fsr", "JAXE_EVEN_PACING=1"]   # :375-376, 430 (FSR 4 frame generation on RX 9000)
+preset_fsr31_fg = ["JAXE_FRAME_GENERATION=2x", "JAXE_FRAME_GENERATOR=fsr", "JAXE_FSR_FG_VERSION=3.1", "JAXE_EVEN_PACING=1"]   # :377-379 (what it picks below RX 9000: FSR 3.1's)
+preset_dlss = ["JAXE_UPSCALER=dlss"]   # settings.rs:268-277 (NVIDIA cards; models from the streamline setup step)
+preset_dlss_fg = ["JAXE_UPSCALER=dlss", "JAXE_FRAME_GENERATION=2x", "JAXE_FRAME_GENERATOR=dlss", "JAXE_EVEN_PACING=1"]   # settings.rs:349-368 (NVIDIA RTX 40 and 50)
+preset_no_upscaler = ["JAXE_UPSCALER=off"]   # release/jaxe.ps1:356; dlss.rs:56-59 (the title's own, unhooked)
+preset_antilag2 = ["JAXE_ANTILAG2=1"]   # :420 (Anti-Lag 2; on in its auto-detect, :194, 211; off by default, :69)
+preset_rx6000 = ["JAXE_HEAP_FIRST_LANE=1", "JAXE_MESH_COUNTS=exact"]   # :421-425 (its AMD crash fix, on for RX 6000 by default: device removed seconds into the world)
+preset_crash_data = ["JAXE_D3D12_DRED=1"]   # :427 (about 13% of the frame rate, measured elsewhere)
+preset_30fps = ["JAXE_FRAME_RATE=30"]   # settings.rs:254-266 (0, 30, 40 or 60)
+preset_40fps = ["JAXE_FRAME_RATE=40"]   # :207 (what it caps under 12 processor threads, for even pacing)
+preset_uncapped = ["JAXE_FRAME_RATE=0"]   # :349
+preset_complete_compile = ["JAXE_PIPELINE_SMOOTH="]   # :431 (Compile Complete: a new pipeline stops the frame until made)
+preset_overlay = ["JAXE_PERF_OVERLAY=1"]   # :428 (F3 panel from the start)
+preset_mnk = ["JAXE_CONTROLS=mnk", "JAXE_PROMPTS=keys"]   # :409, 412-417
+
+[env]   # release/jaxe.ps1:316-483 Get-Launch, High end with its defaults (:67-70), and Start-Game (:971-975)
+JAXE_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:201-212 (relative to cwd, the tree's root; build.rs:113 writes there)
+JAXE_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:329-347 (:974, bin\fsr in its release); i95: where the setup step puts AMD's DLLs; missing there = no FSR
+JAXE_DLSS_PATH = "%LOCALAPPDATA%\\i95\\streamline"   # dlss.rs:683-690 (:974, bin\dlss); i95: where the setup step puts NVIDIA's Streamline bin\x64 (nvngx_dlss.dll, nvngx_dlssg.dll)
+JAXE_RESOLUTION = "2560x1440"   # :354 (the author's measured 1440p, :6655; its profile's own is 1080p, preset_1080p)
+JAXE_UPSCALER = "fsr"   # :338, 355 (never xess here: Intel XeSS is left off)
+JAXE_UPSCALER_SCALE = "0.6667"   # :341-344, 355 (FSR Quality: 1440p renders at 960p)
+JAXE_FRAME_RATE = "60"   # :329, 349 (High end's cap)
+JAXE_DISPLAY_MODE = "borderless"   # :405 (Window = Borderless, :69)
+JAXE_BORDERLESS = "1"   # :408
+JAXE_CONTROLS = "auto"   # :409 (Controls = Auto, :70)
+JAXE_PIPELINE_SMOOTH = "1"   # :431 (Compile = Smooth, :69: new pipelines made beside the frame, not in its way)
+JAXE_SHADER_OPT = "200959"   # :432-434 (its faster shader options, with the heap feed below "about +17 % fps on an RX 9070 XT"); crates/jaxe-shader/src/emit/mod.rs:181-203
+JAXE_FEED_DIRECT = "1"   # :434; crates/jaxe-gpu/src/heapfeed.rs:1786
+# Third-party DLLs off (OptiScaler has no official source; i95 uses no bundled binary): its launcher sets none of these by default (Mods = On, :70, is its own mods\ folder)
+JAXE_NO_MODS = "1"   # apps/jaxe/src/mods.rs:7, 91-92 (else every .dll and .asi in <exe>\mods, <exe>\..\mods and %LOCALAPPDATA%\jaxe\mods is loaded at start, main.rs:227-228)
+JAXE_MFG_UNLOCKER = "0"   # mods.rs:41-48, 68-72 (MFG Unlocker, someone else's winmm.dll; only with 1)
+JAXE_XESS_FG_UNCAPPED = "0"   # crates/jaxe-gpu/src/xefg.rs:324-326 (only for OptiScaler's XeFG; only with 1)
 === justcity 448a2a8c4d30c0520d79aebd9e34be2e2d3b2740
 # i95 launcher spec for vendor/justcity: JustNowaa's JustCity, a modified Darner (TrustNo1's VIctory fork for NVIDIA RTX), tuned and measured on an RTX 4050 Laptop 6 GB.
 # Build is README.md:124; run is `darner play` (apps/darner/src/play.rs:1-4: what a double click does, "what scripts\play-nvidia.ps1 does, built in") with the title named, which skips its launcher window
@@ -1499,6 +1599,7 @@ VICTORY_BARRIER_TEX = "1"
 name = "justcity"
 fork = "VIctory"   # via Darner (README.md:7-11; CREDITS.md:3), which "began as a fork of VIctory" (docs/README-nvidia.md:4-5) from codec-d/cool_fox and VIctory-7900XTX (:171-176)
 gpu = "NVIDIA RTX 4050 Laptop 6 GB"   # its one measured card (README.md:29, 103, 109; RTX 20 or later, README.md:37-38; the picker's filter)
+rank = 40   # i95 rank: score 60.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "JustCity 448a2a8 (GPL-3.0-or-later): a modified Darner (a VIctory fork for RTX cards with DLSS, DLSS or FSR frame generation and an F1 settings menu), on an RTX 4050 Laptop 6 GB + i5-13500H + 32 GB in the open world, Fast profile, medium textures, frame generation off: 18-27 fps with a 1280x720 scene and DLSS Quality, 20-35 with a 960x540 scene and DLSS Performance (busy city to quiet places); about 1.7x that shown with frame generation 2x; its other cards' figures are estimates (author); not yet run here"
 upstream = "https://github.com/JustNowaa/JustCity"
 updated = "2026-12-07 12:18"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1539,7 +1640,7 @@ DARNER_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # play.rs:803-810; i
 name = "ka1qux"
 fork = "VIctory"
 gpu = "AMD"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 18   # i95 rank: score 62.1 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 28   # i95 rank: score 62.1 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "BRVIctory-ka1qux 05e4d50 (GPL-3.0): 10.5 fps on Series X with its patches on (no run length on this base; 4 to 4.7 fps over 25 min on the earlier one), RX 7800 XT; not yet run here"
 upstream = "https://github.com/ka1qux/BRVIctory-ka1qux"
 updated = "2026-11-26 10:17"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1603,7 +1704,7 @@ menu = "Esc"
 name = "kitty6"
 fork = "VIctory-7900XTX"
 gpu = "NVIDIA"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 15   # i95 rank: score 62.5 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 24   # i95 rank: score 62.5 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "Kitty6 a3d1818 (GPL-3.0): 23-25 fps in the opening cutscenes, 16-19 in the busiest open world, 26-30 (the 30 fps cap) in light scenes, RTX 4070; about 44 shown with DLSS 2x frame generation on an RTX 4070, ~5 min runs; not on the tracker; not yet run here"
 upstream = "https://github.com/kitty-core/Kitty6"
 updated = "2026-11-28 23:00"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1672,7 +1773,7 @@ menu = "Esc"
 name = "kport"
 fork = "VIctory"
 gpu = "NVIDIA RTX 5070 Ti"   # its test card (README.md "Measured performance"; the picker's filter)
-rank = 16   # i95 rank: score 62.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 25   # i95 rank: score 62.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "KPort d3e6fe0 (GPL-3.0): a VIctory-based runtime for NVIDIA, on an RTX 5070 Ti + Core Ultra 7 265K: 22.3 fps over a 70 s prison walk at native 1080p (its preview profile), 27-29.5 fps at 720p in unreleased builds; story checkpoints reload, faces and water still wrong (author); not yet run here"
 upstream = "https://github.com/k66773/kport"
 updated = "2026-11-29 17:19"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1763,6 +1864,7 @@ VICTORY_DATA_DIR = "%LOCALAPPDATA%\\KPort\\userdata"   # KPort.ps1:5, 55
 name = "larp"
 fork = "larp"   # README.md:7-9 (LarpCity: a modified VIctory from CNF's larp 1c2a608); README.md:165-169 credits CNF, VIctory, Darner and XCL
 gpu = "NVIDIA"   # README.md:96 (the stable channel is Windows NVIDIA; AMD builds are a pre-release channel)
+rank = 38   # i95 rank: score 60.9 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "LarpCity cf400d3 (GPL-3.0-or-later): a modified VIctory grown from CNF's original larp, for NVIDIA cards, with DLSS or FSR upscaling, DLSS or FSR frame generation, Reflex, an F9 overlay and an F10 settings menu; v1.1.9 on an RTX 3070 Ti: median 20.9 -> 23.4 fps (+12%), p95 frame time 60.3 -> 48.0 ms, longest spike 714.5 -> 420.6 ms, settings not stated (README.md:107; author); not yet run here"
 upstream = "https://github.com/larpcity/larp"
 updated = "2026-12-09 17:57"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1821,6 +1923,7 @@ LARP_DLSS_PATH = "%LOCALAPPDATA%\\i95\\dlss"   # dlss.rs:831-837; i95: where the
 name = "larpamd"
 fork = "larp"   # README.md:78-80 (larp, gamingwithhomie/larp, VIctory, Darner, MrEikka/jaxe); GitHub fork of larpcity/larp
 gpu = "AMD"   # README.md:3 (RX 6000/7000/9000; RX 5000, Vega and GTX 10 are not supported, README.md:50-56)
+rank = 54   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "larp-amd 6b5c936 (GPL-3.0-or-later): larp tuned for AMD Radeon RX 6000-9000 cards, with FSR upscaling and FSR or XeSS frame generation and Anti-Lag 2; 12 GB+ cards run Series X, 8-10 GB Series S with textures one level down (README.md:22-25); tested on an RX 7800 XT with ray tracing on, no frame rate reported (CHANGELOG.md:109, 127; author); not yet run here"
 upstream = "https://github.com/iceboerg00/larp-amd"
 updated = "2026-12-08 04:21"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -1872,6 +1975,7 @@ LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:334-348; i95: where
 name = "larparc"
 fork = "larp"   # README.md:1-5 (gamingwithhomie/larp); docs/INTEL-ARC-B580.md:96-100 credits iceboerg00/larp-amd (XeSS-FG), Darner and DelusionFix
 gpu = "Intel Arc B580 12 GB"   # its one test card (README.md:1-5; docs/INTEL-ARC-B580.md:90, driver 32.0.101.9175; the picker's filter)
+rank = 29   # i95 rank: score 62.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "CNF Larp Arc B580 86a539c (GPL-3.0-or-later): larp with Intel Arc fixes; Arc B580 12 GB, i5-13400F, 32 GB, ReBAR on: about 7 fps inside the strip club with full hardware ray tracing (GPU-bound), about 10-15+ fps outdoors and in general play by resolution and XeSS mode, no 0x887A0006/0x887A0020 device losses and no panics (README.md:19; docs/INTEL-ARC-B580.md:83-92; author); not yet run here"
 upstream = "https://git.gtahub.st/maximaster3557/cnf-larp-arc-b580"
 updated = "2026-12-07 14:18"   # the pinned upstream commit's date (git.gtahub.st API, local time)
@@ -1925,6 +2029,7 @@ LARP_PIPELINE_WAIT_MS = "8"   # docs/INTEL-ARC-B580.md:63 (8 in its release's .b
 name = "larpgtx"
 fork = "larp"   # README.md:1-5 ("larp (Community Enhanced Fork)", a modified VIctory); README.md:127-131 credits VIctory, Darner and XCL
 gpu = "NVIDIA GTX 1080 Ti 11 GB"   # its one test card (GTX_EDITION.md:3, 39; its release notes; the picker's filter)
+rank = 32   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "larp-gtx-edition e25d398 (GPL-3.0-or-later): a larp fork for GPUs without ray tracing or mesh shaders (no-rt shader fallbacks, mesh-shader emulation), on a GTX 1080 Ti 11 GB at 720p output: 20-44 fps indoors and 12-22 fps in the open world at FSR ultra performance (432x240), 16-30 and about 15-20 at FSR quality; about 29 fps (57 shown) in cutscenes with FSR frame generation on Series S (author); not yet run here"
 upstream = "https://git.gtahub.st/spoffer/larp-gtx-edition"
 updated = "2026-12-09 05:03"   # the pinned upstream commit's date (git.gtahub.st API, local time)
@@ -1982,7 +2087,7 @@ LARP_PRELOAD_THREADS = "high"   # 3-Play-SeriesS-KBM.bat:44
 name = "linkoarts"
 fork = "VIctory"
 gpu = "NVIDIA RTX 4060 8 GB"   # its test card (README.md:6; the picker's filter)
-rank = 22   # i95 rank: score 61.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 35   # i95 rank: score 61.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "LinkoArts build 4a87a6e (GPL-3.0): VIctory-NVIDIA tuned for 8 GB NVIDIA cards, on an RTX 4060 8 GB + Ryzen 5 7500F at Series S with DLSS Balanced (builds 0.10-0.11): 23.7-24.9 fps at the dock (11 in its first build), 16.5-17.8 in heavy views, 21.6 real / 43 shown with frame generation; the card is 99% busy (author); not yet run here"
 upstream = "https://github.com/linkoovosh/LinkoArts-build"
 updated = "2026-11-29 23:58"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2078,6 +2183,7 @@ VICTORY_KEYS = "12:Enter,15:Enter,18:Enter,21:Enter,24:Enter,27:Enter,30:Enter" 
 name = "longroad"
 fork = "VIctory"   # via foxhound and VIctory-NVIDIA (NOTICE.md:7-16)
 gpu = "NVIDIA RTX 5080"   # its test card (README.md:19; play-longroad.ps1:245; the picker's filter)
+rank = 3   # i95 rank: score 68.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "longroad f1b255c (GPL-3.0-or-later): a VIctory / foxhound / VIctory-NVIDIA based layer with hardware ray tracing, DLSS and DLSS or FSR 3 frame generation, on an RTX 5080 16 GB + Ryzen 9 5950X + 48 GB at Series X, 4K output with DLSS Quality and ray tracing on, standing: 26.2 fps (1% low 10.3); 21.1-21.5 at the prison yard; frame time level over 35 min standing; an RX 9070 XT tester got 18.9 fps with ray tracing off (author); not yet run here"
 upstream = "https://github.com/Lesloo/longroad"
 updated = "2026-12-05 06:33"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2203,6 +2309,7 @@ LONGROAD_AMBIENT = "0"
 name = "lowend"
 fork = "VIctory"   # via VI-BR-PORT (README.md:5-6, 100-101: "VI-BR-PORT (the base), VIctory and its contributors")
 gpu = "AMD RX 7600 8 GB"   # its one measured card (README.md:15; the picker's filter)
+rank = 31   # i95 rank: score 61.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-low-end 6fa8ab7 (GPL-3.0): a VI-BR-PORT based VIctory for 4C/8T CPUs and 8 GB cards, on an RX 7600 8 GB + i7-4790 + 32 GB, Windows 10, 1280x720 upscaled to 1080p with FSR frame generation: about 9 fps rendered in the open world (17-19 shown), 12.2 average over one 22-minute session (10.7 in its first 8 minutes); playable-ish, not smooth; the card stopped responding twice in about two hours, ray tracing off, about 22 GB RAM used (author); not yet run here"
 upstream = "https://github.com/caiocpl/victory-low-end"
 updated = "2026-12-03 10:27"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2319,7 +2426,7 @@ VICTORY_AMBIENT_AIR = "0.5"
 name = "mandy"
 fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:32-33; scripts/play-d3d12.ps1:1)
 gpu = "NVIDIA RTX 4060 Ti 16 GB"   # the maintainer's measured card (README.md:54; the picker's filter)
-rank = 4   # i95 rank: score 65.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 9   # i95 rank: score 65.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Mandy 94a6e8c (GPL-3.0-or-later): Leonida continued, a VIctory-NVIDIA based D3D12 runtime, on an RTX 4060 Ti 16 GB + Ryzen 5 7600X + 32 GB at Series X with a 2560x1440 output and the title's own dynamic resolution (1080-1440 lines): 16-18 fps rendered standing (57-60 ms median frames), about 15 held at 1440 lines; an RX 6800 14-16 walking downtown, about 13 driving (maintainer); 21.7 fps median on an RTX 4070 Laptop and 29.2 on an RTX 3090 in its defaults' release A/B; the opening and first missions play, one run 1 h 36 min into the second chapter, NVIDIA device losses 3-28 min in (testers); not yet run here"
 upstream = "https://clearfieldswimming.com/leonida/mandy"
 updated = "2026-12-09 18:11"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2457,7 +2564,7 @@ LEONIDA_ANTILAG2 = "1"   # :116-119 (AMD; one log line elsewhere)
 name = "mandybeta"
 fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:32-33; scripts/play-d3d12.ps1:1)
 gpu = "NVIDIA RTX 4060 Ti 16 GB"   # the measured card of the README it carries (README.md:56)
-rank = 20   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 33   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Callimann8's copy of Mandy's beta branch, 175d933 (GPL-3.0-or-later), Mandy's December 4 beta (#3400-#3465 under test, BETA.md) with #3478 put back: its README is Mandy's of then, 16-18 fps rendered at Series X 2560x1440 output with dynamic resolution on an RTX 4060 Ti 16 GB and 14-16 walking on an RX 6800 (Mandy's maintainer, README.md:56-58); no measurement of the beta's own; story and session length not measured (README.md:61); not yet run here"
 upstream = "https://clearfieldswimming.com/Callimann8/mandy-fork"
 branch = "beta"
@@ -2564,7 +2671,7 @@ LEONIDA_HDR = "1"   # beta-defaults.txt:15 (only with Windows HDR on)
 name = "mavis9070xt"
 fork = "VIctory-7900XTX"
 gpu = "AMD"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 7   # i95 rank: score 64.9 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 13   # i95 rank: score 64.9 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "mavis-9070xt 3904d23 (GPL-3.0): an 18.9 fps median over a 27-minute session, Series X at 1440p, ray tracing off, RX 9070 XT 16 GB with 32 GB RAM; not yet run here"
 upstream = "https://github.com/mavis140/mavis-9070xt"
 updated = "2026-11-26 14:29"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2644,7 +2751,7 @@ menu = "Esc"
 name = "megafork"
 fork = "VIctory-7900XTX"
 gpu = "NVIDIA RTX 5070 12 GB"   # its test card (README.md:203-205; the picker's filter)
-rank = 5   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 10   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-nvidia-megafork 79f36b3 (GPL-3.0): trustno1-coder's VIctory-NVIDIA plus fxceless's pipeline job recovery and the Windows 10 Agility SDK, on an RTX 5070 12 GB + Ryzen 7 9800X3D at Series S, 540p upscaled to 1080p: about 20-22 fps in the prologue indoors, 24-31 in lighter places, no device losses in the measured runs; 19.3 fps on a re-run, 14.9 on an RTX 5060 Ti in a PCIe 4.0 x4 slot; Series X about 6-7 fps (author); not yet run here"
 upstream = "https://github.com/rorodev6/victory-nvidia-megafork"
 updated = "2026-11-26 21:49"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2714,7 +2821,7 @@ VICTORY_COMPOSE = "1"   # :60
 name = "mergedamd"
 fork = "VIctory-7900XTX"
 gpu = "AMD RX 9070 XT"   # the card it is tuned for (README.md:9, 33, 97; the picker's filter)
-rank = 1   # i95 rank: score 70.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 2   # i95 rank: score 70.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-merged-amd 2e7ff0e (GPL-3.0): a VIctory-7900XTX based fork for AMD with Belobug's RX 9070 XT fixes, ray tracing on RDNA4 and a SteamVR mod, on an RX 9070 XT 16 GB + Ryzen 7 9850X3D, 32 GB, at Series X 4K with the world at 1080p, no frame generation: 23.0 fps median over a 7-minute run, 26 in the first playable scene, 13-17 in the second mission's town, 14-15 with ray tracing on, no device loss; 32 GB of RAM needed (author); not yet run here"
 upstream = "https://github.com/maxawer/victory-merged-amd"
 updated = "2026-11-28 23:33"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2785,6 +2892,7 @@ VICTORY_PORT_CONSTANTS_ORDER = "0"   # :58
 name = "minixs"
 fork = "larp"   # README.md:3 ("built on larpcity/larp (formerly gamingwithhomie/larp)"); README.md:95-109 and NOTICE credit larp's PRs, Boxon, larp-amd, DropItLikeItsHot, wizardslop and others
 gpu = "Any 8-16 GB"   # README.md:3 ("across 8 GB-16 GB GPUs"), NVIDIA and AMD (the repository's description); no test card named (the picker's filter)
+rank = 55   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "MiniXS 8a58d63 (GPL-3.0-or-later): Androtim's larp-based runtime (formerly MiniVI) tuned for the lowest RAM and VRAM and steadier 1% lows on 8-16 GB NVIDIA and AMD cards, its replacement shaders built into the exe, DLSS or FSR upscaling and frame generation; no frame rate or test card reported (author); not yet run here"
 upstream = "https://github.com/Androtim/MiniXS"
 updated = "2026-12-09 07:25"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2838,7 +2946,7 @@ LARP_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # play.rs:305-331; i95
 name = "neo"
 fork = "VIctory"
 gpu = "NVIDIA RTX 3090 Ti"   # its test card (README.md:19; the picker's filter)
-rank = 10   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 18   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-Neo 0b28e19 (GPL-3.0): a VIctory build via foxhound and VIctory-NVIDIA, on an RTX 3090 Ti + Ryzen 9 9950X3D at Series S 1080p: 39 fps in the prologue cell (25 ms median frames), 27-31 in the first house from a shared save, 36 rendered / 73 shown with DLSS Quality + FSR 3 frame generation; runs of 3-5 min, long sessions not measured (author); not yet run here"
 upstream = "https://github.com/KyleS98/VIctory-Neo"
 updated = "2026-11-30 13:34"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2877,7 +2985,7 @@ VICTORY_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # i95: where the se
 name = "neutrino"
 fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:32-33; scripts/play-d3d12.ps1:1)
 gpu = "NVIDIA RTX 4060 Ti 16 GB"   # the measured card of the README it carries (README.md:56)
-rank = 21   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 34   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Project Neutrino 8f984b7 (GPL-3.0-or-later): Mandy main of December 4 (e1be896) renamed, with no code change and no measurement of its own; the README it carries is Mandy's: 16-18 fps rendered at Series X 2560x1440 output with dynamic resolution on an RTX 4060 Ti 16 GB, 14-16 walking on an RX 6800 (Mandy's maintainer, README.md:56-58); story and session length not measured (README.md:61); not yet run here"
 upstream = "https://clearfieldswimming.com/stefdev1/project-neutrino"
 updated = "2026-12-04 11:07"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -2982,7 +3090,7 @@ LEONIDA_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # play-nvidia.ps1:7
 name = "nv8gbgonza"
 fork = "VIctory"
 gpu = "NVIDIA RTX 3070 8 GB"   # its test card (README.md:4, 23; the picker's filter)
-rank = 8   # i95 rank: score 64.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 15   # i95 rank: score 64.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-NVIDIA-8GB 41eb02c (GPL-3.0): VIctory-NVIDIA with betterVIctory's lit interiors, clean reflections and 8 GB settings, on an RTX 3070 8 GB + Ryzen 7 9700X at Series S with DLSS and 2x FSR 3 frame generation: 15-17 fps rendered (median, up to 28), 30-34 shown, no crash in sessions of up to 25 minutes; about 19 at Series S without frame generation (author); not yet run here"
 upstream = "https://github.com/Gonzamen/VIctory-NVIDIA-8GB"
 updated = "2026-11-28 17:26"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3081,7 +3189,7 @@ VICTORY_NVIDIA_FLOAT = "0"   # :102
 name = "nvhybrid"
 fork = "VIctory"
 gpu = "NVIDIA RTX 5070 12 GB"   # the card it is tuned for (README.md:3, 85; the picker's filter)
-rank = 11   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 19   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-NVIDIA-Hybrid a6d4abe (GPL-3.0): a VIctory fork for 12 GB NVIDIA cards, on an RTX 5070 + Ryzen 7 7800X3D at Series S 1080p, render scale 0.5, uncapped: 30.5-33.3 fps in the open-world prologue (median 32.8), about 65 shown with Smooth Motion; 7.9 fps at Series X 1440p (author); not yet run here"
 upstream = "https://github.com/bebrik229/victory-nvidia-hybrid"
 updated = "2026-11-27 19:46"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3219,7 +3327,7 @@ VICTORY_TEXTURE_NO_WAIT = "1"
 name = "nvidiart"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 27   # i95 rank: score 60.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 42   # i95 rank: score 60.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-NVIDIA-RT 3c6961e (GPL-3.0): Kemerd's faster fork of VIctory-NVIDIA (ultrawide, Reflex, HDR10, DLSS, frame generation): 29.3-37.4 fps standing in the open world, RTX 5090 at 1440p with DLSS Quality and no frame generation; here without DLSS"
 upstream = "https://github.com/Kemerd/VIctory-NVIDIA-RT"
 updated = "2026-11-29 19:56"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3312,6 +3420,7 @@ menu = "Esc"
 name = "nvlite"
 fork = "larp"   # README.md:1, 7, 17 (CNF larp v1.1.0); CREDITS.md:5-8 (VIctory, VIctory-NVIDIA / Darner, XCL); its branch backup/victory-v1-main is the older VIctory-NVIDIA-Lite
 gpu = "NVIDIA RTX 5060 Laptop 8 GB"   # its test PC (release v2026.12.07.01 notes: RTX 5060 Laptop 8 GB / 16 GB RAM)
+rank = 11   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-NVIDIA-Lite df0772e (GPL-3.0-or-later): Dipuuu111's merge onto CNF's larp v1.1.0 for 8 GB NVIDIA cards and 16 GB PCs, with discrete-GPU selection, a Series S native upscaler fallback, a RAM-sized Series X stream budget and F10 clarity settings, on an RTX 5060 Laptop 8 GB + 16 GB: 37.0 fps median raw on Series S at native 1080p, upscaler and frame generation off (LARP_GUARD_HOT=30), 31.85 on Series X at native 1080p, 23.3 with RT Ultra (overnight benchmark, release notes); not yet run here"
 upstream = "https://github.com/Dipuuu111/VIctory-NVIDIA-Lite"
 updated = "2026-12-06 15:54"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3362,6 +3471,294 @@ preset_pipeline_wait = ["LARP_PIPELINE_WAIT_MS=4"]   # docs/environment-variable
 LARP_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:234-237 (relative to cwd, the tree's root; build.rs:124 writes there)
 LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:363-366; i95: where the setup step puts AMD's DLLs; missing there = no FSR
 LARP_DLSS_PATH = "%LOCALAPPDATA%\\i95\\dlss"   # dlss.rs:688-689; i95: where the setup step puts nvngx_dlss.dll; missing there = no DLSS
+=== razda4a e73bbe6956cc0f48d299ee7e671cf4b802554a66
+# i95 launcher spec for vendor/razda4a: crossducking's RAZDA4A ENGINE (formerly RAZDA4A XEN) Engine R P01, its Wave 15 VIctory fork in victory\ (victory/README.md:1-12; README.md:5-7, 95), measured on an RX 9060 XT.
+# Build is Build-P01.ps1:34 (README.md:62-66): the diag profile with diagnostics, the executable P01 ships and was measured with (README.md:75), from victory\: --manifest-path, with build_env for its
+# rust-toolchain.toml (1.98.1), which cargo does not read from the tree's root (victory\.cargo\config.toml holds only the xtask alias). Env and run are its launcher's P01 profile
+# (victory/tools/launcher/Services/P01.cs:9-125: "the 104 measured switches", README.md:47) and its start (ProcessRunner.cs:27-49: `run --console series-s <exe> --execute` from the exe's folder).
+# Its committed vendor DLLs (D3D12\D3D12Core.dll: Microsoft's Agility SDK; fidelityfx\: AMD FidelityFX) are never used: the prebuild step deletes every .dll and .exe of the tree.
+# Nothing in the runtime names those folders (Build-P01.ps1:22-46 and the release zip copy them; README.md:12): FidelityFX comes from VICTORY_FIDELITYFX_DIR (crates/victory-core/src/config.rs:99),
+# set below to AMD's copy, and the Agility SDK from target\diag\D3D12 beside victory.exe (apps/victory/src/agility.rs:29-36), where its own `cargo xtask agility` puts Microsoft's.
+# Its committed AMD DLLs are byte-identical to AMD's v2.4.0 signedbin (same git blob ids; SHA256SUMS.txt); its D3D12Core.dll was not compared.
+# Not done: its WPF launcher (victory/tools/launcher, .NET 8) and Start-P01.cmd (downloads its prebuilt P01.1 release, README.md:11); the profile's per-copy folders (P01.cs:13-19: data, physical,
+# logs\pacing.csv, logs\route-gate.csv, logs\last_run.log): saves and physical backing keep their defaults (%LOCALAPPDATA%\victory\data and \physical, config.rs:94, 141-148;
+# crates/victory-hle/src/modules/xmem.rs:834-847); the legacy Wave 14 BAT files (README.md:7: historical; presets below only borrow their switches).
+name = "razda4a"
+fork = "VIctory"   # via RAZDA4A XEN Wave 15 (victory/README.md:7-8; README.md:95: "Built on Victory and contributions to RAZDA4A XEN")
+gpu = "AMD RX 9060 XT 16 GB"   # its test rig 2 (README.md:15; benchmarks/hw06-game.md:3; the picker's filter)
+about = "RAZDA4A ENGINE e73bbe6 (GPL-3.0-or-later): Engine R P01, the renamed RAZDA4A XEN (Wave 15, a VIctory fork), on an RX 9060 XT 16 GB + Ryzen 5 5600 + 16 GB, Windows 10, at Series S with frame generation off and its P01 profile: 15.79 fps native over a 155-second manual walk (18.84 in its first 100 s; p99 171.8 ms, 28 frames over 150 ms), ended normally; steady 30 native fps while driving is its goal, not reached (author); not yet run here"
+upstream = "https://github.com/crossducking/RAZDA4A-ENGINE"
+updated = "2026-12-07 17:30"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 103   # GitHub stars when last checked
+# Every committed .dll and .exe goes (outside target\ and .git\): D3D12\D3D12Core.dll and fidelityfx\*.dll (SHA256SUMS.txt:5-8).
+prebuild = [
+  "powershell -NoProfile -Command \"Get-ChildItem -Recurse -File -Force -Include *.dll,*.exe | Where-Object { $_.FullName -notmatch '\\\\(target|\\.git)\\\\' } | Remove-Item -Force\"",
+]
+build = ["cargo", "build", "--manifest-path", "victory/Cargo.toml", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # Build-P01.ps1:20, 34 (README.md:66); needs the VS C++ Build Tools (README.md:53)
+build_env = ["RUSTUP_TOOLCHAIN=1.98.1"]   # victory/rust-toolchain.toml
+exe = "victory/target/diag/victory.exe"   # Build-P01.ps1:36 (copied out as RAZDA4A_XEN.exe, :42)
+cwd = "victory/target/diag"   # ProcessRunner.cs:32 (WorkingDirectory: the runtime's own folder)
+run = ["run", "--console", "series-s", "{game_exe}", "--execute"]   # ProcessRunner.cs:31 (Series S, README.md:47)
+prewarm = ["warm", "--jobs", "{jobs}"]   # README.md:23-28 (P01.1's second stage, every recorded pipeline; its first, `shaders --jobs <n> <game folder>`, ShaderWarmup.cs:26, is left to the run); apps/victory/src/main.rs:132-145 Warm
+watch = ["victory/apps", "victory/crates", "victory/xtask", "victory/Cargo.toml", "victory/Cargo.lock"]   # victory/Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # P01.cs:12; config.rs:98
+cache_env = "VICTORY_CACHE_DIR"   # P01.cs:13; config.rs:91
+agility = false   # apps/victory/src/agility.rs:16-20: D3D12SDKVersion 620, exported only when target\diag\D3D12\D3D12Core.dll is there at build time (apps/victory/build.rs:10-30; i95 ships 1.614.1): the setup step below is its own `cargo xtask agility`
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org, SHA-512 checked, into victory\target\{debug,release,diag}\D3D12 and build.rs touched for the next build (victory/xtask/src/agility.rs:1-12, 23-67;
+#   Build-P01.ps1:31-33 copies its committed D3D12Core.dll there instead; the first build, before this step, runs on Windows' own D3D12: Windows 10's stops at shader model 6.5, agility.rs:3-8).
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for the PC FSR upscaler and FSR 3.1.6 frame generation (crates/victory-hle/src/modules/fidelityfx.rs:1-3, 33;
+#   crates/victory-gpu/src/framegen.rs:1-3; the release zip's fidelityfx\ folder, P01.cs:16; not shipped: AMD licence).
+setup = [
+  "agility: cd victory && cargo xtask agility [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# P01 changes one thing at a time (STATUS.md:9-14); the legacy launch script's switches ("RAZDA4A XEN.bat":23-24, 84-92, 168-192; docs/en/running.md:15-17)
+preset_no_prefetch = ["VICTORY_DIRECT_PREFETCH=0"]   # STATUS.md:12 (the A run of its A/P comparison; README.md:47: off outside the launcher)
+preset_r01 = ["VICTORY_DIRECT_PREFETCH=", "VICTORY_DIRECT_BURST="]   # README.md:40 (R01, without prefetch: 12.02 fps over the same window)
+preset_fg = ["VICTORY_FIDELITYFX_FRAMEGEN=1", "VICTORY_FRAMEGEN_AHEAD=0", "VICTORY_SUBMIT_FRAMES=1"]   # --fg ("RAZDA4A XEN.bat":84-92; presets/2_Main_FrameGen_2x_Smooth.bat: FSR 3.1.6 HUD-less 2x; P01's own score leaves it out, PROJECT.md:5-7)
+preset_safe = ["VICTORY_ALLOW_TEARING=0", "VICTORY_VSYNC=1", "VICTORY_SUBMIT_FRAMES=1", "VICTORY_THIN_THREADS=4", "VICTORY_STAGING_BAR=0", "VICTORY_SEGMENT_TIGHT=85", "VICTORY_TEXTURE_KEEP_PERCENT=54", "VICTORY_TEXTURE_ROOM_PERCENT=74", "VICTORY_TEXTURE_STAGE_MB=64", "VICTORY_STAGING_MAX_MB=96", "VICTORY_STAGING_IDLE_MS=1000", "VICTORY_WINDOW_BUDGET_MB=96", "VICTORY_WINDOW_IDLE_MS=2000", "VICTORY_SEND_SPARE_MB=24", "VICTORY_SCRATCH_SPARE_MB=32", "VICTORY_READ_KEEP_MB=16", "VICTORY_CARD_BUFFERS_MIN_KB=128", "VICTORY_CARD_BUFFERS_MB=768", "VICTORY_CARD_ROOM_FOR_TARGETS_MB=1536", "VICTORY_LIST_IDLE_MOST=128", "VICTORY_LIST_IDLE_TRIM_S=30", "VICTORY_LATE_WAIT_LISTS=128", "VICTORY_SNAPSHOT_POOL=24"]   # --safe, 8-12 GB VRAM ("RAZDA4A XEN.bat":168-192; README.md:13; docs/en/performance.md: 12.7 fps on an RX 7600 8 GB, Wave 14)
+preset_intro = ["VICTORY_SKIP_INTRO="]   # P01.cs:95 skips the intro; this plays it
+preset_panel = ["VICTORY_PANEL=1"]   # P01.cs:67 (off); F3 frame statistics (README.md:13)
+
+[env]   # P01.cs:20-124, the P01 launch profile (paths: P01.cs:12-19, see above)
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # P01.cs:16 (<root>\fidelityfx); i95: where the setup step puts AMD's DLLs
+VICTORY_LOG = "warn,phase2_prof=info,victory_gpu::host=info,victory_gpu::pipeline=info,victory_hle::modules::xmem=info,victory_hle::modules::dstorage=info,victory_hle::modules::kernel=info,victory_gpu::descriptor::host=info,victory_gpu::draw=info,victory_gpu::timeline=info,victory_gpu::texture=info,victory_gpu::list::thin=info,victory_gpu::queue::behind=info,victory_gpu::watch=info,victory_gpu::port_cbv=info,victory_gpu::host::send=debug"   # :20
+VICTORY_ALLOW_TEARING = "1"   # :21-124
+VICTORY_AMBIENT = "0.75"
+VICTORY_AMBIENT_AIR = "1.5"
+VICTORY_AMBIENT_REFLECT = "1.0"
+VICTORY_ASK_ONCE = "1"
+VICTORY_BURY_LAG = "4"
+VICTORY_CARD_AWAKE = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_CARD_STEPS = "2"
+VICTORY_CLOSED_PLAN = "1"
+VICTORY_COMPUTE_LATE_WAIT_MS = "400"
+VICTORY_COMPUTE_WAIT_MS = "5000"
+VICTORY_DIRECT_BURST = "0"   # :33-34 (README.md:47-49: direct prefetch on, P01's change)
+VICTORY_DIRECT_PREFETCH = "1"
+VICTORY_DSTORAGE_STAGING_MB = "0"
+VICTORY_FETCH_CHECK = "1"
+VICTORY_FIDELITYFX_FRAMEGEN = "0"   # :37 (frame generation off)
+VICTORY_FILE_CACHE = "1"
+VICTORY_FILE_PHYSICAL = "1"   # :39 (the XMem file backing, README.md:49)
+VICTORY_FRAME_INTERVAL_MS = "0"
+VICTORY_FRAMEGEN_AHEAD = "1"
+VICTORY_FRAMEGEN_EMA = "1"
+VICTORY_FRAMEGEN_HUDLESS = "1"
+VICTORY_FSR_PC = "1"
+VICTORY_HEAP_RECHECK = "0"
+VICTORY_HELPER_PRIORITY = "1"
+VICTORY_HOLES_ONCE = "30"
+VICTORY_INDIRECT_BATCH = "1"
+VICTORY_INDIRECT_WINDOW = "0"
+VICTORY_JOIN_BARRIERS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_JOIN_PARTS = "12"
+VICTORY_KBM_PC = "1"
+VICTORY_KEEP_FREED = "0"
+VICTORY_KEEP_SHOWN = "2"
+VICTORY_LAND_SKIP = "1"
+VICTORY_LAND_THREADS = "2"
+VICTORY_LANE_CORE = "0"
+VICTORY_LATE_WAIT_LISTS = "256"
+VICTORY_LIBRARY = "1"
+VICTORY_LIBRARY_SAVE_S = "60"
+VICTORY_LIBRARY_STORE_LATER = "1"
+VICTORY_LIST_IDLE_MOST = "512"
+VICTORY_LIST_IDLE_TRIM_S = "60"
+VICTORY_MAP_THREADS = "1"
+VICTORY_MEMORY_MAP = "0"
+VICTORY_PANEL = "0"
+VICTORY_PHASE2_PROFILE = "0"
+VICTORY_PIPELINE_BOOK = "1"
+VICTORY_PIPELINE_FIRST_CS_MS = "20"
+VICTORY_PIPELINE_FIRST_WAIT_MS = "12"
+VICTORY_PIPELINE_WAIT_MS = "200"
+VICTORY_PIPELINE_WORKERS = "2"
+VICTORY_PLACED_ORDER = "1"
+VICTORY_PORT_CBV = "1"   # :75 (part of the shader-cache key: prewarm runs with it too, README.md:23)
+VICTORY_PORT_CBV_PLACE = "0"
+VICTORY_PORT_CBV_SHADOW = "0"
+VICTORY_PORT_CONSTANTS = "1"
+VICTORY_PORT_DESCRIPTORS = "1"
+VICTORY_PORT_GUARD = "1"
+VICTORY_PORT_JOURNAL = "1"
+VICTORY_PROF_CHECKPOINT1 = "1"
+VICTORY_PROF_DUMP_CMP_TOP = "1"
+VICTORY_READ_KEEP_MB = "32"
+VICTORY_RELAY = "2"
+VICTORY_RELAY_COPY = "1"
+VICTORY_RESIDENCY = "1"
+VICTORY_SCALAR_SPLITS = "0"
+VICTORY_SCRATCH_SPARE_MB = "128"
+VICTORY_SCREEN_WAIT_MS = "500"
+VICTORY_SCREEN_WORKERS = "1"
+VICTORY_SEGMENT_TIGHT = "92"
+VICTORY_SEND_BAR = "0"
+VICTORY_SHOW_AFTER = "1"
+VICTORY_SKIP_INTRO = "1"
+VICTORY_SNAPSHOT_POOL = "32"
+VICTORY_STAGE3_DIRECT_CBV = "0"
+VICTORY_STAGE3_INPLACE_TABLES = "1"
+VICTORY_STAGE3_LAZY_SWEEP = "0"
+VICTORY_STAGE3_SPARSE_TABLES = "0"
+VICTORY_STAGE3_UMA_SECTIONS = "0"
+VICTORY_STAGE3_UNPIN_AFFINITY = "1"
+VICTORY_STAGING_BAR = "0"
+VICTORY_STAGING_IDLE_MS = "1500"
+VICTORY_SUBMIT_FRAMES = "2"
+VICTORY_SUBMIT_PROBE = "1"
+VICTORY_SWEEP_ASYNC = "1"
+VICTORY_TEXTURE_AWAY_MS = "3500"
+VICTORY_TEXTURE_LOOK_MS = "350"
+VICTORY_TEXTURE_NO_WAIT = "1"
+VICTORY_THIN = "1"
+VICTORY_THIN_THREADS = "5"
+VICTORY_TITLE_FPS = "60"
+VICTORY_UP_QUEUE = "1"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_VIEW_INLINE = "1"
+VICTORY_VSYNC = "0"
+VICTORY_WAIT_RESIDENT = "textures"
+VICTORY_WC_KEEP_STORES = "1"
+VICTORY_WC_NO_BACK = "1"
+VICTORY_WC_NO_BACK_MIN_KB = "256"
+VICTORY_WIDE_BACK = "1"
+VICTORY_WIDE_SPIN = "0"
+VICTORY_WINDOW_IDLE_MS = "2500"
+=== revictory dd307da3d8d33d38b29e1eb2dabd3cb9c9ac0967
+# i95 launcher spec for vendor/revictory: ReTerryDavis's ReVIctory, a VIctory fork (via fxceless/victory-fork, README.md:703-708) for AMD RDNA 3/4 first and NVIDIA RTX in progress, measured on an RX 9070 XT.
+# Build is README.md:96-100's release build (its launcher's standalone exe); env and run are scripts/play.ps1's defaults on AMD (:208-216, 239-362: -Fast, -Stream, -SoftPages, -GpuOpt, -PcQuality, HDR10 auto, cap 30)
+# with `victory run <exe> --execute` from the tree's root (:410, 504-505; victory.toml is read there). rust-toolchain.toml (1.98.1) sits at the root, so cargo reads it itself.
+# Its committed vendor DLLs (bin/fidelityfx-2.4.0: AMD FidelityFX; bin/streamline: NVIDIA Streamline and DLSS) are never used: the first prebuild step deletes every .dll and .exe of the tree.
+# apps/victory/build.rs:14-32, 41-47, 183-184 reads fixed paths ../../bin/fidelityfx-2.4.0 and ../../bin/streamline and packs those files into victory.exe (zlib, BLAKE3), and fails without them,
+# so the second prebuild step puts AMD's and NVIDIA's own copies there (the setup steps below fetch them into %LOCALAPPDATA%\i95), or empty stand-ins until setup has run (the first build comes before setup).
+# The packed copies are only written out by its no-argument launcher window (apps/victory/src/launcher.rs:305, 369-401, 417-447; main.rs:539-543), which i95 never starts: `run` loads
+# FidelityFX and Streamline from VICTORY_FIDELITYFX_DIR and VICTORY_STREAMLINE_DIR (crates/victory-core/src/config.rs:104-105; apps/victory/src/run.rs:115-136, 190), set below to i95's copies.
+# Its committed AMD DLLs are byte-identical to AMD's v2.4.0 signedbin (same git blob ids); the Streamline ones could not be compared without downloading them.
+# Not done: its launcher window (Tactical Slate, launcher.rs; GPU and VRAM-tier detection, pagefile helper, shader-pack downloader from its GitHub releases: prebuilt data, not fetched);
+# play.ps1's NVIDIA auto-detection (:222-236: preset_nvidia instead), its saved F1 cap (:246-251), its log file (-Log, :364-368) and its warm-before-play step (:420-500: prewarm below).
+name = "revictory"
+fork = "VIctory"   # via fxceless/victory-fork and community forks (README.md:703-708)
+gpu = "AMD RX 9070 XT"   # its primary test card (README.md:58; .github/assets/status-amd.svg; the picker's filter)
+about = "ReVIctory dd307da (GPL-3.0-or-later): a VIctory fork for AMD RDNA 3/4 (NVIDIA RTX in progress) with hardware DXR 1.1 ray tracing, FSR 4 / 3.1 and DLSS with frame generation, HDR10 and a mods loader, on an RX 9070 XT 16 GB + Ryzen 9 9950X3D + 64 GB at 5120x2160 with hardware ray tracing on, uncapped: about 45 fps (45.4 median, up to 73; 37.5 in the diag build), about 90 shown with FSR 4.1.2 Performance and 2x FSR frame generation, 61+ at 1080p; about 20 fps on an RTX 4070 SUPER 12 GB at Series X, diag build (author); not yet run here"
+upstream = "https://github.com/ReTerryDavis/ReVIctory"
+updated = "2026-12-09 01:23"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 1171   # GitHub stars when last checked
+# 1. Every committed .dll and .exe goes (outside target\ and .git\), the bundled bin\ ones included.
+# 2. build.rs needs bin\fidelityfx-2.4.0\{LICENSE.txt, amd_fidelityfx_{loader,upscaler,framegeneration}_dx12.dll} and bin\streamline\{sl.interposer, sl.common, sl.dlss, sl.dlss_g, sl.pcl, sl.reflex,
+#    nvngx_dlss, nvngx_dlssg}.dll (build.rs:14-32): copied from i95's output folder (%LOCALAPPDATA%\i95, or the folder location.txt names) where the setup steps put AMD's and NVIDIA's files;
+#    a file not fetched yet becomes an empty stand-in, so the build passes and the exe packs nothing usable from it.
+prebuild = [
+  "powershell -NoProfile -Command \"Get-ChildItem -Recurse -File -Force -Include *.dll,*.exe | Where-Object { $_.FullName -notmatch '\\\\(target|\\.git)\\\\' } | Remove-Item -Force\"",
+  "powershell -NoProfile -Command \"$p=Join-Path $env:LOCALAPPDATA 'i95'; $l=Join-Path $p 'location.txt'; if (Test-Path $l) { $t=(Get-Content $l -Raw).Trim(); if ($t) { $p=$t } }; $f=Join-Path $p 'fidelityfx'; $s=Join-Path $p 'streamline-2.14.1'; New-Item -ItemType Directory -Force 'bin\\fidelityfx-2.4.0','bin\\streamline' | Out-Null; if (Test-Path (Join-Path $f 'amd_fidelityfx_upscaler_dx12.dll')) { Copy-Item (Join-Path $f 'amd_fidelityfx_*_dx12.dll') 'bin\\fidelityfx-2.4.0' -Force; Copy-Item (Join-Path $f 'LICENSE-AMD-FidelityFX.md') 'bin\\fidelityfx-2.4.0\\LICENSE.txt' -Force }; if (Test-Path (Join-Path $s 'sl.interposer.dll')) { Copy-Item (Join-Path $s '*.dll') 'bin\\streamline' -Force }; foreach ($n in 'fidelityfx-2.4.0\\LICENSE.txt','fidelityfx-2.4.0\\amd_fidelityfx_loader_dx12.dll','fidelityfx-2.4.0\\amd_fidelityfx_upscaler_dx12.dll','fidelityfx-2.4.0\\amd_fidelityfx_framegeneration_dx12.dll','streamline\\sl.interposer.dll','streamline\\sl.common.dll','streamline\\sl.dlss.dll','streamline\\sl.dlss_g.dll','streamline\\sl.pcl.dll','streamline\\sl.reflex.dll','streamline\\nvngx_dlss.dll','streamline\\nvngx_dlssg.dll') { $o=Join-Path 'bin' $n; if (-not (Test-Path $o)) { New-Item -ItemType File $o | Out-Null; Write-Host ('i95: ' + $o + ' is an empty stand-in until the setup steps fetch it') } }\"",
+]
+build = ["cargo", "build", "--locked", "--release", "-p", "victory"]   # README.md:96-100 (Option A); needs the VS C++ Build Tools (README.md:69-70)
+exe = "target/release/victory.exe"   # README.md:102; play.ps1:379 (-Build release)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # README.md:121; Cargo.toml:84-90 (play.ps1's default build, :183)
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # play.ps1:410 (Push-Location to the tree's root: victory.toml is read there)
+run = ["run", "{game_exe}", "--execute"]   # play.ps1:504-505 (no --console unless -Console: Series X, apps/victory/src/main.rs:388-401)
+prewarm = ["warm", "--used", "--jobs", "{jobs}"]   # play.ps1:420-500's warm before play (`victory warm --used`, README.md:132-141); main.rs:352-367 Warm
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members (bin\ is rewritten by the prebuild steps, so it is not watched)
+game_env = "VICTORY_GAME_DIR"   # crates/victory-core/src/config.rs:103
+cache_env = "VICTORY_CACHE_DIR"   # config.rs:96 (saves: VICTORY_DATA_DIR, default %LOCALAPPDATA%\revictory\data, :99, 153)
+agility = false   # apps/victory/src/main.rs:53-81, 186-201: D3D12SDKVersion 621, asked for only when D3D12\D3D12Core.dll is beside victory.exe (another 1.6xx is asked for as its own version); i95 ships 1.614.1: the agility setup step puts 1.621.0
+
+# Microsoft.Direct3D.D3D12 1.621.0 from nuget.org into target\{release,diag}\D3D12, SHA-256 checked (the version and package its launcher fetches itself, apps/victory/src/launcher/agility.rs:26-27, 181-240; README.md:49-56, 105:
+#   Windows 10's own D3D12 stops at shader model 6.5; Windows 11 runs without it).
+# NVIDIA Streamline v2.14.1 from NVIDIA's GitHub into %LOCALAPPDATA%\i95\streamline-2.14.1: bin\x64's sl.*.dll and nvngx_*.dll, the version it bundles (README.md:441-444; build.rs:22-32), for DLSS and
+#   DLSS frame generation on NVIDIA (VICTORY_STREAMLINE_DIR; crates/victory-gpu/src/dlss.rs:789-808); its own folder, not the v2.14.16 one other runtimes share.
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR 4 / 3.1 and FSR frame generation (VICTORY_FIDELITYFX_DIR; victory.example.toml:9-14;
+#   crates/victory-gpu/src/framegen.rs:74-76 names this file of this release). Not shipped: AMD and NVIDIA licences.
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.621.0.zip'; Invoke-WebRequest -UseBasicParsing https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.621.0/microsoft.direct3d.d3d12.1.621.0.nupkg -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.621.0'; Expand-Archive -Force $t $x; $b=Join-Path $x 'build\\native\\bin\\x64'; if ((Get-FileHash (Join-Path $b 'D3D12Core.dll') -Algorithm SHA256).Hash -ne '156098a8827828f378fc62d1a148b44cd062429e7dec14f109540f7b5b2048df' -or (Get-FileHash (Join-Path $b 'd3d12SDKLayers.dll') -Algorithm SHA256).Hash -ne 'c88965578df1e99c12beb178c77aee0c0359c85f0f50e506cb08afe12ec10cdd') { Remove-Item -Recurse -Force $t,$x; exit 1 }; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $b 'D3D12Core.dll'),(Join-Path $b 'd3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline-2.14.1'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.1.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.1/streamline-sdk-v2.14.1.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.1'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' -and $_.FullName -notmatch '\\\\development\\\\' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# play.ps1's switches (:163-205; README.md:200-273) and its author's measured setup
+preset_measured = ["VICTORY_HW_RT=1", "VICTORY_RT_PRESET=", "VICTORY_FSR_4K=performance", "VICTORY_FSR_VERSION=4", "VICTORY_FSR_FRAMEGEN=1", "VICTORY_FRAME_INTERVAL_MS=0"]   # status-amd.svg, README.md:585-589: hardware RT, FSR 4.1.2 Performance + 2x FG, uncapped (its 5120x2160 output is its monitor's)
+preset_rt = ["VICTORY_HW_RT=1", "VICTORY_RT_PRESET="]   # -RayTracing (:258, 346; README.md:223, 585-593)
+preset_fsr4 = ["VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4"]   # -Fsr4K quality (:168-170, 277; falls back to FSR 3.1 where the card has no FSR 4)
+preset_fsr3 = ["VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=3"]   # -Fsr3 quality (:262-265)
+preset_fsr_fg = ["VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4", "VICTORY_FSR_FRAMEGEN=1"]   # -Fsr4K quality -FrameGen (:284-287; README.md:447-448)
+preset_nvidia = ["VICTORY_NVIDIA=1", "VICTORY_MESH_SPLIT=1", "VICTORY_PORT_CBV=0", "VICTORY_PORT_CONSTANTS=0", "VICTORY_SUBMIT_PREP=0", "VICTORY_RELAY_COPY=0", "VICTORY_TITLE_CBV_ALIGN=all", "VICTORY_TITLE_RING_PAGES=96", "VICTORY_CARD_BUFFERS_MIN_KB=64", "VICTORY_CARD_BUFFERS_MB=1536", "VICTORY_CARD_WINDOWS_MB=0", "VICTORY_RIPE_BLOCKS=0", "VICTORY_SYNC_FINE=1", "VICTORY_WC_NO_BACK=1", "VICTORY_WC_NO_BACK_MIN_KB=1024", "VICTORY_NONCOHERENT_NO_BACK=1", "VICTORY_LEAVE_OUT=02384a60fda6f2d0,731a39171b568298", "VICTORY_FRAMEGEN_VERSION=3"]   # -Nvidia (:348-360; auto on an NVIDIA card, :222-236)
+preset_dlss = ["VICTORY_NVIDIA=1", "VICTORY_MESH_SPLIT=1", "VICTORY_PORT_CBV=0", "VICTORY_PORT_CONSTANTS=0", "VICTORY_SUBMIT_PREP=0", "VICTORY_RELAY_COPY=0", "VICTORY_TITLE_CBV_ALIGN=all", "VICTORY_TITLE_RING_PAGES=96", "VICTORY_CARD_BUFFERS_MIN_KB=64", "VICTORY_CARD_BUFFERS_MB=1536", "VICTORY_CARD_WINDOWS_MB=0", "VICTORY_RIPE_BLOCKS=0", "VICTORY_SYNC_FINE=1", "VICTORY_WC_NO_BACK=1", "VICTORY_WC_NO_BACK_MIN_KB=1024", "VICTORY_NONCOHERENT_NO_BACK=1", "VICTORY_LEAVE_OUT=02384a60fda6f2d0,731a39171b568298", "VICTORY_FRAMEGEN_VERSION=3", "VICTORY_DLSS=1", "VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4"]   # -Dlss quality on NVIDIA (:266-270, 277; RTX 20+, README.md:61-63)
+preset_dlss_fg = ["VICTORY_NVIDIA=1", "VICTORY_MESH_SPLIT=1", "VICTORY_PORT_CBV=0", "VICTORY_PORT_CONSTANTS=0", "VICTORY_SUBMIT_PREP=0", "VICTORY_RELAY_COPY=0", "VICTORY_TITLE_CBV_ALIGN=all", "VICTORY_TITLE_RING_PAGES=96", "VICTORY_CARD_BUFFERS_MIN_KB=64", "VICTORY_CARD_BUFFERS_MB=1536", "VICTORY_CARD_WINDOWS_MB=0", "VICTORY_RIPE_BLOCKS=0", "VICTORY_SYNC_FINE=1", "VICTORY_WC_NO_BACK=1", "VICTORY_WC_NO_BACK_MIN_KB=1024", "VICTORY_NONCOHERENT_NO_BACK=1", "VICTORY_LEAVE_OUT=02384a60fda6f2d0,731a39171b568298", "VICTORY_FRAMEGEN_VERSION=3", "VICTORY_DLSS=1", "VICTORY_FSR_4K=quality", "VICTORY_FSR_VERSION=4", "VICTORY_DLSS_FRAMEGEN=1", "VICTORY_FSR_FRAMEGEN=0", "VICTORY_DLSS_FG_MULT=2"]   # -DlssFrameGen (:271-282; 2x on RTX 40+, README.md:461-465)
+preset_series_s = ["--console=series-s"]   # -Console series-s (:182, 504; README.md:218: output capped at 1920x1080; the launcher's default at 8 GB or less, README.md:59-60)
+preset_cap60 = ["VICTORY_FRAME_INTERVAL_MS=16.667"]   # README.md:237
+preset_uncapped = ["VICTORY_FRAME_INTERVAL_MS=0"]   # README.md:237
+preset_skip_intro = ["VICTORY_SKIP_BINK=intro"]   # -SkipIntro (:296; README.md:222)
+preset_no_hdr = ["VICTORY_HDR10="]   # -NoHdr (:290-295; README.md:220)
+preset_kbm = ["VICTORY_KBM_GTA=1"]   # README.md:258 (PC keyboard and mouse on the stand-in pad)
+preset_safe = ["VICTORY_UNDER_WIDE=0", "VICTORY_LAND_ECHO=0", "VICTORY_THIN=", "VICTORY_JOIN_PARTS=", "VICTORY_UPLOAD_AHEAD=", "VICTORY_TITLE_QUALITY=", "VICTORY_SMALL_CULL=", "VICTORY_LOD_SCALE=", "VICTORY_PORT_GUARD=", "VICTORY_PORT_JOURNAL=", "VICTORY_PORT_DESCRIPTORS=", "VICTORY_PORT_CONSTANTS=", "VICTORY_CARD_BUFFERS_MIN_KB=", "VICTORY_UP_QUEUE=", "VICTORY_JOIN_BARRIERS=", "VICTORY_WIDE_SPIN=", "VICTORY_PLACED_ORDER=", "VICTORY_GPU_ONLY=", "VICTORY_ASYNC_ALIAS=", "VICTORY_PIPELINE_WAIT_MS=", "VICTORY_PIPELINE_BOOK=", "VICTORY_PICKED_WRITES=", "VICTORY_PRECISE_BARRIERS=", "VICTORY_TITLE_CBV_ALIGN=", "VICTORY_TITLE_RING_PAGES=", "VICTORY_TITLE_PUMP_RETIRE=", "VICTORY_TITLE_PUMP_POLL=", "VICTORY_TITLE_PUMP_WAIT_US=", "VICTORY_TITLE_POLL_MID=", "VICTORY_SEND_STAGE=", "VICTORY_TITLE_SUBMIT_MERGE=", "VICTORY_INDIRECT_BATCH_WIDE=", "VICTORY_CLAMP_SCAN=", "VICTORY_JOIN_SEND=", "VICTORY_TITLE_STREAM_RING=", "VICTORY_TITLE_TEX_JOB_CAPS=", "VICTORY_SOFT_PAGES=", "VICTORY_SOFT_TITLE_MAPS=", "VICTORY_SOFT_WRITE_PAGES=", "VICTORY_JOIN_BARRIERS_MORE=", "VICTORY_JOIN_CLAMP_BARRIERS=", "VICTORY_TARGET_BARRIERS=", "VICTORY_LEGACY_MUL=", "VICTORY_SUBMIT_PREP=", "VICTORY_PORT_CBV=", "VICTORY_WINDOWS_BAR_MB=", "VICTORY_SHADER_OPT=", "VICTORY_FAST_MATH=", "VICTORY_NATIVE_FP16=", "VICTORY_MESH_SPLIT=", "VICTORY_JOIN_BORROW=", "VICTORY_RECOMP=", "VICTORY_RT_PRESET="]   # -Safe (:209-216, 253-254: none of -Fast, -Stream, -SoftPages, -GpuOpt, -PcQuality; README.md:211, 617: the first thing to try)
+
+[env]   # play.ps1's defaults on AMD (:208-216: -Fast, -Stream, -SoftPages, -GpuOpt, -PcQuality; no -Nvidia, :361-362), release build
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # :389-397 (bin\fidelityfx-2.4.0 in its tree); i95: where the setup step puts AMD's DLLs
+VICTORY_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline-2.14.1"   # :398-403 (bin\streamline in its tree); i95: where the setup step puts NVIDIA's DLLs
+VICTORY_TEXTURE_NO_WAIT = "1"   # :239-245
+VICTORY_RELAY_COPY = "1"
+VICTORY_AMBIENT = "0.8"
+VICTORY_FRAME_INTERVAL_MS = "33.333"   # the title's 30 fps cap (:242-244)
+VICTORY_THIN = "1"   # :255-256 (not -Safe)
+VICTORY_JOIN_PARTS = "8"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_TITLE_QUALITY = "directionalShadowQuality=1,localShadowQuality=1,volumetricsQuality=2,volumetricsRaymarchQuality=0,waterQuality=2,decalQuality=1,computeScratchQuality=1"   # -PcQuality (:259-262)
+VICTORY_SMALL_CULL = "1.35"
+VICTORY_LOD_SCALE = "0.85"
+VICTORY_DLSS = "0"   # :274-276 (no -Dlss)
+VICTORY_DLSS_FRAMEGEN = "0"   # :282-283
+VICTORY_HDR10 = "auto"   # :290-292 (HDR10 when Windows HDR is on, SDR otherwise; README.md:490-496)
+VICTORY_PORT_GUARD = "1"   # -Fast (:299-325)
+VICTORY_PORT_JOURNAL = "1"
+VICTORY_PORT_DESCRIPTORS = "1"
+VICTORY_PORT_CONSTANTS = "1"
+VICTORY_UP_QUEUE = "1"
+VICTORY_JOIN_BARRIERS = "1"
+VICTORY_WIDE_SPIN = "200"
+VICTORY_PLACED_ORDER = "1"
+VICTORY_GPU_ONLY = "1"
+VICTORY_ASYNC_ALIAS = "1"
+VICTORY_PIPELINE_WAIT_MS = "5"
+VICTORY_PIPELINE_BOOK = "1"   # what `warm --used` warms (README.md:132-141)
+VICTORY_PICKED_WRITES = "2"
+VICTORY_PRECISE_BARRIERS = "1"
+VICTORY_TITLE_CBV_ALIGN = "256"
+VICTORY_TITLE_RING_PAGES = "64"
+VICTORY_TITLE_PUMP_RETIRE = "1"
+VICTORY_TITLE_PUMP_POLL = "1"   # :312-315
+VICTORY_TITLE_PUMP_WAIT_US = "1500"
+VICTORY_TITLE_POLL_MID = "1"
+VICTORY_SEND_STAGE = "1"   # :316-318 (32.1 against 30.8 fps uncapped, standing)
+VICTORY_TITLE_SUBMIT_MERGE = "1"   # :319-321 (29.0 against 27.8 fps median)
+VICTORY_INDIRECT_BATCH_WIDE = "1"   # :322-323 (with -SoftPages)
+VICTORY_CLAMP_SCAN = "1"
+VICTORY_JOIN_SEND = "1"
+VICTORY_TITLE_STREAM_RING = "32"   # -Stream (:327)
+VICTORY_TITLE_TEX_JOB_CAPS = "2"
+VICTORY_SOFT_PAGES = "1"   # -SoftPages (:328-335)
+VICTORY_SOFT_TITLE_MAPS = "2"
+VICTORY_SOFT_WRITE_PAGES = "1"
+VICTORY_JOIN_BARRIERS_MORE = "1"   # -GpuOpt (:337-347)
+VICTORY_JOIN_CLAMP_BARRIERS = "1"
+VICTORY_TARGET_BARRIERS = "1"
+VICTORY_CARD_BUFFERS_MIN_KB = "256"   # (over -Fast's 1024, :302)
+VICTORY_LEGACY_MUL = "data"
+VICTORY_SUBMIT_PREP = "full"
+VICTORY_PORT_CBV = "1"
+VICTORY_WINDOWS_BAR_MB = "1024"
+VICTORY_SHADER_OPT = "255"
+VICTORY_FAST_MATH = "1"
+VICTORY_NATIVE_FP16 = "1"
+VICTORY_MESH_SPLIT = "0"
+VICTORY_JOIN_BORROW = "1"
+VICTORY_RECOMP = "2"
+VICTORY_RT_PRESET = "nort"   # (no -RayTracing, :346)
+VICTORY_NVIDIA = "0"   # :361-362 (AMD)
 === revictoryrdna3 4ac4f50b6a0ce8482b2fab9d9cb1639dca9897ae
 # i95 launcher spec for vendor/revictoryrdna3: VGLALALA's ReVictory-RDNA3 v3, larp v1.3.0 (gamingwithhomie/larp) tuned for RX 7000 (RDNA 3) cards (README.md:9-13; v1 and v2 were ReVictory's own engine).
 # Build is README.md:380-396 from the tree's root with its pinned toolchain (rust-toolchain.toml); it makes target\release\ReVictory-RDNA3.exe (apps/larp/Cargo.toml:59-61), which reads D3D12\, fsr\, dlss\
@@ -3375,6 +3772,7 @@ LARP_DLSS_PATH = "%LOCALAPPDATA%\\i95\\dlss"   # dlss.rs:688-689; i95: where the
 name = "revictoryrdna3"
 fork = "larp"   # README.md:9-13 ("built on larp v1.3.0"); README.md:430-438 credits larp, larp-amd, VIctory and their authors
 gpu = "AMD RX 7900 XTX 24 GB"   # its tuning and test card (README.md:9-10, 35-37, 175-181; the picker's filter)
+rank = 4   # i95 rank: score 68.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "ReVictory-RDNA3 4ac4f50 (GPL-3.0-or-later): larp v1.3.0 tuned for RX 7000 (RDNA 3) with an F1 drawer, trainer and launcher; on an RX 7900 XTX + Ryzen 7 9800X3D + 32 GB, Series X, cap 60, FSR 4 Performance at 4K output, ray tracing on, frame generation off: 41.4 and 40.7 fps average, 32.0 1% low, no frame over 100 ms in two scripted runs; FSR 3.1 Balanced, frame generation off: 44.8 fps average, 34.2 1% low (author, with its release's replacement shaders); not yet run here"
 upstream = "https://github.com/VGLALALA/ReVictory-RDNA3"
 updated = "2026-12-09 16:41"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3437,6 +3835,7 @@ LARP_DISPLAY_MODE = "borderless"   # choices.rs:600
 name = "rx580"
 fork = "VIctory"   # via Simo's (@Nharzallah) SimLauncher fork (README.md:5; rx580/NOTES.md:3), with ports from VIctory-reloaded, VIctory-Hydra, deVIant, victory-4gb and VIctory-LITE (README.md:140-147; FPS_WAVE_LOG.md:11, 30-42)
 gpu = "AMD RX 580 8 GB"   # its one test card (README.md:23; rx580/NOTES.md:5; the picker's filter)
+rank = 49   # i95 rank: score 59.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-rx580 533901a (GPL-3.0-or-later): Old Wolf, RX 580 settings on Simo's VIctory fork, on an RX 580 8 GB + i5-9600K + 32 GB at Series S: 10-13 fps at 1080p output with the title's 2/3 render scale in daylight with its tested set, about 10-18 overall; about 3 fps for the first 10-20 minutes while pipelines are made; GPU hangs (driver reset) seen 5-39 minutes in, and the New Game prison scene freezes; 20-23 GB of RAM in use (author); not yet run here"
 upstream = "https://github.com/bymsec/victory-rx580"
 updated = "2026-12-09 18:27"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3531,7 +3930,7 @@ VICTORY_SKIP_FILE = "%LOCALAPPDATA%\\i95\\rx580\\skip.txt"   # :103-110 (its own
 name = "sandbar"
 fork = "VIctory"
 gpu = "NVIDIA RTX 3080 10 GB"   # its test card (README.md:104; the picker's filter)
-rank = 24   # i95 rank: score 61.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 37   # i95 rank: score 61.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-SandBar 2744906 (GPL-3.0): a VIctory-NVIDIA / foxhound continuation that puts the title's memory in card memory over resizable BAR, on an RTX 3080 10 GB + Ryzen 9 7900X3D: 28.9 fps at Series S 1280x720 without DLSS standing still, about 21 at Series X DLSS Performance to 1440p, 23-24 (1% low about 12) in the prison yard at DLSS Quality; about 7.1 GB VRAM and 18.5 GB RAM (author); not yet run here"
 upstream = "https://github.com/SandBar-developer/VIctory-SandBar"
 updated = "2026-12-09 14:39"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3577,6 +3976,7 @@ VICTORY_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # i95: where the se
 name = "sixmoon"
 fork = "foxhound"   # README.md:300 ("built on foxhound, VIctory and the projects they are based on"); docs/README-foxhound.md
 gpu = "NVIDIA RTX 5090"   # srmoon's PC (README.md:262; the picker's filter); AMD and Intel cards are refused at the start (README.md:118, 128)
+rank = 21   # i95 rank: score 63.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "sixmoon 716a1b9 (GPL-3.0-or-later): srmoon's foxhound/VIctory-based layer for NVIDIA RTX with DLSS, DLSS frame generation, an F1 menu, achievements and cheats, on an RTX 5090 + Ryzen 9 9950X3D + 64 GB: about 20 to 30 fps rendered by mode and place, 2x to 4x shown with frame generation; 25 fps median on its fixed bench (1.3.0), 22.8 (1% low 14.3) in its Portwatch test mode (Series X, 4K from 1440p, DLSS Quality, no frame generation); indoor particle light, on by default again, cost about 25% on that bench (author); not yet run here"
 upstream = "https://github.com/srmooon/sixmoon"
 updated = "2026-12-06 18:07"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3689,7 +4089,7 @@ SIXMOON_FRAME_INTERVAL_US = "1000"   # :842 (--fps 1000, the default: no cap, :2
 name = "slaktarn"
 fork = "VIctory"
 gpu = "AMD"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 26   # i95 rank: score 60.5 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 41   # i95 rank: score 60.5 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "SlaktarnVI (Valhalla) d9fe8b1 (GPL-3.0): Linux/Proton build tuned for an AMD RX 9070 XT, about 20-22 fps rendered in the opening, about 18 in an open-world parking lot (frame generation not counted), Series X 1440p, FSR 4 Quality, ray tracing off in gameplay (S70 preset, frame gen not counted); Windows path is its scripts/play.ps1; not yet run here"
 upstream = "https://github.com/Slaktarn700/SlaktarnVI"
 updated = "2026-11-30 13:11"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3740,7 +4140,7 @@ VICTORY_CARD_STEPS_LEARN = "1"   # play.ps1: on unless -Safe
 name = "sleyfork"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 29   # i95 rank: score 60.0 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 44   # i95 rank: score 60.0 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "victory-sley-fork d281f6e (GPL-3.0): 20.6 fps median at about 6,000 draws, 11-15 fps in dense night scenes; not yet run here"
 upstream = "https://github.com/Spaghetih/victory-sley-fork"
 updated = "2026-11-28 05:40"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3792,7 +4192,7 @@ VICTORY_LOG = "warn"
 name = "sm86"
 fork = "VIctory"
 gpu = "NVIDIA"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 14   # i95 rank: score 62.6 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 23   # i95 rank: score 62.6 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "VIctory_sm86 c00d62e (GPL-3.0): 27-30 fps in the opening on an RTX 3090 (Series X 1440p, DLSS Quality); not yet run here"
 upstream = "https://github.com/whiteh4cker-tr/VIctory_sm86"
 updated = "2026-11-29 10:08"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -3847,7 +4247,7 @@ VICTORY_LOG = "warn"
 name = "tapin"
 fork = "VIctory"
 gpu = "NVIDIA RTX 3070 8 GB"   # its test card (README.md "Where it stands"; the picker's filter)
-rank = 2   # i95 rank: score 67.9 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 6   # i95 rank: score 67.9 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-tapin fe0e108 (GPL-3.0): a VIctory-NVIDIA-RT based VIctory for low-VRAM cards, on an RTX 3070 8 GB + Ryzen 9 3900X at Series S 1080p: 16.7 fps city driving at 6,000-7,500 draws, 14.7 over the whole run, no crash in 46 runs (about 4.3 h, longest 26 min); prologue and Chapter 1's first mission finished on an earlier build (author); not yet run here"
 upstream = "https://github.com/crbns/victory-tapin"
 updated = "2026-11-29 07:05"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -4004,6 +4404,7 @@ VICTORY_DISPLAY_MODE = "1920x1080"   # -Res 1080 (:142)
 name = "turing"
 fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:29-31, TURING.md:3-5), with fixes from foxhound, VIctory-NVIDIA-Lite, VIctory-RTX3050-4gb, ScarlettPort and Project-Echidna (README.md:121-129, 174-179)
 gpu = "NVIDIA RTX 2060 6 GB"   # its one test card (README.md:36-37, TURING.md:9-10; the picker's filter)
+rank = 17   # i95 rank: score 63.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-Turing a077160 (GPL-3.0-or-later): VIctory-NVIDIA tuned for RTX 20 cards with 6 GB and 16 GB of RAM, on an RTX 2060 6 GB + Ryzen 5 2600X + 16 GB at Series S with DLSS Performance: 13-14 fps in the open world (74-77 ms a frame), no crash in 10+ min; 26-29 shown (13-15 rendered) with DLSS Ultra Performance and FSR 3 frame generation, with ghosting; stock upstream ran out of RAM at the world load there (author); not yet run here"
 upstream = "https://github.com/AirKyzzZ/VIctory-Turing"
 updated = "2026-12-02 06:00"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -4114,7 +4515,7 @@ VICTORY_SAMPLED_MARKS = "1"
 name = "unified"
 fork = "Belobug"
 gpu = "NVIDIA 8 GB"   # the card it is tuned for (README "Tuned for"; the picker's filter)
-rank = 19   # i95 rank: score 62.0 by PortWatch VI's formula (from the author's report; scripts/rank.py)
+rank = 30   # i95 rank: score 62.0 by PortWatch VI's formula (from the author's report; scripts/rank.py)
 about = "victory-unified 92dc878 (GPL-3.0): 'A unified fork' about 22 fps on a Series S city street with its renderer ports (19 on Series X), RX 7900 XTX; 2 to 3 fps on its first build, about 58 minutes without a crash; not yet run here"
 upstream = "https://github.com/Itsbatt/victory-unified"
 updated = "2026-11-26 17:44"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -4184,7 +4585,7 @@ menu = "Esc"
 name = "victory8gbnv"
 fork = "VIctory"
 gpu = "NVIDIA 8 GB"   # the card it is tuned for (README.md:3: RTX 5060 8 GB; the picker's filter)
-rank = 28   # i95 rank: score 60.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 43   # i95 rank: score 60.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-8gb dda858a (GPL-3.0): a VIctory build for 8 GB NVIDIA cards, Series S + DLSS Quality + frame generation on an RTX 5060: 17-25 fps rendered, 70-100 shown (author); not yet run here"
 upstream = "https://github.com/sponex-hub/victory-8gb"
 updated = "2026-11-28 16:26"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -4280,7 +4681,7 @@ VICTORY_LAND_THREADS = "6"
 name = "victorylite"
 fork = "VIctory"
 gpu = "NVIDIA GTX 1650 4 GB"   # its test card (README.md:3; the picker's filter)
-rank = 35   # i95 rank: score 55.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 51   # i95 rank: score 55.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory LITE 7b26ecb (GPL-3.0): a cool_fox / VIctory-7900XTX based VIctory for 4 GB cards and 16 GB RAM, on a GTX 1650 4 GB + Ryzen 5 5500 + 16 GB at Series S, 1920x1080 output with a 960x540 scene: 6.9 fps average, 8 fps peaks (v5), 8.15 fps with 512 MB card buffers (author); not yet run here"
 upstream = "https://github.com/vix0e0e/VIctory-LITE"
 updated = "2026-12-01 01:14"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -4389,7 +4790,7 @@ VICTORY_LOG = "warn,victory_gpu::host=info,victory_gpu::pipeline::make=info"   #
 name = "victoryrtx"
 fork = "foxhound"
 gpu = "NVIDIA RTX 4070 Ti SUPER 16 GB"   # its test card (README.md:24; the picker's filter)
-rank = 9   # i95 rank: score 64.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 16   # i95 rank: score 64.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-RTX 9473dbd (GPL-3.0): foxhound with opt-in hardware DXR 1.1 ray tracing, on an RTX 4070 Ti SUPER 16 GB + i5-14600K at Series X 1440p, DLSS Quality + Frame Generation: ray tracing off, a 35-min open-world soak at 32 fps shown (median, p90 38), no crashes or TDRs; native DXR 15.7 rendered / 30 shown, no crashes; -PureRT 11-18 rendered over 18 min (author); not yet run here"
 upstream = "https://github.com/aleksesipenko/victory-rtx"
 updated = "2026-12-01 19:49"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -4484,7 +4885,7 @@ VICTORY_NATIVE_1440P = "1"   # :85 (-Res 1440, its default)
 name = "victoryx"
 fork = "VIctory"   # README.md:287: "a modified fork of it and several of its forks"
 gpu = "AMD RX 9070 XT"   # its reference card (README.md:111-118; the picker's filter)
-rank = 12   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 20   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VictoryX f1ac5db (GPL-3.0-or-later): a VIctory fork with its own runtime core, on an RX 9070 XT 16 GB + Ryzen 7 7800X3D at Series X, 4K output with FSR 4 Quality and ray tracing on, frame generation off: 38.4 fps average over a seven-scene benchmark (35.6 driving, 37.6 flying, 1% lows 15.8-35.3); 48.3 fps at 1440p with its Best preset; traversal hitches remain (author); not yet run here"
 upstream = "https://github.com/VictoryX-dev/VictoryX"
 updated = "2026-12-09 08:42"   # the pinned upstream commit's date (scripts/runtime-info.py)
@@ -4538,7 +4939,7 @@ VICTORYX_WARM_FROM_BLOBS = "1"   # profile.rs:390-398, always (RUNTIME_SWITCHES.
 name = "zexulz"
 fork = "VIctory"
 gpu = "NVIDIA RTX 4060 8 GB"   # its test card (README.md:3, 72; the picker's filter)
-rank = 30   # i95 rank: score 59.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 45   # i95 rank: score 59.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "zexulz-port bbbddd5 (GPL-3.0): a VIctory-NVIDIA fork for 8 GB cards and Intel hybrid CPUs, on an RTX 4060 8 GB + i5-14400F at Series S 540p with DLSS Performance to 1080p: 20.0 fps rendered (median of 150 s, worst tenth 19.4), about 40 shown with 2x frame generation, against 18.1 for upstream's release on the same PC (author); not yet run here"
 upstream = "https://github.com/zexulz/zexulz-port"
 updated = "2026-11-28 11:56"   # the pinned upstream commit's date (scripts/runtime-info.py)

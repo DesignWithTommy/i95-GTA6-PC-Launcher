@@ -7,7 +7,7 @@
 name = "cnflarp"
 fork = "larp"   # README.md:1-5 ("larp ... a modified version of VIctory"); README.md:40-45 credits VIctory and XCL
 gpu = "NVIDIA"   # README.md:11-35 (NVIDIA driver profile); its release notes: "Needs ... an NVIDIA card with a current driver" (no card named)
-rank = 52   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 55   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "CNF-Larp 345fcde (GPL-3.0-or-later): CNF's larp, a modified VIctory for NVIDIA cards with DLSS or FSR upscaling, DLSS or FSR frame generation, Reflex, an F9 performance panel and an F10 settings menu, re-posted from the GTA VI Modding Fluxer; no frame rate or test card reported (author); not yet run here"
 upstream = "https://git.gtahub.st/recklessfish/CNF-Larp"
 updated = "2026-12-05 20:51"   # the pinned upstream commit's date (git.gtahub.st API, local time)

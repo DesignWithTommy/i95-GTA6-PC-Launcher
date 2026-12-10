@@ -7,7 +7,7 @@
 name = "victoryx"
 fork = "VIctory"   # README.md:287: "a modified fork of it and several of its forks"
 gpu = "AMD RX 9070 XT"   # its reference card (README.md:111-118; the picker's filter)
-rank = 20   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 22   # i95 rank: score 63.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VictoryX f1ac5db (GPL-3.0-or-later): a VIctory fork with its own runtime core, on an RX 9070 XT 16 GB + Ryzen 7 7800X3D at Series X, 4K output with FSR 4 Quality and ray tracing on, frame generation off: 38.4 fps average over a seven-scene benchmark (35.6 driving, 37.6 flying, 1% lows 15.8-35.3); 48.3 fps at 1440p with its Best preset; traversal hitches remain (author); not yet run here"
 upstream = "https://github.com/VictoryX-dev/VictoryX"
 updated = "2026-12-09 08:42"   # the pinned upstream commit's date (scripts/runtime-info.py)

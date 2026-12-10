@@ -5,7 +5,7 @@
 name = "megafork"
 fork = "VIctory-7900XTX"
 gpu = "NVIDIA RTX 5070 12 GB"   # its test card (README.md:203-205; the picker's filter)
-rank = 10   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 12   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-nvidia-megafork 79f36b3 (GPL-3.0): trustno1-coder's VIctory-NVIDIA plus fxceless's pipeline job recovery and the Windows 10 Agility SDK, on an RTX 5070 12 GB + Ryzen 7 9800X3D at Series S, 540p upscaled to 1080p: about 20-22 fps in the prologue indoors, 24-31 in lighter places, no device losses in the measured runs; 19.3 fps on a re-run, 14.9 on an RTX 5060 Ti in a PCIe 4.0 x4 slot; Series X about 6-7 fps (author); not yet run here"
 upstream = "https://github.com/rorodev6/victory-nvidia-megafork"
 updated = "2026-11-26 21:49"   # the pinned upstream commit's date (scripts/runtime-info.py)

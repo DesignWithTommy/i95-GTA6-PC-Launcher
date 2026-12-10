@@ -11,7 +11,7 @@
 name = "justcity"
 fork = "VIctory"   # via Darner (README.md:7-11; CREDITS.md:3), which "began as a fork of VIctory" (docs/README-nvidia.md:4-5) from codec-d/cool_fox and VIctory-7900XTX (:171-176)
 gpu = "NVIDIA RTX 4050 Laptop 6 GB"   # its one measured card (README.md:29, 103, 109; RTX 20 or later, README.md:37-38; the picker's filter)
-rank = 40   # i95 rank: score 60.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 43   # i95 rank: score 60.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "JustCity 448a2a8 (GPL-3.0-or-later): a modified Darner (a VIctory fork for RTX cards with DLSS, DLSS or FSR frame generation and an F1 settings menu), on an RTX 4050 Laptop 6 GB + i5-13500H + 32 GB in the open world, Fast profile, medium textures, frame generation off: 18-27 fps with a 1280x720 scene and DLSS Quality, 20-35 with a 960x540 scene and DLSS Performance (busy city to quiet places); about 1.7x that shown with frame generation 2x; its other cards' figures are estimates (author); not yet run here"
 upstream = "https://github.com/JustNowaa/JustCity"
 updated = "2026-12-07 12:18"   # the pinned upstream commit's date (scripts/runtime-info.py)

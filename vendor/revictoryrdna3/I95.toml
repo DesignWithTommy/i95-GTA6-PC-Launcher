@@ -10,7 +10,7 @@
 name = "revictoryrdna3"
 fork = "larp"   # README.md:9-13 ("built on larp v1.3.0"); README.md:430-438 credits larp, larp-amd, VIctory and their authors
 gpu = "AMD RX 7900 XTX 24 GB"   # its tuning and test card (README.md:9-10, 35-37, 175-181; the picker's filter)
-rank = 4   # i95 rank: score 68.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 5   # i95 rank: score 68.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "ReVictory-RDNA3 4ac4f50 (GPL-3.0-or-later): larp v1.3.0 tuned for RX 7000 (RDNA 3) with an F1 drawer, trainer and launcher; on an RX 7900 XTX + Ryzen 7 9800X3D + 32 GB, Series X, cap 60, FSR 4 Performance at 4K output, ray tracing on, frame generation off: 41.4 and 40.7 fps average, 32.0 1% low, no frame over 100 ms in two scripted runs; FSR 3.1 Balanced, frame generation off: 44.8 fps average, 34.2 1% low (author, with its release's replacement shaders); not yet run here"
 upstream = "https://github.com/VGLALALA/ReVictory-RDNA3"
 updated = "2026-12-09 16:41"   # the pinned upstream commit's date (scripts/runtime-info.py)

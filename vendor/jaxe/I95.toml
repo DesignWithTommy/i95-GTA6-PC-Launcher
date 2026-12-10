@@ -1,0 +1,93 @@
+# i95 launcher spec for vendor/jaxe: MrEikka's jaxe v2026.12.09.3 (AMD), "an Xbox Series compatibility layer for Windows, tuned for AMD Radeon cards (RX 6000 and newer)" (README.md:3), on git.gtahub.st.
+# A renamed larp (CNF's larp, a modified VIctory): "a modified version of GPL-3.0 code" (README.md:9-10) names no parent, but its crates are larp's under jaxe- names
+# (crates/jaxe-core/src/config.rs is CNF-Larp's larp-core config.rs with larp -> jaxe, line for line; crates/jaxe-gpu/src/shader_replace.rs differs in 7 of 833 lines).
+# Build is a plain release build of its one app (apps/jaxe; Cargo.toml:3 members); rust-toolchain.toml (1.98.1) and .cargo/config.toml (TRACY_CLIENT_SYS_CXXFLAGS) sit at the tree's root, so cargo reads them itself: no build_env.
+# The replacement shaders are compiled by the build (apps/jaxe/build.rs:72-91, 113: Windows SDK dxc.exe, or DXC) into target\shader-replace, but the layer looks for shader-replace beside the exe
+# or two folders up (crates/jaxe-gpu/src/shader_replace.rs:4-8, 201-212), which from target\release is the tree's root, and `run` stops without it: JAXE_SHADER_REPLACE names the build's folder.
+# Env and run are its launcher's High end profile (release/jaxe.ps1:316-483 Get-Launch, :971-996 Start-Game, with its defaults :67-70) at the author's measured size, 2560x1440 with FSR Quality
+# (release/jaxe.ps1:6655-6656, 6669-6670). i95 runs jaxe.exe directly, never that launcher (jaxe+, by sneakyacer): its update check and installer (Check-Update :1106, Install-Update :1080-1103),
+# the auto-updating mod menu VISE and multiplayer sixm (:571-610, 706-732) and its XeSS, ultrawide and ANR downloads (:821-898) are not run. jaxe.exe itself has no updater: nothing to switch off.
+# No binaries of the tree are used: `prebuild` deletes every committed .dll, .exe and .asi outside target\ (at 66e37da: release/optiscaler/OptiScaler.dll and its plugins/MFGUnlocker.asi) before each build.
+# OptiScaler (release/optiscaler: a nightly DLL, version.txt; no official vendor source) is left off: the launcher copies it beside the exe as winmm.dll for its "XeSS/ANR (OptiScaler)" frame generation
+# (release/jaxe.ps1:381-395, 739-815); jaxe.exe never loads it itself. [env] keeps everything that could load a third-party DLL off: the mods\ loader, MFG Unlocker, the OptiScaler XeFG unlock and the ultrawide mod.
+# Intel XeSS (upscaler and frame generation, JAXE_XESS_PATH, crates/jaxe-gpu/src/xess.rs:3, xefg.rs:173) is not an allowed source here: left off (JAXE_UPSCALER never xess, JAXE_XESS_FG unset).
+# Not done: the game's own settings the launcher writes into data\<title id>\settings.ini (release/jaxe.ps1:155-191, 316-326, 498-525: motion blur off, and Low end's world detail) beyond those with a variable;
+# its -skipToIIS title switch after `--` (:983-984; i95 appends preset flags at the end); its shipped cache-pack\ and save (:74-122, 1010-1016: in the release, not the source); SDL3.dll for DualSense (crates/jaxe-hle/src/modules/gameinput/sdl.rs:144-152);
+# `jaxe nv-profile` (apps/jaxe/src/main.rs:144-158, NVIDIA's shader heap, as administrator).
+name = "jaxe"
+fork = "larp"   # CNF's larp under jaxe- names (see above); README.md:9-10: "a modified version of GPL-3.0 code"; its commits are "jaxe v<version> (AMD)"
+gpu = "AMD RX 9070 XT"   # the author's measured card (release/jaxe.ps1:6655, 6669); README.md:3: AMD Radeon RX 6000 and newer (the picker's filter)
+rank = 8   # i95 rank: score 67.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "jaxe 66e37da (GPL-3.0-or-later): MrEikka's renamed larp (VIctory lineage) for AMD Radeon RX 6000 and newer, on an RX 9070 XT at Series X, 2560x1440 with FSR Quality (960p rendered), no frame generation: 57.0 fps median over two runs on the same save, 7.8 GB of video memory (v2026.12.09.2); 56.4 median, 48.9 5% lows with the camera turning (v2026.12.09.1); GPU timeouts in missions on RX 6000 still open (author); its committed binaries are deleted before building and its bundled OptiScaler is left off (no official source); not yet run here"
+upstream = "https://git.gtahub.st/MrEikka/jaxe"
+updated = "2026-12-09 12:11"   # the pinned upstream commit's date (git.gtahub.st API, local time)
+stars = 13   # git.gtahub.st stars when last checked
+# i95 never uses a bundled binary: every committed .dll, .exe and .asi (an .asi is a DLL) is deleted from the fetched tree before each build, target\ and .git left alone
+# (target\ holds this build's own jaxe.exe and the setup steps' official DLLs). At 66e37da: release/optiscaler/OptiScaler.dll (28.7 MB) and release/optiscaler/plugins/MFGUnlocker.asi (15.9 MB); no .exe.
+# Nothing the build needs is among them (no build.rs or Cargo.toml names release\). Fails the build if one cannot be deleted.
+prebuild = [
+  "powershell -NoProfile -Command \"$x='.dll','.exe','.asi'; $f=@(Get-ChildItem -Force -File | Where-Object { $x -contains $_.Extension.ToLower() }) + @(Get-ChildItem -Force -Directory | Where-Object { $_.Name -notin 'target','.git' } | ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Recurse -Force -File } | Where-Object { $x -contains $_.Extension.ToLower() }); foreach ($i in $f) { Write-Output ('deleting committed binary ' + $i.FullName); Remove-Item -LiteralPath $i.FullName -Force; if (Test-Path -LiteralPath $i.FullName) { exit 1 } }\"",
+]
+build = ["cargo", "build", "--release", "--locked", "-p", "jaxe"]   # apps/jaxe/Cargo.toml:2; Cargo.toml:70-75 (fat LTO, its own); needs dxc (build.rs:72-91) and a C++ compiler (crates/jaxe-gpu/d3d12ma)
+exe = "target/release/jaxe.exe"   # release/jaxe.ps1:15 (bin\jaxe.exe in its release)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "jaxe", "--features", "diagnostics"]   # Cargo.toml:77-81
+diag_exe = "target/diag/jaxe.exe"
+cwd = "."   # release/jaxe.ps1:996 starts it from the install's root; the shader folder below is relative to it
+run = ["run", "{game_exe}", "--execute", "--console", "series-x"]   # release/jaxe.ps1:983 with Get-Launch's command (:465, Series X: High end, :327); apps/jaxe/src/main.rs:104-134
+# no prewarm: `jaxe precompile` (main.rs:141-143, 243-254; the launcher's Compile Shaders, release/jaxe.ps1:1189) makes the pipelines earlier runs met, and exits 3 with none yet (the first start),
+# which i95 takes as a failed warm; the first start compiles while playing ("a progress bar shows it", README.md:5-6; smooth compiles below)
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/jaxe/build.rs
+game_env = "JAXE_GAME_DIR"   # crates/jaxe-core/src/config.rs:12, 29; release/jaxe.ps1:972
+cache_env = "JAXE_CACHE_DIR"   # config.rs:14, 27; release/jaxe.ps1:973 (saves and settings.ini go to JAXE_DATA_DIR, default %LOCALAPPDATA%\jaxe\data, config.rs:28, 51-58)
+agility = false   # apps/jaxe/src/agility.rs:20, 31: D3D12SDKVersion 620 (1.620.2) from .\D3D12\, always exported (build.rs:31-33), not i95's 1.614.1: the agility setup step puts it (agility.rs:11-14: without it "the loader makes no device")
+
+# Official libraries only, from their makers (its release zip bundles FidelityFX and XeSS in bin\fsr and bin\xess, README.md:9-10, release/jaxe.ps1:974; not used):
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside jaxe.exe (agility.rs:11-20);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR upscaling and frame generation (crates/jaxe-gpu/src/ffx.rs:4, 329-347: JAXE_FSR_PATH; missing = no FSR);
+# NVIDIA Streamline v2.14.16 from NVIDIA's GitHub into %LOCALAPPDATA%\i95\streamline, whose bin\x64 holds nvngx_dlss.dll and nvngx_dlssg.dll: the DLSS and DLSS frame generation models jaxe looks for in
+# JAXE_DLSS_PATH (crates/jaxe-gpu/src/dlss.rs:683-690, dlssfg.rs:404; NGX itself is the driver's _nvngx.dll, dlss.rs:41, 528-570). jaxe does not use Streamline's own interposer. NVIDIA cards only (presets below).
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+]
+
+# Its launcher's choices (release/jaxe.ps1:316-483 Get-Launch) and in-game F10 settings (crates/jaxe-game/src/settings.rs:240-400), each as its variables
+preset_1080p = ["JAXE_RESOLUTION=1920x1080"]   # the High end profile's own size (release/jaxe.ps1:330, 341: FSR Quality there too; its card says 1080p, :5885)
+preset_ultra = ["JAXE_UPSCALER_SCALE=0.77"]   # :328-331, 345, 5887 (Ultra: 1440p, FSR Ultra Quality 0.77; its ultra world detail is settings.ini's, :175-181)
+preset_low_end = ["--console=series-s", "JAXE_RESOLUTION=1920x1080", "JAXE_UPSCALER_SCALE=0.5", "JAXE_TEXTURE_DETAIL=1"]   # :155-160, 327-341, 5886 (Low end: Series S, 1080p, FSR Performance, textures one level down; the rest is settings.ini's)
+preset_series_s = ["--console=series-s"]   # :465 (main.rs:116-118)
+preset_8gb = ["JAXE_STREAM_AUTO=1", "JAXE_STREAM_FLOOR_MB=3600", "JAXE_LOAD_RESET=0"]   # :437, 478: what it sets under 10-12 GB of video memory (Series X floor; 2000 on Series S)
+preset_fsr_fg = ["JAXE_FRAME_GENERATION=2x", "JAXE_FRAME_GENERATOR=fsr", "JAXE_EVEN_PACING=1"]   # :375-376, 430 (FSR 4 frame generation on RX 9000)
+preset_fsr31_fg = ["JAXE_FRAME_GENERATION=2x", "JAXE_FRAME_GENERATOR=fsr", "JAXE_FSR_FG_VERSION=3.1", "JAXE_EVEN_PACING=1"]   # :377-379 (what it picks below RX 9000: FSR 3.1's)
+preset_dlss = ["JAXE_UPSCALER=dlss"]   # settings.rs:268-277 (NVIDIA cards; models from the streamline setup step)
+preset_dlss_fg = ["JAXE_UPSCALER=dlss", "JAXE_FRAME_GENERATION=2x", "JAXE_FRAME_GENERATOR=dlss", "JAXE_EVEN_PACING=1"]   # settings.rs:349-368 (NVIDIA RTX 40 and 50)
+preset_no_upscaler = ["JAXE_UPSCALER=off"]   # release/jaxe.ps1:356; dlss.rs:56-59 (the title's own, unhooked)
+preset_antilag2 = ["JAXE_ANTILAG2=1"]   # :420 (Anti-Lag 2; on in its auto-detect, :194, 211; off by default, :69)
+preset_rx6000 = ["JAXE_HEAP_FIRST_LANE=1", "JAXE_MESH_COUNTS=exact"]   # :421-425 (its AMD crash fix, on for RX 6000 by default: device removed seconds into the world)
+preset_crash_data = ["JAXE_D3D12_DRED=1"]   # :427 (about 13% of the frame rate, measured elsewhere)
+preset_30fps = ["JAXE_FRAME_RATE=30"]   # settings.rs:254-266 (0, 30, 40 or 60)
+preset_40fps = ["JAXE_FRAME_RATE=40"]   # :207 (what it caps under 12 processor threads, for even pacing)
+preset_uncapped = ["JAXE_FRAME_RATE=0"]   # :349
+preset_complete_compile = ["JAXE_PIPELINE_SMOOTH="]   # :431 (Compile Complete: a new pipeline stops the frame until made)
+preset_overlay = ["JAXE_PERF_OVERLAY=1"]   # :428 (F3 panel from the start)
+preset_mnk = ["JAXE_CONTROLS=mnk", "JAXE_PROMPTS=keys"]   # :409, 412-417
+
+[env]   # release/jaxe.ps1:316-483 Get-Launch, High end with its defaults (:67-70), and Start-Game (:971-975)
+JAXE_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:201-212 (relative to cwd, the tree's root; build.rs:113 writes there)
+JAXE_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:329-347 (:974, bin\fsr in its release); i95: where the setup step puts AMD's DLLs; missing there = no FSR
+JAXE_DLSS_PATH = "%LOCALAPPDATA%\\i95\\streamline"   # dlss.rs:683-690 (:974, bin\dlss); i95: where the setup step puts NVIDIA's Streamline bin\x64 (nvngx_dlss.dll, nvngx_dlssg.dll)
+JAXE_RESOLUTION = "2560x1440"   # :354 (the author's measured 1440p, :6655; its profile's own is 1080p, preset_1080p)
+JAXE_UPSCALER = "fsr"   # :338, 355 (never xess here: Intel XeSS is left off)
+JAXE_UPSCALER_SCALE = "0.6667"   # :341-344, 355 (FSR Quality: 1440p renders at 960p)
+JAXE_FRAME_RATE = "60"   # :329, 349 (High end's cap)
+JAXE_DISPLAY_MODE = "borderless"   # :405 (Window = Borderless, :69)
+JAXE_BORDERLESS = "1"   # :408
+JAXE_CONTROLS = "auto"   # :409 (Controls = Auto, :70)
+JAXE_PIPELINE_SMOOTH = "1"   # :431 (Compile = Smooth, :69: new pipelines made beside the frame, not in its way)
+JAXE_SHADER_OPT = "200959"   # :432-434 (its faster shader options, with the heap feed below "about +17 % fps on an RX 9070 XT"); crates/jaxe-shader/src/emit/mod.rs:181-203
+JAXE_FEED_DIRECT = "1"   # :434; crates/jaxe-gpu/src/heapfeed.rs:1786
+# Third-party DLLs off (OptiScaler has no official source; i95 uses no bundled binary): its launcher sets none of these by default (Mods = On, :70, is its own mods\ folder)
+JAXE_NO_MODS = "1"   # apps/jaxe/src/mods.rs:7, 91-92 (else every .dll and .asi in <exe>\mods, <exe>\..\mods and %LOCALAPPDATA%\jaxe\mods is loaded at start, main.rs:227-228)
+JAXE_MFG_UNLOCKER = "0"   # mods.rs:41-48, 68-72 (MFG Unlocker, someone else's winmm.dll; only with 1)
+JAXE_XESS_FG_UNCAPPED = "0"   # crates/jaxe-gpu/src/xefg.rs:324-326 (only for OptiScaler's XeFG; only with 1)

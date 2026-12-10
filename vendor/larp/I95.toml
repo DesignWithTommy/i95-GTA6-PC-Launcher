@@ -7,7 +7,7 @@
 name = "larp"
 fork = "larp"   # README.md:7-9 (LarpCity: a modified VIctory from CNF's larp 1c2a608); README.md:165-169 credits CNF, VIctory, Darner and XCL
 gpu = "NVIDIA"   # README.md:96 (the stable channel is Windows NVIDIA; AMD builds are a pre-release channel)
-rank = 38   # i95 rank: score 60.9 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 40   # i95 rank: score 60.9 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "LarpCity cf400d3 (GPL-3.0-or-later): a modified VIctory grown from CNF's original larp, for NVIDIA cards, with DLSS or FSR upscaling, DLSS or FSR frame generation, Reflex, an F9 overlay and an F10 settings menu; v1.1.9 on an RTX 3070 Ti: median 20.9 -> 23.4 fps (+12%), p95 frame time 60.3 -> 48.0 ms, longest spike 714.5 -> 420.6 ms, settings not stated (README.md:107; author); not yet run here"
 upstream = "https://github.com/larpcity/larp"
 updated = "2026-12-09 17:57"   # the pinned upstream commit's date (scripts/runtime-info.py)

@@ -8,7 +8,7 @@
 name = "mandy"
 fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:32-33; scripts/play-d3d12.ps1:1)
 gpu = "NVIDIA RTX 4060 Ti 16 GB"   # the maintainer's measured card (README.md:54; the picker's filter)
-rank = 9   # i95 rank: score 65.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 11   # i95 rank: score 65.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Mandy 94a6e8c (GPL-3.0-or-later): Leonida continued, a VIctory-NVIDIA based D3D12 runtime, on an RTX 4060 Ti 16 GB + Ryzen 5 7600X + 32 GB at Series X with a 2560x1440 output and the title's own dynamic resolution (1080-1440 lines): 16-18 fps rendered standing (57-60 ms median frames), about 15 held at 1440 lines; an RX 6800 14-16 walking downtown, about 13 driving (maintainer); 21.7 fps median on an RTX 4070 Laptop and 29.2 on an RTX 3090 in its defaults' release A/B; the opening and first missions play, one run 1 h 36 min into the second chapter, NVIDIA device losses 3-28 min in (testers); not yet run here"
 upstream = "https://clearfieldswimming.com/leonida/mandy"
 updated = "2026-12-09 18:11"   # the pinned upstream commit's date (scripts/runtime-info.py)

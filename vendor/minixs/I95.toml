@@ -8,7 +8,7 @@
 name = "minixs"
 fork = "larp"   # README.md:3 ("built on larpcity/larp (formerly gamingwithhomie/larp)"); README.md:95-109 and NOTICE credit larp's PRs, Boxon, larp-amd, DropItLikeItsHot, wizardslop and others
 gpu = "Any 8-16 GB"   # README.md:3 ("across 8 GB-16 GB GPUs"), NVIDIA and AMD (the repository's description); no test card named (the picker's filter)
-rank = 55   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 58   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "MiniXS 8a58d63 (GPL-3.0-or-later): Androtim's larp-based runtime (formerly MiniVI) tuned for the lowest RAM and VRAM and steadier 1% lows on 8-16 GB NVIDIA and AMD cards, its replacement shaders built into the exe, DLSS or FSR upscaling and frame generation; no frame rate or test card reported (author); not yet run here"
 upstream = "https://github.com/Androtim/MiniXS"
 updated = "2026-12-09 07:25"   # the pinned upstream commit's date (scripts/runtime-info.py)
