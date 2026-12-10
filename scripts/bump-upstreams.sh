@@ -9,7 +9,8 @@ for d in vendor/*/; do
   [ -f "$t" ] && [ -f "$d/UPSTREAM" ] || continue
   repo=$(sed -n 's#^upstream *= *"https://github.com/\([^/"]*/[^/"]*\)/*".*#\1#p' "$t" | head -1); repo=${repo%.git}   # trailing / or .git dropped, as fetch.rs host_repo() does
   if [ -n "$repo" ]; then
-    new=$(gh api "repos/$repo/commits/HEAD" -q .sha 2>/dev/null) || { echo "$n: $repo unreachable"; continue; }
+    br=$(sed -n 's#^branch *= *"\([^"]*\)".*#\1#p' "$t" | head -1)
+    new=$(gh api "repos/$repo/commits/${br:-HEAD}" -q .sha 2>/dev/null) || { echo "$n: $repo unreachable"; continue; }
   else
     # A Gitea upstream (fetch.rs GITEA_HOSTS): its `branch =` (default main), read with git ls-remote.
     url=$(sed -n 's#^upstream *= *"\(https://\(clearfieldswimming.com\|git.gtahub.st\)/[^/"]*/[^/"]*\)/*".*#\1#p' "$t" | head -1)

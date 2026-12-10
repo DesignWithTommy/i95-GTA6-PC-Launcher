@@ -1,0 +1,50 @@
+# i95 launcher spec for vendor/larparc: CNF Larp for Intel Arc B580, gamingwithhomie/larp v1.2.3-amd.1 (652b248) plus 34 Intel commits (README.md:1-5; docs/INTEL-ARC-B580.md:4), for the Arc B580 12 GB.
+# Build is README.md:150-155 from the tree's root; rust-toolchain.toml (1.98.1) and .cargo/config.toml (TRACY_CLIENT_SYS_CXXFLAGS) sit at that root, so cargo reads them itself: no build_env.
+# The replacement shaders are compiled into target\shader-replace (apps/larp/build.rs:145), but the layer looks for shader-replace beside the exe, one up and two up
+# (crates/larp-gpu/src/shader_replace.rs:297-326), which from target\release are target\release, target and the tree's root: from target\release it finds target\shader-replace by itself,
+# but LARP_SHADER_REPLACE names it as its launchers do (docs/launchers/3-Play-SeriesX-KBM.bat:41; docs/environment-variables.md:132).
+# Its Intel workarounds turn on by themselves on vendor 0x8086 (docs/INTEL-ARC-B580.md:52-63). Not done: Intel XeSS 2.0.2, XeFG 1.3.1 and XeLL 1.3.2, which its release bundles (README.md:7):
+# Intel is not one of the sources fetched here, so it upscales with FSR (docs/INTEL-ARC-B580.md:62: XeSS only if its DLL is present).
+name = "larparc"
+fork = "larp"   # README.md:1-5 (gamingwithhomie/larp); docs/INTEL-ARC-B580.md:96-100 credits iceboerg00/larp-amd (XeSS-FG), Darner and DelusionFix
+gpu = "Intel Arc B580 12 GB"   # its one test card (README.md:1-5; docs/INTEL-ARC-B580.md:90, driver 32.0.101.9175; the picker's filter)
+rank = 29   # i95 rank: score 62.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "CNF Larp Arc B580 86a539c (GPL-3.0-or-later): larp with Intel Arc fixes; Arc B580 12 GB, i5-13400F, 32 GB, ReBAR on: about 7 fps inside the strip club with full hardware ray tracing (GPU-bound), about 10-15+ fps outdoors and in general play by resolution and XeSS mode, no 0x887A0006/0x887A0020 device losses and no panics (README.md:19; docs/INTEL-ARC-B580.md:83-92; author); not yet run here"
+upstream = "https://git.gtahub.st/maximaster3557/cnf-larp-arc-b580"
+updated = "2026-12-07 14:18"   # the pinned upstream commit's date (git.gtahub.st API, local time)
+stars = 8   # git.gtahub.st stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "larp"]   # README.md:154 (+--locked); needs the Windows SDK's dxc and VS 2022 C++ tools (README.md:150)
+exe = "target/release/larp.exe"   # README.md:155 (copied from target\release)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "larp", "--features", "diagnostics"]   # Cargo.toml:75-78
+diag_exe = "target/diag/larp.exe"
+cwd = "."   # docs/launchers/3-Play-SeriesX-KBM.bat:59-60 runs larp.exe from its root
+run = ["run", "{game_exe}", "--execute"]   # docs/launchers/3-Play-SeriesX-KBM.bat:60 (no --console: the F10 menu's pick, else Series X, apps/larp/src/main.rs:148-151)
+# no prewarm: pipelines are compiled at the menu on first runs (docs/INTEL-ARC-B580.md:67: ~25-30 min the first time; LARP_NO_HOLD=1 skips it)
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/larp/build.rs
+game_env = "LARP_GAME_DIR"   # crates/larp-core/src/config.rs:13, 30
+cache_env = "LARP_CACHE_DIR"   # config.rs:15, 28 (saves go to LARP_DATA_DIR)
+agility = false   # apps/larp/src/agility.rs:24: D3D12SDKVersion 620 (1.620.2) from .\D3D12\, always exported (build.rs:37-38), not i95's 1.614.1: the agility setup step puts it
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside larp.exe (agility.rs:24; its release bundles the Agility SDK, README.md:7);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR upscaling and frame generation (crates/larp-gpu/src/ffx.rs:382-387: LARP_FSR_PATH, else fsr\ beside the exe).
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# Its F10 menu's options (docs/environment-variables.md), its Intel switches (docs/INTEL-ARC-B580.md:66-77), and run's switches (main.rs:137-166)
+preset_series_s = ["--console=series-s"]   # docs/launchers/3-Play-SeriesS-KBM.bat:60
+preset_fast_start = ["LARP_NO_HOLD=1"]   # docs/INTEL-ARC-B580.md:67 (3D in 1-2 min instead of 25-30, compile stutters early; its run-b580-fast-start.bat)
+preset_fsr_fg = ["LARP_UPSCALER=fsr", "LARP_FRAME_GENERATOR=fsr", "LARP_FRAME_GENERATION=2x"]   # docs/environment-variables.md:59, 62, 67
+preset_no_upscaler = ["LARP_UPSCALER=off"]   # docs/environment-variables.md:59; docs/INTEL-ARC-B580.md:62
+preset_classic_weather = ["LARP_WEATHER=classic"]   # docs/INTEL-ARC-B580.md:70
+preset_1080p = ["LARP_RESOLUTION=1080p"]   # docs/environment-variables.md:44
+preset_1440p = ["LARP_RESOLUTION=1440p"]
+preset_30fps = ["LARP_FRAME_RATE=30"]   # docs/environment-variables.md:46
+preset_low_vram = ["LARP_TEXTURE_DETAIL=1"]   # docs/environment-variables.md:64
+
+[env]
+LARP_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:297-300 (relative to cwd, the tree's root; build.rs:145 writes there)
+LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:382-387; i95: where the setup step puts AMD's DLLs; missing there = no FSR
+LARP_UPSCALER = "fsr"   # docs/INTEL-ARC-B580.md:62 (XeSS when its DLL is present, which i95 does not fetch; FSR the override)
+LARP_PIPELINE_WAIT_MS = "8"   # docs/INTEL-ARC-B580.md:63 (8 in its release's .bat); docs/environment-variables.md:115

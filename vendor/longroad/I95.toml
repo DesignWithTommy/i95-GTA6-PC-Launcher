@@ -1,0 +1,127 @@
+# i95 launcher spec for vendor/longroad: Lesloo's longroad, a renamed VIctory / foxhound / VIctory-NVIDIA based layer with hardware ray tracing and DLSS (NOTICE.md:7-23), made and measured on an RTX 5080.
+# Build is scripts/play-longroad.ps1:397 (release, --features mimalloc); env is play-longroad.ps1's choices on its own PC (an NVIDIA card over 12 GB with RT, :245-320)
+# laid over scripts/launch.ps1's base switches (:76-111, :113, :116-121, :148), as play-longroad.ps1:407-408 passes them: Series X, 2560x1440, DLSS Quality, ray tracing on, cap 30.
+# rust-toolchain.toml (1.98.1) sits at the tree's root, so cargo reads it itself; .cargo/config.toml holds only the xtask alias: no build_env.
+# Not done: its PowerShell launcher (Launcher.cmd -> scripts/launcher.ps1: worktree builds, a per-build cache, launcher.json) and its PC detection (play-longroad.ps1:97-174, 210-230):
+# here the measured card's choices are fixed and the rest are presets; the F1 menu's longroad-settings.txt and its restart through the script (LONGROAD_MENU_*, :321-336, 377-378);
+# its log file (launch.ps1:189-192); MFG Unlocker (someone else's mod, main.rs:332-337, not a vendor source).
+name = "longroad"
+fork = "VIctory"   # via foxhound and VIctory-NVIDIA (NOTICE.md:7-16)
+gpu = "NVIDIA RTX 5080"   # its test card (README.md:19; play-longroad.ps1:245; the picker's filter)
+rank = 3   # i95 rank: score 68.8 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "longroad f1b255c (GPL-3.0-or-later): a VIctory / foxhound / VIctory-NVIDIA based layer with hardware ray tracing, DLSS and DLSS or FSR 3 frame generation, on an RTX 5080 16 GB + Ryzen 9 5950X + 48 GB at Series X, 4K output with DLSS Quality and ray tracing on, standing: 26.2 fps (1% low 10.3); 21.1-21.5 at the prison yard; frame time level over 35 min standing; an RX 9070 XT tester got 18.9 fps with ray tracing off (author); not yet run here"
+upstream = "https://github.com/Lesloo/longroad"
+updated = "2026-12-05 06:33"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 46   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "longroad", "--features", "mimalloc"]   # play-longroad.ps1:397 (launch.ps1:179 builds without mimalloc); needs the VS C++ Build Tools (README.md:15-16)
+exe = "target/release/longroad.exe"   # play-longroad.ps1:190; launch.ps1:171
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "longroad", "--features", "diagnostics,mimalloc"]   # play-longroad.ps1:396; Cargo.toml:77-82
+diag_exe = "target/diag/longroad.exe"
+cwd = "."   # launch.ps1:221 (Push-Location to the tree's root: longroad.toml is read there)
+run = ["run", "{game_exe}", "--console", "series-x", "--execute"]   # launch.ps1:154, 222 (Series X: 10 GB of video memory or more, play-longroad.ps1:210-215)
+prewarm = ["preload", "{game}", "--jobs", "{jobs}"]   # apps/longroad/src/main.rs:295-310 Preload (shaders, then warm, then the loading pipelines; README.md:81-97, launch.ps1:214)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "LONGROAD_GAME_DIR"   # longroad.example.toml:7
+cache_env = "LONGROAD_CACHE_DIR"   # longroad.example.toml:10 (saves: LONGROAD_DATA_DIR, default %LOCALAPPDATA%\longroad\data, :14)
+agility = true   # apps/longroad/src/main.rs:23-43, 140-143: asks for the version of D3D12\D3D12Core.dll beside it, tested with 1.614 (its own get-d3d12.ps1:10 fetches 1.614.1, i95's version), Windows' own without one (build.rs:1-17)
+
+# NVIDIA Streamline v2.14.16 from NVIDIA's GitHub into %LOCALAPPDATA%\i95\streamline: bin\x64's sl.*.dll, nvngx_dlss.dll and nvngx_dlssg.dll for DLSS and DLSS frame generation
+# (scripts/get-nvidia-sdks.ps1:7, 17, 107; docs/dlss.md:17-31; LONGROAD_STREAMLINE_DIR); without them the log says so and the title's own upscaling runs (docs/dlss.md:12-15).
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR 3 frame generation (scripts/get-amd-fsr.ps1:8, 14-19; LONGROAD_FIDELITYFX_DIR, launch.ps1:134-139).
+# Not shipped: NVIDIA and AMD licences (NOTICE.md:28-29).
+setup = [
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' -and $_.FullName -notmatch '\\\\development\\\\' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# play-longroad.ps1's switches (:24-51) and its choices for other cards (:210-320); launch.ps1's options (:17-47)
+preset_no_rt = ["LONGROAD_HW_RT=", "LONGROAD_AMBIENT=0.8"]   # -NoRt (:28-29, 317-320; launch.ps1:95): the game's stand-in light, a little faster
+preset_series_s = ["--console=series-s", "LONGROAD_NATIVE_1440P="]   # -Console SeriesS (:211-212: under 10 GB of video memory; launch.ps1:112-115, 154)
+preset_1080to1440 = ["LONGROAD_NATIVE_1440P=", "LONGROAD_RENDER_1080P=1"]   # launch.ps1:21-23, 114 (scene 1920x1080 upscaled by the title)
+preset_4k = ["LONGROAD_NATIVE_1440P="]   # -Output 4K (:34-35; launch.ps1:23: the stock Series X output, 3840x2160)
+preset_lab = ["LONGROAD_NATIVE_1440P=", "LONGROAD_DLSS_MODE=quality"]   # -Lab (:36-38, 204-208): PortWatch Lab's rule, 4K output, 2560x1440 scene, no frame generation (its 26.2 fps run, :302-303)
+preset_dlss_balanced = ["LONGROAD_DLSS_MODE=balanced"]   # -Dlss Balanced (:32-33; docs/dlss.md:59)
+preset_dlss_performance = ["LONGROAD_DLSS_MODE=performance"]
+preset_dlaa = ["LONGROAD_DLSS_MODE=dlaa"]
+preset_no_dlss = ["LONGROAD_DLSS=", "LONGROAD_DLSS_MODE="]   # -Dlss Off (the game's own upscaler; what AMD and Intel get, :223-225)
+preset_dlss_fg = ["LONGROAD_FRAMEGEN=1", "LONGROAD_FRAMEGEN_X=2", "LONGROAD_TEXTURE_ROOM_PERCENT=80"]   # -FrameGen on RTX 40/50 (:233-234; launch.ps1:121, 126)
+preset_fsr_fg = ["--console=series-s", "LONGROAD_NATIVE_1440P=", "LONGROAD_FSR_FRAMEGEN=1", "LONGROAD_FRAMEGEN_X=2", "LONGROAD_TEXTURE_ROOM_PERCENT=80", "LONGROAD_FIDELITYFX_DIR=%LOCALAPPDATA%\\i95\\fidelityfx"]   # -FrameGen without DLSS FG: FSR 3 with the Series S profile only (:235-236; launch.ps1:134-146)
+preset_uncapped = ["LONGROAD_FRAME_INTERVAL_US=1000"]   # -Fps 1000 (:41-42, 75; launch.ps1:41-43, 148: above 30 the world runs too fast, README.md:79)
+preset_12gb_or_less = ["LONGROAD_TEXSPK_PASS_MS=", "LONGROAD_TEXTURE_CATCHUP=0", "LONGROAD_TEXTURE_STAGE_MS=16", "LONGROAD_TEXTURE_ROOM_PERCENT=", "LONGROAD_HEAP_TWIN="]   # :282-296 (lighter memory handling on 12 GB or less; launch.ps1:87-88's values)
+preset_two_dies = ["LONGROAD_OTHER_LLC=1", "LONGROAD_THIN_THREADS=8"]   # :308-313: a Ryzen 9 with two L3 caches, as its 5950X (yard 21.1-21.5 fps against 18.8-18.9)
+preset_safe = ["LONGROAD_UNDER_WIDE=0", "LONGROAD_LAND_ECHO=0", "LONGROAD_THIN=", "LONGROAD_JOIN_PARTS=", "LONGROAD_UPLOAD_AHEAD="]   # scripts/play.ps1:26, 44-48 (-Safe: the first thing to try when something is wrong)
+preset_no_beside = ["LONGROAD_FAULT_UNLOCKED=", "LONGROAD_STORE_BESIDE=", "LONGROAD_COPY_BESIDE="]   # :251-252 ("if white screens appear, remove these three")
+
+[env]   # launch.ps1:76-111 with play-longroad.ps1:245-320's choices over them (NVIDIA, over 12 GB, ray tracing)
+LONGROAD_THIN = "1"   # launch.ps1:78-81
+LONGROAD_JOIN_PARTS = "8"
+LONGROAD_RELAY = "2"
+LONGROAD_RELAY_COPY = "1"
+LONGROAD_WIDE_BACK = "1"
+LONGROAD_CARD_REHASH_RUNS = "1"
+LONGROAD_JOIN_COPIES = "1"
+LONGROAD_CARD_STEPS = "2"
+LONGROAD_CARD_BUFFERS_MIN_KB = "64"
+LONGROAD_INDIRECT_WINDOW = "1"
+LONGROAD_INDIRECT_BATCH = "2"
+LONGROAD_UPLOAD_AHEAD = "1"
+LONGROAD_SHOW_AFTER = "1"
+LONGROAD_MAP_THREADS = "1"
+LONGROAD_WC_NO_BACK = "1"   # :82-83
+LONGROAD_WC_NO_BACK_MIN_KB = "1024"
+LONGROAD_SOFT_VIEWS = "copies"   # :84-85
+LONGROAD_TEXTURE_POOL = "1"   # :86-90
+LONGROAD_RIPE_BLOCKS = "0"
+LONGROAD_TEXTURE_NO_WAIT = "1"
+LONGROAD_LEVELS_ON_DEMAND = "0"
+LONGROAD_PRELUDE_UPLOADS = "1"
+LONGROAD_SHOW_NEW_LATER = "1"
+LONGROAD_POOL_SMALL = "0"
+LONGROAD_TABLED_REREAD = "1"
+LONGROAD_QUEUE_HOST_TEXTURES = "0"
+LONGROAD_HEAP_SYNC_FIRST = "1"   # :91-93
+LONGROAD_SYNC_IN_PLACE = "1"
+LONGROAD_SPANS_QUICK = "1"
+LONGROAD_SYNC_FINE = "1"
+LONGROAD_HEAP_SYNC_AT_SUBMIT = "1"
+LONGROAD_AMBIENT_AIR = "1.5"   # :95 (LONGROAD_AMBIENT 0.8 there; 0 with ray tracing, below)
+LONGROAD_AMBIENT_SPECULAR = "1"
+LONGROAD_EARLY_DEPTH = "1"   # :96-97
+LONGROAD_MOVREL_WATERFALL = "0"   # :98-104
+LONGROAD_PIPELINE_BOOK = "1"   # :105-106 (what `preload` warms)
+LONGROAD_ALLOCATOR_TRIM = "1"   # :107-110
+LONGROAD_BUDGET_PACK = "1"
+LONGROAD_NATIVE_1440P = "1"   # :113 (-Res 1440, the default: output and scene 2560x1440)
+LONGROAD_DLSS = "1"   # :116-120 (DLSS Quality, play-longroad.ps1:229); launch.ps1 sets these only when Streamline is there, the layer itself falls back without it (docs/dlss.md:12-15)
+LONGROAD_DLSS_MODE = "quality"
+LONGROAD_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # :118 (nvidia-sdk\Streamline\bin\x64 in its tree); i95: where the setup step puts Streamline
+LONGROAD_FRAME_INTERVAL_US = "33333"   # :148 with play-longroad.ps1:75's -Fps 30
+LONGROAD_TEXTURE_HASH_EVERY = "64"   # play-longroad.ps1:247-248
+LONGROAD_SUBMIT_SPLIT = "1"   # :249-250
+LONGROAD_OFF_LINE = "1"
+LONGROAD_FAULT_UNLOCKED = "1"   # :251-252
+LONGROAD_STORE_BESIDE = "1"
+LONGROAD_COPY_BESIDE = "1"
+LONGROAD_PIPELINE_WAIT_MS = "30"   # :253-255
+LONGROAD_PIPELINE_LOWEST = "0"
+LONGROAD_PIPELINE_WORKERS = "12"
+LONGROAD_PIPELINE_SLOW = "0"
+LONGROAD_CARD_AWAKE = "0"   # :255 (over launch.ps1:79's 1)
+LONGROAD_PASSES_HOT = "1"
+LONGROAD_HELPER_PRIORITY = "1"
+LONGROAD_WATER_LOCAL_PLAIN = "1"   # :256-258
+LONGROAD_SLOT_EVICT = "1"   # :261-265
+LONGROAD_WINDOWS_BAR_MB = "4096"   # :266-269
+LONGROAD_LAZY_BACKS = "1"
+LONGROAD_LIST_POOL_MOST = "192"
+LONGROAD_TEX_PARK = "auto"   # :270-276 (acts only on cards of 12 GB or less)
+LONGROAD_PAGE_WINDOWS = "1"   # :277-281
+LONGROAD_TEXSPK_PASS_MS = "16"   # :282-285 (over 12 GB)
+LONGROAD_TEXTURE_CATCHUP = "1"
+LONGROAD_TEXTURE_STAGE_MS = "24"
+LONGROAD_TEXTURE_ROOM_PERCENT = "90"
+LONGROAD_HEAP_TWIN = "1"   # :287-293 (NVIDIA over 12 GB: 34-35 ms a frame at the save's railing view, level over 35 min)
+LONGROAD_LIST_KEEPS = "1"   # :297-300 (NVIDIA)
+LONGROAD_HOST_FLOAT = "1"   # :301-305 (NVIDIA; 26.2 fps against 23.5; a new shader cache key)
+LONGROAD_HW_RT = "1"   # :317-320 (DXR 1.1 hardware: NVIDIA RTX)
+LONGROAD_AMBIENT = "0"

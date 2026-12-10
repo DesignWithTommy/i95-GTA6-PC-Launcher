@@ -1,0 +1,114 @@
+# i95 launcher spec for vendor/lowend: caiocpl's victory-low-end, a VI-BR-PORT based VIctory for old four-core CPUs and 8 GB cards (an i7-4790 and an RX 7600).
+# Build is README.md:66 (its .cargo/config.toml builds for Haswell, AVX2 needed, README.md:63; cargo reads it and rust-toolchain.toml from the tree's root itself: no build_env).
+# Env and run are scripts/play-low-end.cmd, "nearly every setting of the measured runs in one file" (README.md:56-57), run from target\release (:18, 90).
+# Not done: its log redirect (run.out.log, run.err.log beside victory.exe, play-low-end.cmd:90); VICTORY_MNK_BINDINGS, set only when the user has copied
+# scripts\bindings.example.txt to scripts\bindings.ini (:16-17, README.md:80-82): preset_mnk below; the rest of the README (:110-300) is VI-BR-PORT's own, for an RTX 4060 Ti.
+name = "lowend"
+fork = "VIctory"   # via VI-BR-PORT (README.md:5-6, 100-101: "VI-BR-PORT (the base), VIctory and its contributors")
+gpu = "AMD RX 7600 8 GB"   # its one measured card (README.md:15; the picker's filter)
+rank = 31   # i95 rank: score 61.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "victory-low-end 6fa8ab7 (GPL-3.0): a VI-BR-PORT based VIctory for 4C/8T CPUs and 8 GB cards, on an RX 7600 8 GB + i7-4790 + 32 GB, Windows 10, 1280x720 upscaled to 1080p with FSR frame generation: about 9 fps rendered in the open world (17-19 shown), 12.2 average over one 22-minute session (10.7 in its first 8 minutes); playable-ish, not smooth; the card stopped responding twice in about two hours, ray tracing off, about 22 GB RAM used (author); not yet run here"
+upstream = "https://github.com/caiocpl/victory-low-end"
+updated = "2026-12-03 10:27"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 63   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # README.md:66
+exe = "target/release/victory.exe"   # play-low-end.cmd:18, 90
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # Cargo.toml:78-83
+diag_exe = "target/diag/victory.exe"
+cwd = "target/release"   # play-low-end.cmd:18 (cd /d target\release)
+run = ["run", "{game_exe}", "--console", "series-s", "--execute"]   # play-low-end.cmd:90
+prewarm = ["shaders", "{game}", "--jobs", "{jobs}"]   # apps/victory/src/main.rs:104-112 Shaders (README.md:261-266: once per build of the translator, with VICTORY_RT_MISS=1 set, as [env] has it; then `warm --used` after a run, main.rs:113-130)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # play-low-end.cmd:14
+cache_env = "VICTORY_CACHE_DIR"   # play-low-end.cmd:15 (default %LOCALAPPDATA%\victory\cache)
+agility = false   # apps/victory/src/agility.rs:15-20: D3D12SDKVersion 619, always exported, and with no matching D3D12\D3D12Core.dll "every call fails" (:10-12; i95 ships 1.614.1): the agility setup step puts 1.619.6
+
+# Microsoft.Direct3D.D3D12 1.619.6 from nuget.org, D3D12Core.dll and d3d12SDKLayers.dll into target\release\D3D12 and target\diag\D3D12 (README.md:70-72: "1.619.x", not in the repository)
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub, Kits/FidelityFX/signedbin's DX12 DLLs into %LOCALAPPDATA%\i95\fidelityfx for the PC FSR upscaler and frame generation
+# (README.md:73-74; apps/victory/src/run.rs:66-79, crates/victory-hle/src/modules/fidelityfx.rs:34, crates/victory-gpu/src/framegen.rs:49; the script puts them beside victory.exe, play-low-end.cmd:22-23; not shipped: AMD licence)
+setup = [
+  "agility: powershell -NoProfile -Command \"$t=Join-Path $env:TEMP 'd3d12-1.619.6.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.619.6 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.619.6'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# The README's switches (README.md:44-57, 74, 90-93) and scripts/play.ps1's (VI-BR-PORT's measured base on an RTX 4060 Ti, README.md:273-291)
+preset_no_fsr = ["VICTORY_FSR_PC=0", "VICTORY_FIDELITYFX_FRAMEGEN=0"]   # README.md:73-74 (without AMD's upscaler DLL)
+preset_no_framegen = ["VICTORY_FIDELITYFX_FRAMEGEN=0"]   # README.md:28-29 (about 9 rendered, shown once; F4 pauses it in game, README.md:54)
+preset_no_clamp_pool = ["VICTORY_CLAMP_POOL=0", "VICTORY_CARD_COPY_TRIM=0"]   # README.md:44-46 (undoes the 1.5 GB card-memory saving, to compare)
+preset_table_runs = ["VICTORY_BURY_LAG=4"]   # README.md:88-91 (what the measured table's runs used; the script's 64 is a precaution)
+preset_title_wins = ["VICTORY_TITLE_WINS=1", "VICTORY_STEPS_MORE=0"]   # README.md:56-57 (the newer measured runs; experimental)
+preset_title_priority = ["VICTORY_TITLE_PRIORITY_MAX="]   # README.md:51-53, 92-93 (the title's threads at their own priority: 5-15 s freezes seen with it)
+preset_vibrport_nvidia = ["VICTORY_FSR_PC=0", "VICTORY_FIDELITYFX_FRAMEGEN=0", "VICTORY_UPSCALER=6", "VICTORY_MEMORY_CARD_MB=1024", "VICTORY_TEXTURE_NO_WAIT=1", "VICTORY_JOIN_PARTS=8", "VICTORY_CARD_COMPARE_EVERY=30", "VICTORY_INDIRECT_WINDOW=1", "VICTORY_CARD_AWAKE=0", "VICTORY_AMBIENT=constant:0.1:0.5", "VICTORY_AMBIENT_AIR=0.8"]   # scripts/play.ps1:19-42 (the title's own upscaler, the RTX 4060 Ti base)
+preset_safe = ["VICTORY_UNDER_WIDE=0", "VICTORY_LAND_ECHO=0", "VICTORY_THIN=0", "VICTORY_PORT_GUARD=0", "VICTORY_PORT_JOURNAL=0", "VICTORY_CARD_TOUCHED=0"]   # play.ps1:4, 35-42 (-Safe: "the first thing to try when something is wrong")
+preset_ray_tracing = ["VICTORY_RT_MISS=", "VICTORY_BVH_BUILDER=1"]   # play.ps1:5-6, 43-45 (-RayTracing: about a third slower; the shader cache is keyed on VICTORY_RT_MISS, so the shaders step runs again)
+preset_series_x = ["--console=series-x"]   # play.ps1:8
+preset_8gb_laptop = ["VICTORY_MEMORY_CARD_MB=2048", "VICTORY_HEAP_RECHECK=0"]   # docs/benchmarks-4060-laptop-8gb.md:29-38 (RTX 4060 Laptop: 1-3 fps at 1024, 13-17 at 2048)
+preset_mnk = ["VICTORY_MNK_BINDINGS=..\\..\\scripts\\bindings.ini"]   # play-low-end.cmd:16-17 (copy scripts\bindings.example.txt to scripts\bindings.ini first, README.md:80-82)
+
+[env]   # play-low-end.cmd:19-89
+VICTORY_LOG = "info"   # :19
+VICTORY_WINDOW_MAX = "1600x900"   # :20-21 (a window that fits a 1080p monitor)
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # :22-23 (%CD%, beside victory.exe); i95: where the setup step puts AMD's DLLs
+VICTORY_RT_MISS = "1"   # :24 (ray tracing off, README.md:96)
+VICTORY_PORT_CONSTANTS = "0"
+VICTORY_THIN = "1"
+VICTORY_PORT_GUARD = "1"
+VICTORY_PORT_JOURNAL = "1"
+VICTORY_CARD_TOUCHED = "1"
+VICTORY_MEMORY_CARD_MB = "512"
+VICTORY_FSR_PC = "1"   # :31 (the PC FSR upscaler, run.rs:66-79)
+VICTORY_FIDELITYFX_FRAMEGEN = "1"   # :32 (each frame shown twice, README.md:28)
+VICTORY_PIPELINE_BOOK = "1"
+VICTORY_DISPLAY_MODE = "1920x1080"
+VICTORY_TEXTURE_NO_WAIT = "0"
+VICTORY_RELAY = "2"
+VICTORY_WIDE_BACK = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_RELAY_COPY = "1"
+VICTORY_CARD_STEPS = "2"
+VICTORY_CARD_AWAKE = "1"
+VICTORY_SHOW_AFTER = "1"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_TEXTURE_MAX = "1024"
+VICTORY_LOW_EARLY_MB = "0"
+VICTORY_THIN_THREADS = "6"
+VICTORY_UNDER_THREADS = "6"
+VICTORY_LAND_THREADS = "4"
+VICTORY_MAP_THREADS = "1"
+VICTORY_PIPELINE_WORKERS = "2"
+VICTORY_PIPELINE_LOWEST = "1"
+VICTORY_CARD_COMPARE_EVERY = "20"
+VICTORY_TEXTURE_ROOM_PERCENT = "65"
+VICTORY_CARD_ROOM_FOR_TARGETS_MB = "1700"
+VICTORY_WC_NO_BACK = "1"
+VICTORY_WC_NO_BACK_MIN_KB = "1024"
+VICTORY_INDIRECT_ORDER = "0"
+VICTORY_KEPT_SWEEP = "8"
+VICTORY_INDIRECT_REST = "0"
+VICTORY_HELPER_PRIORITY = "1"
+VICTORY_TITLE_PRIORITY_MAX = "0"   # :62 (README.md:51-53, 92-93: no 5-15 s freezes in three sessions)
+VICTORY_SUBMIT_FRAMES = "2"
+VICTORY_KEEP_SHOWN = "2"
+VICTORY_TEXTURE_AWAY_MS = "10000"
+VICTORY_LAND_SKIP = "1"
+VICTORY_CARD_BUFFERS_MIN_KB = "64"
+VICTORY_KEEP_FREED = "1"
+VICTORY_LATE_WAIT_LISTS = "96"   # :69-73 (AMD's 2 GB aperture segment: 96 lists and the back-off from 92%, 10.3-11.1 fps on an RX 6600)
+VICTORY_SEGMENT_TIGHT = "92"
+VICTORY_BURY_LAG = "64"   # :74 (README.md:88-91: a precaution after two driver resets, not a proven fix)
+VICTORY_SNAPSHOT_POOL = "32"
+VICTORY_SEND_BAR = "0"
+VICTORY_PLACED_ORDER = "1"
+VICTORY_FETCH_CHECK = "1"
+VICTORY_WIDE_SPIN = "100"
+VICTORY_INDIRECT_WINDOW = "1"
+VICTORY_INDIRECT_BATCH = "2"
+VICTORY_JOIN_PARTS = "16"
+VICTORY_JOIN_LISTS = "96"
+VICTORY_TEXTURE_STAGE_MS = "8"
+VICTORY_FPS = "1"   # :85 (a counter that counts generated frames, F3 hides it, README.md:55)
+VICTORY_AMBIENT = "estimate:1:0.06"   # :86-89 (the stand-in for ray-traced indirect light)
+VICTORY_AMBIENT_OUTSIDE = "1:0.16"
+VICTORY_AMBIENT_KEY = "0.2:8:room:air:geo"
+VICTORY_AMBIENT_AIR = "0.5"

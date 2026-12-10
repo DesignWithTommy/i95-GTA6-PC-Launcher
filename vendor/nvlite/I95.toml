@@ -1,0 +1,61 @@
+# i95 launcher spec for vendor/nvlite: Dipuuu111's VIctory-NVIDIA-Lite, CNF's larp v1.1.0 with its own changes, "tuned for 8 GB VRAM / 16 GB RAM NVIDIA PCs and crisp native visuals" (README.md:1-3).
+# Build and run are README.md:25-28 from the tree's root; rust-toolchain.toml (1.98.1) and .cargo/config.toml (TRACY_CLIENT_SYS_CXXFLAGS) sit at that root, so cargo reads them itself: no build_env.
+# The replacement shaders are compiled by the build (apps/larp/build.rs:75-95, 124: Windows SDK dxc.exe, or DXC) into target\shader-replace, but the layer looks for shader-replace beside the exe
+# or two folders up (crates/larp-gpu/src/shader_replace.rs:4-8, 234-237), which from target\release is the tree's root: LARP_SHADER_REPLACE names the build's folder.
+# Not done: the NVIDIA driver shader heap (0x001ABC0F, 1024 or 2048 MiB), `target\release\larp.exe nv-profile --mb 2048` (1024 on 8 GB cards) as administrator (apps/larp/src/main.rs:143-155; docs/faq.md:38-46);
+# its release zip's scripts (configure.cmd, series-x.cmd, series-s.cmd, options.ini; docs/releases.md:25) are not in the source; the MFG Unlocker and DittoSR (someone else's DLLs, docs/environment-variables.md:49-50, 59).
+# No Streamline step: this tree has no streamline.rs; DLSS frame generation goes through NGX (LARP_FG_BACKEND=ngx, the default, docs/environment-variables.md:54), nvngx_dlssg.dll from LARP_DLSS_PATH (crates/larp-gpu/src/dlssfg.rs:430).
+name = "nvlite"
+fork = "larp"   # README.md:1, 7, 17 (CNF larp v1.1.0); CREDITS.md:5-8 (VIctory, VIctory-NVIDIA / Darner, XCL); its branch backup/victory-v1-main is the older VIctory-NVIDIA-Lite
+gpu = "NVIDIA RTX 5060 Laptop 8 GB"   # its test PC (release v2026.12.07.01 notes: RTX 5060 Laptop 8 GB / 16 GB RAM)
+rank = 11   # i95 rank: score 65.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory-NVIDIA-Lite df0772e (GPL-3.0-or-later): Dipuuu111's merge onto CNF's larp v1.1.0 for 8 GB NVIDIA cards and 16 GB PCs, with discrete-GPU selection, a Series S native upscaler fallback, a RAM-sized Series X stream budget and F10 clarity settings, on an RTX 5060 Laptop 8 GB + 16 GB: 37.0 fps median raw on Series S at native 1080p, upscaler and frame generation off (LARP_GUARD_HOT=30), 31.85 on Series X at native 1080p, 23.3 with RT Ultra (overnight benchmark, release notes); not yet run here"
+upstream = "https://github.com/Dipuuu111/VIctory-NVIDIA-Lite"
+updated = "2026-12-06 15:54"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 58   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "-p", "larp", "--locked"]   # README.md:26; needs dxc and a C++17 compiler (README.md:23)
+exe = "target/release/larp.exe"   # README.md:27
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "larp", "--features", "diagnostics"]   # Cargo.toml:72-76
+diag_exe = "target/diag/larp.exe"
+cwd = "."   # README.md:27 runs target\release\larp.exe from the tree's root
+run = ["run", "{game_exe}", "--execute", "--console", "series-x"]   # README.md:27; apps/larp/src/main.rs:106-136 (with no --stream-budget, Series X on a PC of 20 GB of RAM or less gets about 22% of it, at least 2000 MB: apps/larp/src/run.rs:213-215, 687-730)
+# no prewarm: `translate` only reports what the translator cannot handle (main.rs:87-104); LARP_PRELOAD=1 makes only the pipelines earlier runs listed (docs/environment-variables.md:74)
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/larp/build.rs
+game_env = "LARP_GAME_DIR"   # crates/larp-core/src/config.rs:12, 29
+cache_env = "LARP_CACHE_DIR"   # config.rs:14, 27 (saves go to LARP_DATA_DIR, :18, 28)
+agility = false   # apps/larp/src/agility.rs:18-24, 30-48: D3D12SDKVersion 620 (1.620.2) from .\D3D12\, always exported (build.rs:32-33), not i95's 1.614.1 (a 1.614 there is used as 614, without byte views): the agility setup step puts it (README.md:23)
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside larp.exe (README.md:23; agility.rs:11-14: "the package Microsoft.Direct3D.D3D12 on nuget.org");
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR upscaling and frame generation (crates/larp-gpu/src/ffx.rs:1-5, 360-366: LARP_FSR_PATH);
+# NVIDIA DLSS v310.9.16 from NVIDIA's GitHub into %LOCALAPPDATA%\i95\dlss for DLSS and DLSS frame generation (crates/larp-gpu/src/dlss.rs:688-689: LARP_DLSS_PATH, after the program's folder; dlssfg.rs:430).
+# None is in the source; the game starts without them (its own upscaler, no frame generation; README.md:9: Series S falls back to the title's mode 6).
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "dlss: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\dlss'; if (-not (Test-Path (Join-Path $d 'nvngx_dlss.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $b='https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/lib/Windows_x86_64/rel/'; foreach ($f in 'nvngx_dlss.dll','nvngx_dlssg.dll') { Invoke-WebRequest -UseBasicParsing ($b+$f) -OutFile (Join-Path $d $f) } }\" [asks first: download]",
+]
+
+# Its F10 menu's options, each fixed by a variable (crates/larp-game/src/settings.rs:255-530; values as crates/larp-hle/src/settings.rs:194-240 reads them), and run's switches (main.rs:117-131)
+preset_measured = ["--console=series-s", "LARP_RESOLUTION=1920x1080", "LARP_SCALING_MODE=1/1", "LARP_UPSCALER=off", "LARP_GUARD_HOT=30"]   # release v2026.12.07.01 notes: 37.0 fps median raw (Native 1080p 1/1, upscaler off, FG off; GUARD_HOT docs/environment-variables.md:76)
+preset_series_s = ["--console=series-s"]   # main.rs:117-120; docs/faq.md:19 (1920x1080 out); docs/setup-and-quickstart.md:74 (for 8-10 GB cards)
+preset_native_clarity = ["LARP_SCALING_MODE=1/1", "LARP_MOTION_BLUR=off", "LARP_VRS=off", "LARP_MIP_BIAS=-0.5", "LARP_TEX_UPGRADES=20"]   # README.md:12 (its "crisp native visuals" settings; settings.rs:432-500)
+preset_dlss = ["LARP_UPSCALER=dlss", "LARP_UPSCALER_SCALE=0.667"]   # settings.rs:276-302 (quality, 0.667)
+preset_dlaa = ["LARP_UPSCALER=dlss", "LARP_UPSCALER_SCALE=1"]   # README.md:11 (native 1.0x / DLAA)
+preset_dlss_fg = ["LARP_UPSCALER=dlss", "LARP_FRAME_GENERATOR=dlss", "LARP_FRAME_GENERATION=2x"]   # settings.rs:372-390 (DLSS frame generation, RTX 40 and 50)
+preset_fsr = ["LARP_UPSCALER=fsr", "LARP_UPSCALER_SCALE=0.667"]   # settings.rs:276-302 (FSR 4 on the AMD cards that have it, else FSR 3.1)
+preset_fsr_fg = ["LARP_FRAME_GENERATOR=fsr", "LARP_FRAME_GENERATION=2x"]   # settings.rs:372-390 (FSR makes one; needs DLSS or FSR upscaling)
+preset_no_upscaler = ["LARP_UPSCALER=off"]   # dlss.rs:62: the title's own, unhooked
+preset_reflex_boost = ["LARP_REFLEX=boost"]   # settings.rs:392-400
+preset_1080p = ["LARP_RESOLUTION=1920x1080"]   # settings.rs:255-260 (taken only at start)
+preset_1440p = ["LARP_RESOLUTION=2560x1440"]
+preset_30fps = ["LARP_FRAME_RATE=30"]   # settings.rs:262-273 (30, 40 or 60)
+preset_40fps = ["LARP_FRAME_RATE=40"]
+preset_60fps = ["LARP_FRAME_RATE=60"]
+preset_low_vram = ["--stream-budget=2000", "LARP_TEXTURE_DETAIL=1"]   # docs/faq.md:53-54 (stream_budget 2000 on 8 GB cards; texture detail -1); settings.rs:402-410
+preset_6gb = ["--console=series-s", "--stream-budget=1500", "LARP_UPSCALER=dlss", "LARP_UPSCALER_SCALE=0.5", "LARP_TEXTURE_DETAIL=2"]   # docs/setup-and-quickstart.md:75 (6 GB: series-s, 1500, DLSS Performance, texture detail -2)
+preset_pipeline_wait = ["LARP_PIPELINE_WAIT_MS=4"]   # docs/environment-variables.md:78; release notes: 34.05 fps median on Series S, fewer compile hitches
+
+[env]
+LARP_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:234-237 (relative to cwd, the tree's root; build.rs:124 writes there)
+LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:363-366; i95: where the setup step puts AMD's DLLs; missing there = no FSR
+LARP_DLSS_PATH = "%LOCALAPPDATA%\\i95\\dlss"   # dlss.rs:688-689; i95: where the setup step puts nvngx_dlss.dll; missing there = no DLSS

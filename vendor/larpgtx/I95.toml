@@ -1,0 +1,63 @@
+# i95 launcher spec for vendor/larpgtx: spoffer's larp-gtx-edition ("Vice Pascal"), a fork of gamingwithhomie's larp community fork (README.md:1-5, 32-39) for GPUs without ray tracing
+# or mesh shaders, measured on a GTX 1080 Ti 11 GB (GTX_EDITION.md:1-3). Build is README.md:117-123 / GTX_EDITION.md:47-49 from the tree's root with its pinned toolchain (rust-toolchain.toml 1.98.1, not the
+# README's `RUSTUP_TOOLCHAIN=stable`); .cargo/config.toml sits at that root, so cargo reads it itself: no build_env.
+# The replacement shaders, with a no-rt variant of each (LARP_NO_RT, build.rs:163-171; picked by the layer itself, crates/larp-gpu/src/shader_replace.rs:366-398), are compiled into target\shader-replace,
+# but the layer looks for shader-replace beside the exe or two folders up (shader_replace.rs:4-11, 270-288), which from target\release is the tree's root, and `run` stops without it: LARP_SHADER_REPLACE names it.
+# Env is its v1.3 release's series-s.cmd (its release notes: Series S, 720p output, FSR quality, frame generation 2x, sharpening 0.3, Reflex off; those .cmd files are only in its package),
+# with docs/launchers/3-Play-SeriesS-KBM.bat:43-44's display and compile-thread choices; that launcher's keyboard-and-mouse switches are preset_kbm.
+# Not done: NVIDIA's shader heap setting, `target\release\larp.exe nv-profile --mb 2048` (or 1024 on 8-10 GB) once as administrator (README.md:49-53; docs/launchers/2-Fix-NVIDIA-ShaderHeap-RunAsAdmin.bat:22-35);
+# no prewarm: `larp precompile` (GTX_EDITION.md:20-22; apps/larp/src/main.rs:158-162, 247-262) builds only pipelines an earlier run listed and fails before the first run
+# (crates/larp-gpu/src/pipeline/precompile.rs:27-30), which would stop i95's launch; its package's preset\settings.ini picture settings.
+name = "larpgtx"
+fork = "larp"   # README.md:1-5 ("larp (Community Enhanced Fork)", a modified VIctory); README.md:127-131 credits VIctory, Darner and XCL
+gpu = "NVIDIA GTX 1080 Ti 11 GB"   # its one test card (GTX_EDITION.md:3, 39; its release notes; the picker's filter)
+rank = 32   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "larp-gtx-edition e25d398 (GPL-3.0-or-later): a larp fork for GPUs without ray tracing or mesh shaders (no-rt shader fallbacks, mesh-shader emulation), on a GTX 1080 Ti 11 GB at 720p output: 20-44 fps indoors and 12-22 fps in the open world at FSR ultra performance (432x240), 16-30 and about 15-20 at FSR quality; about 29 fps (57 shown) in cutscenes with FSR frame generation on Series S (author); not yet run here"
+upstream = "https://git.gtahub.st/spoffer/larp-gtx-edition"
+updated = "2026-12-09 05:03"   # the pinned upstream commit's date (git.gtahub.st API, local time)
+stars = 4   # git.gtahub.st stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "larp"]   # README.md:121; GTX_EDITION.md:48 (+--locked); needs the Windows SDK's dxc.exe and VS 2022 C++ build tools (README.md:117)
+exe = "target/release/larp.exe"   # README.md:122
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "larp", "--features", "diagnostics"]   # Cargo.toml:72-76
+diag_exe = "target/diag/larp.exe"
+cwd = "."   # the tree's root (its launchers pushd to the package root above bin\, docs/launchers/3-Play-SeriesS-KBM.bat:54)
+run = ["run", "{game_exe}", "--console", "series-s", "--execute"]   # 3-Play-SeriesS-KBM.bat:55; its release notes: Series S profile (main.rs:117-120: without --console, Series X)
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/larp/build.rs
+game_env = "LARP_GAME_DIR"   # crates/larp-core/src/config.rs:13, 30 (3-Play-SeriesS-KBM.bat:14)
+cache_env = "LARP_CACHE_DIR"   # config.rs:15, 28 (3-Play-SeriesS-KBM.bat:32; saves go to LARP_DATA_DIR, default %LOCALAPPDATA%\larp\data, :29, 91)
+agility = false   # apps/larp/src/agility.rs:16-52: D3D12SDKVersion 620 (1.620.2) from .\D3D12\; with another version there it asks Windows for that one, with none Windows' own (no byte-offset views): the agility setup step puts 1.620.2
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside larp.exe (agility.rs:11-14; docs/environment-variables.md:69: "Agility SDK 1.620 from bin\D3D12\");
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR upscaling and frame generation, the only ones a Pascal card has (crates/larp-gpu/src/ffx.rs:4, 350-365: LARP_FSR_PATH).
+# Not here: DLSS and Streamline (RTX only; LARP_DLSS_PATH, crates/larp-gpu/src/dlss.rs:689; environment-variables.md:54-55). None is in the source (AMD licence); without FidelityFX the title's own upscaler runs.
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# Its release presets and measured settings (v1.3 and v1.2 release notes; GTX_EDITION.md:39-44), its launchers (docs/launchers/README.md:16-20) and its own switches
+preset_open_world = ["LARP_UPSCALER_SCALE=0.58", "LARP_HALF_SHADOW=1", "LARP_TEXTURE_DETAIL=1"]   # v1.3's series-s-open.cmd: FSR balanced, half-rate shadows (crates/larp-gpu/src/draw.rs:503-512), textures 1 level down, FG 2x, sharpening 0.3
+preset_ultra_performance = ["LARP_UPSCALER_SCALE=0.333", "LARP_FRAME_GENERATION=off"]   # GTX_EDITION.md:39-41: 432x240 internal, 20-44 fps indoors, 12-22 open world
+preset_quality_no_fg = ["LARP_FRAME_GENERATION=off"]   # GTX_EDITION.md:40-41: FSR quality (~853x480), 16-30 indoors, about 15-20 open world
+preset_series_x = ["--console=series-x"]   # main.rs:117-120 (3-Play-SeriesX-KBM.bat:55; 16 GB+ cards, README.md:55)
+preset_1080p = ["LARP_RESOLUTION=1920x1080"]   # GTX_EDITION.md:43 (the dither shrinks with 1080p output + quality); crates/larp-game/src/settings.rs:239-260
+preset_stream_2000 = ["--stream-budget=2000"]   # README.md:65-67 (8-12 GB cards out of memory: stream_budget 2000-2500)
+preset_pipeline_wait = ["LARP_PIPELINE_WAIT_MS=8"]   # README.md:100; environment-variables.md:80 (caps a frame's wait for new pipelines while driving)
+preset_kbm = ["LARP_CONTROLS=mnk", "LARP_PROMPTS=keys", "LARP_MOUSE_CAMERA=direct", "LARP_KEYBOARD_DRIVING=1", "LARP_VEHICLE_AUTO_CENTER=0"]   # 3-Play-SeriesS-KBM.bat:37-42
+preset_pad_xbox = ["LARP_CONTROLS=pad", "LARP_PROMPTS=xbox"]   # docs/launchers/README.md:19
+preset_pad_ps = ["LARP_CONTROLS=pad", "LARP_PROMPTS=playstation", "LARP_DS_TRIGGERS=1"]   # docs/launchers/README.md:20
+preset_30fps = ["LARP_FRAME_RATE=30"]   # settings.rs:263-273 (30, 40 or 60)
+preset_skip_intro = ["LARP_SKIP_INTRO=1"]   # environment-variables.md:43
+
+[env]
+LARP_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:270-276 (relative to cwd, the tree's root; build.rs writes there, its no-rt\ and heap-2097152\ inside)
+LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:365 (3-Play-SeriesS-KBM.bat:35: bin\fsr); i95: where the setup step puts AMD's DLLs; missing there = no FSR
+LARP_RESOLUTION = "1280x720"   # its measured output (GTX_EDITION.md:39; v1.3 release notes: "720p output"); settings.rs:239-260
+LARP_UPSCALER = "fsr"   # settings.rs:276-283 (series-s.cmd: FSR)
+LARP_UPSCALER_SCALE = "0.667"   # settings.rs:286-300 (series-s.cmd: quality)
+LARP_FRAME_GENERATION = "2x"   # settings.rs:369-376 (series-s.cmd: frame generation 2x)
+LARP_FRAME_GENERATOR = "fsr"   # settings.rs:379-386 (FSR's: the one a GTX card runs)
+LARP_SHARPENING = "0.3"   # settings.rs:303-322 (series-s.cmd)
+LARP_REFLEX = "off"   # settings.rs:389-396 (series-s.cmd; GTX_EDITION.md:30: off by default in this fork)
+LARP_DISPLAY_MODE = "borderless"   # 3-Play-SeriesS-KBM.bat:43
+LARP_PRELOAD_THREADS = "high"   # 3-Play-SeriesS-KBM.bat:44

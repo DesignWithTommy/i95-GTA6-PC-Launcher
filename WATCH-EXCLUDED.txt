@@ -110,3 +110,16 @@ v0idlxb/grand-theft-auto-vi-pc-port  ships victory.exe
 vixworksinc/vix-pc  ships dlss/nvngx_dlss.dll,fsr/amd_fidelityfx_framegeneration_dx12.dll,fsr/amd_fidelityfx_loader_dx12.dll
 zanzysefu/victory-nvidia-test  ships victory.exe
 zelbrad/vida  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+angablade/revictory  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+djdarkmatter/gta6-xbox-dump-2d-map-patch-darmer  ships Map2DPatcher.exe
+extremista13/extreme  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+le0n22/cnf-kbm  ships dist/larp.exe
+lkxex/lucvia  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+louiseloveyou/larp-gtavi  ships larp fix 4.5.1/bin/D3D12/D3D12Core.dll,larp fix 4.5.1/bin/D3D12/d3d12SDKLayers.dll,larp fix 4.5.1/bin/SDL3.dll
+mbilozub/revictory  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+nootnoot1234/revictory-rdna2  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+remembering7896/revictory-zh  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+sweet-victory/protagonist-swap-mod  ships for-CNF/winmm.dll,for-Darner/protagonist-swap.dll
+sweet-victory/vicki-mod  ships for-CNL/winmm.dll,for-Darner/vicky-swap.dll
+tradiougta/revictory  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll
+zoltomd-creator/zmd-rv  ships bin/fidelityfx-2.4.0/amd_fidelityfx_framegeneration_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_loader_dx12.dll,bin/fidelityfx-2.4.0/amd_fidelityfx_upscaler_dx12.dll

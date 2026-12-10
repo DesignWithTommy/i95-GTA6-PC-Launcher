@@ -1,0 +1,111 @@
+# i95 launcher spec for vendor/turing: AirKyzzZ's VIctory-Turing, trustno1-coder/VIctory-NVIDIA tuned for RTX 20 cards with 6 GB and 16 GB of RAM, measured on an RTX 2060 6 GB.
+# Build is README.md:77 (+--locked is already there); run and env are its README.md:82 start, scripts/play-nvidia.ps1 -SeriesS -Dlss performance -Fps 30, with the set it adds by itself
+# on a PC with up to 24 GB of RAM and a card of 6 GB or less (play-nvidia.ps1:183-198, README.md:109-119, TURING.md:31-40), on top of its 16 GB-of-RAM lines (:179-182).
+# Not done: its edit of the title's settings.xml before each start (-GameSettings low on such PCs, play-nvidia.ps1:197-215: lodScale 0.5, grassLod 0.2 and the like);
+# its F1 menu's victory-settings.txt (:93-119, 296-300); its page-file advice (README.md:68-70: fixed at 32 GB or more on the fastest SSD); the Play-MyRig.cmd launcher (docs/rig-launcher.md: built for an RTX 4080 PC, not the 2060).
+name = "turing"
+fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:29-31, TURING.md:3-5), with fixes from foxhound, VIctory-NVIDIA-Lite, VIctory-RTX3050-4gb, ScarlettPort and Project-Echidna (README.md:121-129, 174-179)
+gpu = "NVIDIA RTX 2060 6 GB"   # its one test card (README.md:36-37, TURING.md:9-10; the picker's filter)
+rank = 17   # i95 rank: score 63.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory-Turing a077160 (GPL-3.0-or-later): VIctory-NVIDIA tuned for RTX 20 cards with 6 GB and 16 GB of RAM, on an RTX 2060 6 GB + Ryzen 5 2600X + 16 GB at Series S with DLSS Performance: 13-14 fps in the open world (74-77 ms a frame), no crash in 10+ min; 26-29 shown (13-15 rendered) with DLSS Ultra Performance and FSR 3 frame generation, with ghosting; stock upstream ran out of RAM at the world load there (author); not yet run here"
+upstream = "https://github.com/AirKyzzZ/VIctory-Turing"
+updated = "2026-12-02 06:00"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 74   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # README.md:77; play-nvidia.ps1:379 (rust-toolchain.toml 1.98.1 and .cargo/config.toml sit at the root, read by cargo itself)
+exe = "target/release/victory.exe"   # play-nvidia.ps1:371
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # Cargo.toml:80-84; play-nvidia.ps1:378
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # play-nvidia.ps1:436, 473: started from the repository's folder (victory.toml is read there)
+run = ["run", "{game_exe}", "--console", "series-s", "--execute"]   # play-nvidia.ps1:346, 471 with -SeriesS (README.md:82)
+prewarm = ["preload", "{game}", "--jobs", "{jobs}"]   # apps/victory/src/main.rs:443-467 Preload: `shaders` then `warm` over the title's folder (play-nvidia.ps1:449-467, -Preload)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # victory.example.toml:7-8
+cache_env = "VICTORY_CACHE_DIR"   # victory.example.toml:10-11
+agility = true   # apps/victory/src/main.rs:23-50, 159-185: D3D12SDKVersion 614 (1.614.1, its scripts/get-d3d12.ps1:10), or the version of the D3D12Core.dll beside it: i95's 1.614.1 is the one it asks for
+
+# NVIDIA Streamline v2.14.16 from NVIDIA's GitHub (sl.* and nvngx_dlss/nvngx_dlssg from its bin\x64, scripts/get-nvidia-sdks.ps1:7, 19, 123-150; Get-NVIDIA-DLSS.cmd, README.md:78)
+# into %LOCALAPPDATA%\i95\streamline for DLSS (play-nvidia.ps1:225-249: without it the title's own upscaler, no frame generation);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub, the two DX12 DLLs its scripts/get-amd-fsr.ps1:8, 14-19 fetch and the licence, into %LOCALAPPDATA%\i95\fidelityfx
+# for FSR 3 frame generation (Get-AMD-FSR.cmd, README.md:85-86; play-nvidia.ps1:251-287). Not shipped: NVIDIA and AMD licences.
+setup = [
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' -and $_.FullName -notmatch '\\\\development\\\\' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_framegeneration_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# play-nvidia.ps1's switches (:26-80) and README.md's tried settings
+preset_fsr_fg = ["VICTORY_FSR_FRAMEGEN=1", "VICTORY_FRAMEGEN_X=2", "VICTORY_TEXTURE_ROOM_PERCENT=80", "VICTORY_FRAMEGEN_ROOM_RESERVE=1"]   # -FrameGen -FgType fsr (:270-287; README.md:85-87: 24-25 shown from 12-13 rendered)
+preset_ultra_performance = ["VICTORY_DLSS_MODE=ultraperformance"]   # -Dlss ultraperformance (README.md:88-90: 77 -> 72 ms a frame, softer)
+preset_ultra_performance_fsr_fg = ["VICTORY_DLSS_MODE=ultraperformance", "VICTORY_FSR_FRAMEGEN=1", "VICTORY_FRAMEGEN_X=2", "VICTORY_TEXTURE_ROOM_PERCENT=80", "VICTORY_FRAMEGEN_ROOM_RESERVE=1"]   # README.md:89-90: 26-29 shown (13-15 rendered), its best; ghosting at that base (:92-95)
+preset_no_dlss = ["VICTORY_DLSS=", "VICTORY_DLSS_MODE=", "VICTORY_STREAMLINE_DIR="]   # -Dlss off (:225)
+preset_uncapped = ["VICTORY_FRAME_INTERVAL_MS=0", "VICTORY_TITLE_FPS=59"]   # -Fps 1000, the script's own default (:55, 290-294)
+preset_series_x = ["--console=series-x"]   # without -SeriesS (:346; 1440p output there, VICTORY_NATIVE_1440P, :216-217)
+preset_big_card = ["VICTORY_TEXTURE_BUDGET_MB=", "VICTORY_WINDOW_KB=1024", "VICTORY_INPLACE=", "VICTORY_INPLACE_VIEW=", "VICTORY_PORT_CONSTANTS=", "VICTORY_WRITTEN_RANGE=", "VICTORY_CARD_BUFFERS_MB=", "VICTORY_QUEUE_BATCH_MAX=", "VICTORY_RESIDENT_LATER=", "VICTORY_PROCESS_MEMORY="]   # a card over 6 GB with 16 GB of RAM: only :180-182 (:185 not met)
+preset_faces = ["VICTORY_LEAVE_OUT=731a39171b568298"]   # the face relocation pass back in (:159-161; PLAY_FACES_FIX.cmd)
+
+[env]   # play-nvidia.ps1:125-172 $settings, :180-198 on 16 GB of RAM with a 6 GB card, :235 -Dlss performance, :295 -Fps 30, :428
+VICTORY_THIN = "1"   # :130-131
+VICTORY_JOIN_PARTS = "8"
+VICTORY_RELAY_COPY = "1"
+VICTORY_WIDE_BACK = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_CARD_STEPS = "2"
+VICTORY_CARD_BUFFERS_MIN_KB = "64"   # :134-135
+VICTORY_INDIRECT_WINDOW = "1"
+VICTORY_INDIRECT_BATCH = "2"
+VICTORY_UPLOAD_AHEAD = "1"
+VICTORY_SHOW_AFTER = "1"
+VICTORY_MAP_THREADS = "1"
+VICTORY_WC_NO_BACK = "1"   # :137
+VICTORY_WC_NO_BACK_MIN_KB = "1024"
+VICTORY_SOFT_VIEWS = "copies"   # :139
+VICTORY_TEXTURE_POOL = "1"   # :141-142
+VICTORY_RIPE_BLOCKS = "0"
+VICTORY_TEXTURE_NO_WAIT = "1"
+VICTORY_TEXTURE_CATCHUP = "0"
+VICTORY_TEXTURE_STAGE_MS = "32"
+VICTORY_LEVELS_ON_DEMAND = "auto"
+VICTORY_PRELUDE_UPLOADS = "1"   # :147-148 (VICTORY_POOL_SMALL: RTX 2060, Series S, about 10 fps to 13, :146)
+VICTORY_SHOW_NEW_LATER = "1"
+VICTORY_POOL_SMALL = "1"
+VICTORY_TABLED_REREAD = "1"
+VICTORY_QUEUE_HOST_TEXTURES = "0"
+VICTORY_HEAP_SYNC_FIRST = "1"   # :150-151
+VICTORY_SYNC_IN_PLACE = "1"
+VICTORY_SPANS_QUICK = "1"
+VICTORY_SYNC_FINE = "1"
+VICTORY_HEAP_SYNC_AT_SUBMIT = "1"
+VICTORY_TEXSPK_PASS_MS = "8"   # :154
+VICTORY_PASSES_HOT = "1"
+VICTORY_HELPER_PRIORITY = "1"
+VICTORY_AMBIENT = "0.8"   # :156
+VICTORY_AMBIENT_AIR = "1.5"
+VICTORY_AMBIENT_SPECULAR = "1"
+VICTORY_EARLY_DEPTH = "1"   # :158
+VICTORY_LEAVE_OUT = "02384a60fda6f2d0,731a39171b568298"   # :161 (face relocation and heat haze left out)
+VICTORY_PIPELINE_BOOK = "1"   # :163
+VICTORY_PIPELINE_LOWEST = "0"   # :167
+VICTORY_PIPELINE_WORKERS = "4"   # :122-124 (16 GB of RAM: 4)
+VICTORY_PIPELINE_SLOW = "0"
+VICTORY_SLOT_EVICT = "1"   # :169-171
+VICTORY_ALLOCATOR_TRIM = "1"
+VICTORY_BUDGET_PACK = "1"
+VICTORY_WINDOW_TAILS = "1"   # :180-182 (16 GB of RAM)
+VICTORY_TEXTURE_BUDGET_MB = "1500"   # :185-198 (up to 24 GB of RAM, a card of 6 GB or less; README.md:111-119)
+VICTORY_WINDOW_KB = "64"   # :191-192 (frames over 1 s 10 -> 2-3)
+VICTORY_INPLACE = "3"
+VICTORY_INPLACE_VIEW = "2"
+VICTORY_PORT_CONSTANTS = "0"   # :188-189 (renderer port 1 off: 133 -> 77 ms of GPU a frame)
+VICTORY_WRITTEN_RANGE = "1"
+VICTORY_CARD_BUFFERS_MB = "1400"   # :193-195 (77.1 -> 74.5 ms a frame, CPU 84 -> 62 %)
+VICTORY_QUEUE_BATCH_MAX = "1024"
+VICTORY_RESIDENT_LATER = "1"
+VICTORY_PROCESS_MEMORY = "0"
+VICTORY_DLSS = "1"   # :235 (-Dlss performance, README.md:82)
+VICTORY_DLSS_MODE = "performance"
+VICTORY_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # :227-235 (nvidia-sdk\Streamline\bin\x64 in its repo); i95: where the setup step puts NVIDIA's files; missing there = no DLSS
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # :252-257, 277 (amd-sdk\FidelityFX\bin in its repo); i95: where the setup step puts AMD's DLLs; read only with FSR frame generation
+VICTORY_FRAME_INTERVAL_MS = "33.333"   # :295 (-Fps 30, README.md:82)
+VICTORY_BVH_MISS = "1"   # :426-428 (play mode's defaults in the shader translation key)
+VICTORY_NAN_SCRUB = "1"
+VICTORY_SAMPLED_MARKS = "1"

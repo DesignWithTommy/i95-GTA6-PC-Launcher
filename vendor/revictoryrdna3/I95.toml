@@ -1,0 +1,65 @@
+# i95 launcher spec for vendor/revictoryrdna3: VGLALALA's ReVictory-RDNA3 v3, larp v1.3.0 (gamingwithhomie/larp) tuned for RX 7000 (RDNA 3) cards (README.md:9-13; v1 and v2 were ReVictory's own engine).
+# Build is README.md:380-396 from the tree's root with its pinned toolchain (rust-toolchain.toml); it makes target\release\ReVictory-RDNA3.exe (apps/larp/Cargo.toml:59-61), which reads D3D12\, fsr\, dlss\
+# and shader-replace\ beside it (README.md:366-375); scripts\play.ps1 runs it from its own folder (:76): cwd target/release. Env is play.ps1:40-72 and the launcher's recommended choices
+# (README.md:224-233: Series X, cap 60, FSR 3.1 Quality, frame generation off; apps/larp/src/choices.rs:13-29, 559-600), the in-launcher defaults mapped to larp's LARP_* switches (README.md:343-345).
+# Its replacement shaders are not in this repository (apps/larp/build.rs:201-207; scripts/shader-replace.ps1:5-9: made from the title's programs, kept outside it); the folder comes only from its
+# release package or REVICTORY_BUNDLE_DIR at build time (build.rs:336-361), and `run` stops when no folder is found (crates/larp-gpu/src/shader_replace.rs:415-460), so LARP_SHADER_REPLACE=0 runs
+# without them (shader_replace.rs:338-346). Its benchmarks used the release's replacements (docs/bench-2026-12-06.md): this build is not what was measured.
+# Not done: compiling larp's shaders\replace with scripts\shader-replace.ps1 -Source <larp's shaders\replace> (default out %LOCALAPPDATA%\revictory\shader-replace; then set LARP_SHADER_REPLACE to it);
+# scripts\rx7000-settings.ps1 (its settings.xml changes, :34-41); its launcher's -skipToIIS title switch (play.ps1:70-72, passed after `--`); no prewarm (first start compiles 20-30 minutes, README.md:235-237).
+name = "revictoryrdna3"
+fork = "larp"   # README.md:9-13 ("built on larp v1.3.0"); README.md:430-438 credits larp, larp-amd, VIctory and their authors
+gpu = "AMD RX 7900 XTX 24 GB"   # its tuning and test card (README.md:9-10, 35-37, 175-181; the picker's filter)
+rank = 4   # i95 rank: score 68.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "ReVictory-RDNA3 4ac4f50 (GPL-3.0-or-later): larp v1.3.0 tuned for RX 7000 (RDNA 3) with an F1 drawer, trainer and launcher; on an RX 7900 XTX + Ryzen 7 9800X3D + 32 GB, Series X, cap 60, FSR 4 Performance at 4K output, ray tracing on, frame generation off: 41.4 and 40.7 fps average, 32.0 1% low, no frame over 100 ms in two scripted runs; FSR 3.1 Balanced, frame generation off: 44.8 fps average, 34.2 1% low (author, with its release's replacement shaders); not yet run here"
+upstream = "https://github.com/VGLALALA/ReVictory-RDNA3"
+updated = "2026-12-09 16:41"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 345   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "larp"]   # README.md:388 (+--locked); needs the Windows SDK (SM 6.6, README.md:175-181)
+exe = "target/release/ReVictory-RDNA3.exe"   # README.md:389; apps/larp/Cargo.toml:59-61
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "larp", "--features", "diagnostics"]   # Cargo.toml:79-83
+diag_exe = "target/diag/ReVictory-RDNA3.exe"
+cwd = "target/release"   # scripts/play.ps1:76 (the exe's folder)
+run = ["run", "{game_exe}", "--execute"]   # README.md:288-291; play.ps1:70-71 (Series X: README.md:224-226; without arguments it opens its launcher instead, main.rs:232-235)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "LARP_GAME_DIR"   # crates/larp-core/src/config.rs:13, 30 (play.ps1:41)
+cache_env = "LARP_CACHE_DIR"   # config.rs:15, 28 (default %LOCALAPPDATA%\larp\cache, README.md:375)
+agility = false   # apps/larp/src/agility.rs:24, 40-47: D3D12SDKVersion 620 (1.620.2) from .\D3D12\ beside the exe, else the version found there or Windows' own: the agility setup step puts 1.620.2
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside ReVictory-RDNA3.exe (README.md:370, 392);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR 3.1 / FSR 4 upscaling and frame generation (crates/larp-gpu/src/ffx.rs:4, 66, 361; play.ps1:49-52: LARP_FSR_PATH);
+# NVIDIA DLSS v310.9.16 from NVIDIA's GitHub into %LOCALAPPDATA%\i95\dlss for DLSS on an NVIDIA card (crates/larp-gpu/src/dlss.rs:831-834: LARP_DLSS_PATH, else dlss\ beside the exe).
+# None is in the source (AMD and NVIDIA licences); without FidelityFX the title's own upscaler runs.
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "dlss: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\dlss'; if (-not (Test-Path (Join-Path $d 'nvngx_dlss.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $b='https://raw.githubusercontent.com/NVIDIA/DLSS/v310.9.16/lib/Windows_x86_64/rel/'; foreach ($f in 'nvngx_dlss.dll','nvngx_dlssg.dll') { Invoke-WebRequest -UseBasicParsing ($b+$f) -OutFile (Join-Path $d $f) } }\" [asks first: download]",
+]
+
+# Its launcher's choices (choices.rs:29, 559-600; README.md:224-249) and own switches (README.md:354-364)
+preset_balanced = ["LARP_UPSCALER_SCALE=0.58"]   # README.md:243-249: FSR 3.1 Balanced, frame generation off, 44.8 fps avg / 34.2 1% low
+preset_performance = ["LARP_UPSCALER_SCALE=0.5"]   # choices.rs:29
+preset_fsr4 = ["LARP_FSR_VERSION=4"]   # choices.rs:588 (FSR 4 on RX 9000; README.md:35-48 measured FSR 4 Performance at 4K)
+preset_fsr4_4k = ["LARP_FSR_VERSION=4", "LARP_UPSCALER_SCALE=0.5", "LARP_RESOLUTION=3840x2160"]   # README.md:35-48: its headline run (41.4 / 40.7 fps avg)
+preset_fg = ["LARP_FRAME_GENERATION=2", "LARP_FRAME_GENERATOR=fsr"]   # choices.rs:590-596 (README.md:229: off is its recommendation)
+preset_series_s = ["--console=series-s"]   # play.ps1:71; main.rs:164
+preset_1440p = ["LARP_RESOLUTION=2560x1440"]   # crates/larp-game/src/settings.rs:299
+preset_1080p = ["LARP_RESOLUTION=1920x1080"]
+preset_uncapped = ["LARP_FRAME_RATE=120"]   # settings.rs:312 (README.md:112: 60 is the default cap)
+preset_no_cheats = ["LARP_RV_CHEATS=0"]   # README.md:359 (cheats and their hook off)
+preset_no_overlay = ["LARP_RV_OVERLAY=0"]   # README.md:356 (F1 drawer off)
+
+[env]
+LARP_SHADER_REPLACE = "0"   # shader_replace.rs:338-346: replacements off (none in the source; see above)
+LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # play.ps1:49-52 (else fsr\ beside the exe); i95: where the setup step puts AMD's DLLs; missing there = no FSR
+LARP_DLSS_PATH = "%LOCALAPPDATA%\\i95\\dlss"   # dlss.rs:831-834; i95: where the setup step puts nvngx_dlss.dll
+LARP_DATA_DIR = "%LOCALAPPDATA%\\revictory\\data"   # play.ps1:43 (its saves and settings.ini, README.md:371-372)
+LARP_DS_TRIGGERS = "1"   # play.ps1:62-64; choices.rs:13-14 (its BASE)
+LARP_TRAINER = "1"
+LARP_ENV_START_ONLY = "1"
+LARP_UPSCALER = "fsr"   # choices.rs:568-600; README.md:227-229 (FSR 3.1 Quality)
+LARP_UPSCALER_SCALE = "0.667"   # choices.rs:29, 583
+LARP_FSR_VERSION = "3"   # choices.rs:588; ffx.rs:66
+LARP_FRAME_GENERATION = "0"   # choices.rs:590 (off, README.md:229)
+LARP_FRAME_RATE = "60"   # README.md:112, 226
+LARP_DISPLAY_MODE = "borderless"   # choices.rs:600

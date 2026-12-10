@@ -1,0 +1,49 @@
+# i95 launcher spec for vendor/justcity: JustNowaa's JustCity, a modified Darner (TrustNo1's VIctory fork for NVIDIA RTX), tuned and measured on an RTX 4050 Laptop 6 GB.
+# Build is README.md:124; run is `darner play` (apps/darner/src/play.rs:1-4: what a double click does, "what scripts\play-nvidia.ps1 does, built in") with the title named, which skips its launcher window
+# (apps/darner/src/main.rs:654-682: that window opens only for a bare start). play sets its own switches (play.rs:69-200 SETTINGS) and its picture settings (play.rs:1087-1107 BASE_MENU:
+# Series S, a 1280x720 scene, DLSS Quality, medium textures, frame generation off, sharpening 0.5, mouse and keyboard; README.md:60-63), and clears every other DARNER_ variable first
+# (play.rs:434-461: only paths and input settings are kept). So there is no [env] of switches here: picture choices are made in the game's F1 menu (README.md:70-89), saved to
+# %LOCALAPPDATA%\darner\justcity-settings.txt (play.rs:770-776, 2334), and they win over play's flags (play.rs:1356-1397); the presets below pass play's own --set (play.rs:536-538, 1493-1499).
+# Not run under i95 (stdin is not a terminal): play's own download questions are skipped (play.rs:1649, 1699, 1779) except Microsoft's D3D12 runtime, fetched from nuget.org without asking where
+# the card has no shader model 6.6 (play.rs:2073-2085; i95's Agility copy beside the exe covers that). DLSS picked in F1 makes it fetch NVIDIA's files itself (play.rs:1640-1646), and F1's MFG UNLOCKER
+# (off by default) fetches someone else's mod from its author's GitHub (play.rs:25-30; dashdogy/MFG-Unlocker, main.rs:505-510): leave that off.
+# Not done: its JustCity launcher window and FPS estimate (README.md:24-29; apps/darner/src/launcher_ui.rs); the Shift-held safe start (README.md:86-89).
+name = "justcity"
+fork = "VIctory"   # via Darner (README.md:7-11; CREDITS.md:3), which "began as a fork of VIctory" (docs/README-nvidia.md:4-5) from codec-d/cool_fox and VIctory-7900XTX (:171-176)
+gpu = "NVIDIA RTX 4050 Laptop 6 GB"   # its one measured card (README.md:29, 103, 109; RTX 20 or later, README.md:37-38; the picker's filter)
+rank = 40   # i95 rank: score 60.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "JustCity 448a2a8 (GPL-3.0-or-later): a modified Darner (a VIctory fork for RTX cards with DLSS, DLSS or FSR frame generation and an F1 settings menu), on an RTX 4050 Laptop 6 GB + i5-13500H + 32 GB in the open world, Fast profile, medium textures, frame generation off: 18-27 fps with a 1280x720 scene and DLSS Quality, 20-35 with a 960x540 scene and DLSS Performance (busy city to quiet places); about 1.7x that shown with frame generation 2x; its other cards' figures are estimates (author); not yet run here"
+upstream = "https://github.com/JustNowaa/JustCity"
+updated = "2026-12-07 12:18"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 140   # GitHub stars when last checked
+build = ["cargo", "build", "--locked", "--release", "-p", "darner"]   # README.md:124 (needs the VS Build Tools' C++ workload, :118-119)
+exe = "target/release/darner.exe"   # README.md:127 (the release renames it JustCity.exe)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "darner", "--features", "diagnostics"]   # Cargo.toml:84-87
+diag_exe = "target/diag/darner.exe"
+cwd = "."   # scripts/play.ps1:159 (darner.toml is looked for there)
+run = ["play", "{game_exe}"]   # apps/darner/src/main.rs:484-489 Play; play.rs:497-500 (the title named: no launcher window)
+prewarm = ["preload", "{game}", "--jobs", "{jobs}"]   # README.md:26-28 (its game preparation: shaders, then pipelines); main.rs:455-480 Preload, with play's switches applied first (main.rs:727-731)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "DARNER_GAME_DIR"   # play.rs:434-438 (kept by play); Play-Darner.cmd:7
+cache_env = "DARNER_CACHE_DIR"   # play.rs:439 (kept by play); Play-Darner.cmd:19-20
+agility = true   # apps/darner/src/main.rs:33-54: it asks Windows for the version of whatever D3D12\D3D12Core.dll is beside it, tested with 1.614 (scripts/get-d3d12.ps1:10, 17-22: 1.614.1, i95's own)
+
+# AMD FidelityFX SDK v2.4.0 (scripts/get-amd-fsr.ps1:10, 16-20, 54) from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx: FSR 3 frame generation on cards without DLSS frame generation (play.rs:16-18, 822-828);
+# NVIDIA Streamline v2.14.16 (scripts/get-nvidia-sdks.ps1:7, 19, 128: sl.*.dll with nvngx_dlss.dll and nvngx_dlssg.dll) from NVIDIA's GitHub into %LOCALAPPDATA%\i95\streamline for DLSS and DLSS frame generation
+# (play.rs:11-14, 803-810). Neither is shipped (AMD and NVIDIA licences); without them the title runs with its own upscaling and no frame generation (play.rs:11-14).
+setup = [
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+]
+
+# play's own --set (play.rs:536-538), each a switch its SETTINGS comments name as the way back
+preset_no_larp_mips = ["--set=DARNER_LARP_MIPS=0"]   # play.rs:174-178 (the title's own mip streaming instead of larp's stage 2)
+preset_no_submit_split = ["--set=DARNER_SUBMIT_SPLIT=0"]   # play.rs:135-140 (if distant trees flicker)
+preset_card_awake = ["--set=DARNER_CARD_AWAKE=1"]   # play.rs:79-81 (slower in its measurement: 17.4 against 19.0 fps)
+preset_card_meter = ["--set=DARNER_CARD_METER=1"]   # play.rs:154-159 (the card-time figure back, about 0.4 fps)
+preset_hwrt_wc_back = ["--set=DARNER_HWRT_WC_NO_BACK=0"]   # play.rs:185-190 (if ray-traced light blinks)
+preset_title_priorities = ["--set=DARNER_TITLE_PRIORITY_MAX=2"]   # play.rs:142-148 (the title's threads as it asks)
+
+[env]   # only the variables play keeps (play.rs:434-458); the switches are play's own
+DARNER_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # play.rs:822-828; i95: where the setup step puts AMD's DLLs; missing there = its own folder, then no FSR 3
+DARNER_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # play.rs:803-810; i95: where the setup step puts NVIDIA's DLLs; missing there = its own folder, then no DLSS

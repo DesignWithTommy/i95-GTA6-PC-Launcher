@@ -41,6 +41,21 @@ All of the VIctory forks build on [VIctory](https://github.com/Marvisak/VIctory)
 | `vendor/victorylite` | [VIctory-LITE](https://github.com/vix0e0e/VIctory-LITE) | vix0e0e | GPL-3.0 |
 | `vendor/victoryrtx` | [victory-rtx](https://github.com/aleksesipenko/victory-rtx) | aleksesipenko | GPL-3.0 |
 | `vendor/victoryx` | [VictoryX](https://github.com/VictoryX-dev/VictoryX) | VictoryX-dev | GPL-3.0 |
+| `vendor/bogdy` | [victory-bogdy](https://github.com/ByBogdy/victory-bogdy) | ByBogdy | GPL-3.0 |
+| `vendor/deviant` | [deVIant](https://github.com/DanShag/deVIant) | DanShag | GPL-3.0 |
+| `vendor/gellhorn` | [port-gellhorn](https://github.com/luannzin/port-gellhorn) | luannzin | GPL-3.0 |
+| `vendor/intelarc` | [VIctory-Intel-Arc](https://github.com/MRSEEO/VIctory-Intel-Arc) | MRSEEO | GPL-3.0 |
+| `vendor/justcity` | [JustCity](https://github.com/JustNowaa/JustCity) | JustNowaa | GPL-3.0 |
+| `vendor/larp` | [larp](https://github.com/larpcity/larp) | larpcity | GPL-3.0 |
+| `vendor/larpamd` | [larp-amd](https://github.com/iceboerg00/larp-amd) | iceboerg00 | GPL-3.0 |
+| `vendor/longroad` | [longroad](https://github.com/Lesloo/longroad) | Lesloo | GPL-3.0 |
+| `vendor/lowend` | [victory-low-end](https://github.com/caiocpl/victory-low-end) | caiocpl | GPL-3.0 |
+| `vendor/minixs` | [MiniXS](https://github.com/Androtim/MiniXS) | Androtim | GPL-3.0 |
+| `vendor/nvlite` | [VIctory-NVIDIA-Lite](https://github.com/Dipuuu111/VIctory-NVIDIA-Lite) | Dipuuu111 | GPL-3.0 |
+| `vendor/revictoryrdna3` | [ReVictory-RDNA3](https://github.com/VGLALALA/ReVictory-RDNA3) | VGLALALA | GPL-3.0 |
+| `vendor/rx580` | [victory-rx580](https://github.com/bymsec/victory-rx580) | bymsec | GPL-3.0 |
+| `vendor/sixmoon` | [sixmoon](https://github.com/srmooon/sixmoon) | srmooon | GPL-3.0 |
+| `vendor/turing` | [VIctory-Turing](https://github.com/AirKyzzZ/VIctory-Turing) | AirKyzzZ | GPL-3.0 |
 
 ## Formerly listed
 

@@ -5,7 +5,7 @@
 name = "victoryrtx"
 fork = "foxhound"
 gpu = "NVIDIA RTX 4070 Ti SUPER 16 GB"   # its test card (README.md:24; the picker's filter)
-rank = 9   # i95 rank: score 64.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 16   # i95 rank: score 64.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory-RTX 9473dbd (GPL-3.0): foxhound with opt-in hardware DXR 1.1 ray tracing, on an RTX 4070 Ti SUPER 16 GB + i5-14600K at Series X 1440p, DLSS Quality + Frame Generation: ray tracing off, a 35-min open-world soak at 32 fps shown (median, p90 38), no crashes or TDRs; native DXR 15.7 rendered / 30 shown, no crashes; -PureRT 11-18 rendered over 18 min (author); not yet run here"
 upstream = "https://github.com/aleksesipenko/victory-rtx"
 updated = "2026-12-01 19:49"   # the pinned upstream commit's date (scripts/runtime-info.py)

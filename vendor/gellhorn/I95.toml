@@ -1,0 +1,86 @@
+# i95 launcher spec for vendor/gellhorn: luannzin's Port Gellhorn, one patch on a pinned larp (the ReVIctory-derived layer; it was ReVIctory with a patch up to its 0.2.0, README.md:51-53) for one small PC: RX 7600 8 GB, Xeon E5-2680 v4, 16 GB.
+# The tree holds no engine: its setup.ps1:44-59 clones larp at dfb8574 into larp\ and applies patches\larp-rx7600.patch (README.md:61-63); `prebuild` does the same, then the build is setup.ps1:61-62 from the tree's root.
+# larp's rust-toolchain.toml (1.98.1) and .cargo/config.toml (TRACY_CLIENT_SYS_CXXFLAGS) sit in larp\, which cargo does not read from the tree's root: build_env carries them.
+# Env and run are its launcher's start (launcher/src/play.rs:23-30, 92; settings.rs:592-650) on its own card's profile, "RX 7600, as measured" (settings.rs:362-370): presets/larp-rx7600.txt with its "This card only" lines,
+# the four F10 keeps in settings.ini (settings.rs:485-490) and the profile's world detail (settings.rs:384-398) as variables here, since i95 writes no settings.ini: F10 cannot change those while they are set.
+# Not done: its own launcher (port-gellhorn.exe, or its engine-v<version> release, README.md:5-8, 64-65: prebuilt); setup.ps1's FSR files from ReVIctory's repository (setup.ps1:16, 83-98): AMD's own from GPUOpen instead;
+# the shader-replace copy beside larp.exe (setup.ps1:100-101): LARP_SHADER_REPLACE names the build's folder; the launcher's save import, shader-cache move and its after-crash settings (preset_steady below).
+name = "gellhorn"
+fork = "larp"   # README.md:20-22, 51-53 (larp 1.2.3-amd.2, commit dfb8574; ReVIctory up to its 0.2.0)
+gpu = "AMD RX 7600 8 GB"   # its one test card (README.md:14-15, 295; the picker's filter)
+rank = 1   # i95 rank: score 73.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "Port Gellhorn 70b473e (GPL-3.0): one patch on larp for a small PC, on an RX 7600 8 GB + Xeon E5-2680 v4 + 16 GB, Windows 10, at Series S with FSR 3.1 Performance to 1920x1080, ray tracing on and its RX 7600 profile: 30.8 fps in the city, 33.9 in the prologue's cell, 30.8 inside a house (0.9.0, cap 60); FSR frame generation 58-61 shown, paced (0.10.0); 'Gone Fishing' played to the end on its older 0.5.0 engine (author); not yet run here"
+upstream = "https://github.com/luannzin/port-gellhorn"
+updated = "2026-12-09 16:26"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 18   # GitHub stars when last checked
+# larp from GitHub (gamingwithhomie/larp, now larpcity/larp; source only) at the commit setup.ps1:12 pins, and the patch, applied once (setup.ps1:44-59: skipped when it comes off in reverse)
+prebuild = [
+  "powershell -NoProfile -Command \"if (-not (Test-Path 'larp\\.git')) { git clone -c core.longpaths=true https://github.com/gamingwithhomie/larp larp; if ($LASTEXITCODE -ne 0) { exit 1 }; git -C larp checkout --quiet dfb857461bb539e645abc4ef4e2f17bf2c0bb257; if ($LASTEXITCODE -ne 0) { exit 1 } }; $p=(Resolve-Path 'patches\\larp-rx7600.patch').Path; git -C larp apply --reverse --check $p 2>$null; if ($LASTEXITCODE -ne 0) { git -C larp apply $p; if ($LASTEXITCODE -ne 0) { exit 1 } }\"",
+]
+build = ["cargo", "build", "--manifest-path", "larp/Cargo.toml", "--locked", "--release", "-p", "larp"]   # setup.ps1:61-62 (needs git and the Windows SDK's dxc, setup.ps1:5-6)
+build_env = ["TRACY_CLIENT_SYS_CXXFLAGS=-DTRACY_NO_CALLSTACK", "RUSTUP_TOOLCHAIN=1.98.1"]   # larp's .cargo/config.toml and rust-toolchain.toml at dfb8574
+exe = "larp/target/release/larp.exe"   # setup.ps1:66, 105
+diag_build = ["cargo", "build", "--manifest-path", "larp/Cargo.toml", "--locked", "--profile", "diag", "-p", "larp", "--features", "diagnostics"]   # larp's Cargo.toml:72-76 (the diag build of its benchmark, README.md:299)
+diag_exe = "larp/target/diag/larp.exe"
+cwd = "larp/target/release"   # launcher/src/play.rs:23 (larp.exe's own folder)
+run = ["run", "{game_exe}", "--execute", "--console", "series-s", "--stream-budget=2500"]   # play.rs:92 with settings.rs:642-651 (series-s unless chosen, :654-656; the RX 7600's budget, presets/larp-rx7600.txt:79-80)
+# no prewarm: larp makes every pipeline at the game's menu and keeps them; "no shader step and no warm-up" (README.md:71-72)
+watch = ["larp/apps", "larp/crates", "larp/shaders", "larp/Cargo.toml", "larp/Cargo.lock", "patches/larp-rx7600.patch"]   # larp's Cargo.toml:3 members, its replacement shaders, and the patch
+game_env = "LARP_GAME_DIR"   # play.rs:26; larp's crates/larp-core/src/config.rs:13, 30
+cache_env = "LARP_CACHE_DIR"   # play.rs:29 (README.md:73-79; saves stay in %LOCALAPPDATA%\larp\data, config.rs:29, play.rs:30)
+agility = false   # larp's apps/larp/src/agility.rs:24, 39-52: asks for 620 and takes the version of D3D12\D3D12Core.dll beside it; the setup step puts the author's 1.621.0 there (setup.ps1:14, 68-81)
+
+# Microsoft.Direct3D.D3D12 1.621.0 from nuget.org into D3D12\ beside larp.exe, SHA-256 checked as setup.ps1:19-20 does (setup.ps1:68-81; README.md:63-65: Windows 10's own D3D12 stops at shader model 6.5);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR 3.1 and its frame generation (setup.ps1:15, 83-98 take the same 2.4.0 from ReVIctory's repository; not shipped: AMD licence).
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'larp\\target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.621.0.zip'; Invoke-WebRequest -UseBasicParsing https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.621.0/microsoft.direct3d.d3d12.1.621.0.nupkg -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.621.0'; Expand-Archive -Force $t $x; $b=Join-Path $x 'build\\native\\bin\\x64'; if ((Get-FileHash (Join-Path $b 'D3D12Core.dll') -Algorithm SHA256).Hash -ne '156098a8827828f378fc62d1a148b44cd062429e7dec14f109540f7b5b2048df' -or (Get-FileHash (Join-Path $b 'd3d12SDKLayers.dll') -Algorithm SHA256).Hash -ne 'c88965578df1e99c12beb178c77aee0c0359c85f0f50e506cb08afe12ec10cdd') { Remove-Item -Recurse -Force $t,$x; exit 1 }; foreach ($o in 'larp\\target\\release\\D3D12','larp\\target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $b 'D3D12Core.dll'),(Join-Path $b 'd3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# Its launcher's choices (settings.rs:592-651) and profiles (:362-398)
+preset_frame_generation = ["LARP_FRAME_GENERATION=2x"]   # F11 in the game; presets/larp-rx7600.txt:24-25 (README.md:105, 765-773: 58-61 shown, paced, 0.10.0)
+preset_fsr4 = ["LARP_FSR_VERSION=4"]   # settings.rs:610-612 (presets/larp-rx7600.txt:99-100: loads on this card, picture not compared)
+preset_30fps = ["LARP_FRAME_RATE=30"]   # its cap until 0.8.6 (presets/larp-rx7600.txt:26-28)
+preset_steady = ["LARP_OPT_ASYNC_COPY=0", "LARP_OPT_ASYNC_RESET=0", "LARP_KEPT_MIPS_MB=256"]   # settings.rs:624-632: what the launcher turns on after a crash while playing (README.md:119, RX 7600S laptop)
+preset_steady_dred = ["LARP_OPT_ASYNC_COPY=0", "LARP_OPT_ASYNC_RESET=0", "LARP_KEPT_MIPS_MB=256", "LARP_D3D12_DRED=1"]   # settings.rs:630-632 (its second step; about 3.6 ms a frame, presets/larp-rx7600.txt:103-107)
+preset_rt_hold = ["LARP_RT_HOLD_FRAMES=300"]   # settings.rs:621-624: after an AMD card is lost as the world shows (README.md:102, 212-216)
+preset_rt_off = ["LARP_RAY_TRACING=off"]   # settings.rs:618-620 (README.md:106: wrong light, frees about 450 MB)
+preset_series_x = ["--console=series-x", "LARP_RESOLUTION="]   # settings.rs:615-617, 654-656 (Series X: larp's own output size)
+preset_gamepad = ["LARP_CONTROLS=", "LARP_KEYBOARD_DRIVING="]   # settings.rs:604-609 (off: larp's own, keyboard and mouse until a gamepad is used)
+preset_borderless = ["LARP_DISPLAY_MODE=borderless"]   # settings.rs:598-600
+preset_skip_intro = ["LARP_SKIP_INTRO=1"]   # settings.rs:601-603 (setup.ps1:105)
+preset_game_detail = ["LARP_TITLE_SETTINGS=", "LARP_TEXTURE_DETAIL=0"]   # the title's own world detail and full textures (README.md:28: 27.5 fps in the city in 0.8.5)
+
+[env]
+LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # larp's crates/larp-gpu/src/ffx.rs:382-388 (fsr\ beside larp.exe in its build, setup.ps1:83-84); i95: where the setup step puts AMD's DLLs; missing there = no FSR
+LARP_SHADER_REPLACE = "..\\shader-replace"   # larp's crates/larp-gpu/src/shader_replace.rs:294-300 (relative to cwd; larp's build writes target\shader-replace, setup.ps1:100-101 copies it beside larp.exe)
+LARP_UPSCALER = "fsr"   # presets/larp-rx7600.txt:19-20 (kept in settings.ini by its launcher, settings.rs:485-490)
+LARP_UPSCALER_SCALE = "performance"   # :21-23 (half size, 1920x1080 shown)
+LARP_FRAME_GENERATION = "off"   # :24-25
+LARP_FRAME_RATE = "60"   # :26-29
+LARP_SSE4A_PATCH = "1"   # :33-35
+LARP_AUDIO_DECODE_THREAD = "1"   # :36-37
+LARP_FRAME_THREAD_PRIORITY = "1"   # :38-39
+LARP_CLZERO_PTR_LOOP = "1"   # :40-42
+LARP_CLZERO_PATCH = "1"   # :43-45
+LARP_MWAITX_PATCH = "1"   # :46-48
+LARP_WAIT_SPIN_US = "50"   # :49-52
+LARP_OPT_ASYNC_COPY = "1"   # :53-56 (larp PR #424)
+LARP_OPT_FAST_BIND = "1"
+LARP_OPT_FAST_STAND = "1"
+LARP_OPT_FAST_VIEWS = "1"
+LARP_OPT_ASYNC_RESET = "1"
+LARP_OPT_TEX_POOL = "1"   # :65-66
+LARP_COPY_RUNS_ORDERED = "1"   # :67-68
+LARP_HEAP_DEDUP = "1"   # :72-73
+LARP_KEPT_MIPS_MB = "512"   # :77-78 (This card only)
+LARP_LOD_HOLD = "1"   # :90-93
+LARP_PIPELINE_WAIT_MS = "8"   # :94-95
+LARP_FSR_VERSION = "3"   # :99-100
+LARP_NO_MODS = "1"   # :101-102
+LARP_STALL_S = "10"   # :108-110
+LARP_CONTROLS = "mnk"   # settings.rs:604-609 (on unless switched off)
+LARP_KEYBOARD_DRIVING = "1"
+LARP_RESOLUTION = "1920x1080"   # settings.rs:613-617 (Series S)
+LARP_TEXTURE_DETAIL = "1"   # settings.rs:385, the RX 7600 profile: one level down (presets/larp-rx7600.txt:74-75)
+LARP_TITLE_SETTINGS = "lod_scale=0.25,small_cull_threshold=4,grass_lod=0.25,motion_blur=off,lens_flares_screen_res_div_exponent=3,shadow_particle_shadows=off,decoration_resolution_shift=2,particle_quality=low,decal_quality=low"   # settings.rs:386-398, the RX 7600 column (README.md:230: 26.4 fps in the city against 23.1); read by the patch's settings loader

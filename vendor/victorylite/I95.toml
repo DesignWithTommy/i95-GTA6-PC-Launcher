@@ -4,7 +4,7 @@
 name = "victorylite"
 fork = "VIctory"
 gpu = "NVIDIA GTX 1650 4 GB"   # its test card (README.md:3; the picker's filter)
-rank = 35   # i95 rank: score 55.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 51   # i95 rank: score 55.4 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "VIctory LITE 7b26ecb (GPL-3.0): a cool_fox / VIctory-7900XTX based VIctory for 4 GB cards and 16 GB RAM, on a GTX 1650 4 GB + Ryzen 5 5500 + 16 GB at Series S, 1920x1080 output with a 960x540 scene: 6.9 fps average, 8 fps peaks (v5), 8.15 fps with 512 MB card buffers (author); not yet run here"
 upstream = "https://github.com/vix0e0e/VIctory-LITE"
 updated = "2026-12-01 01:14"   # the pinned upstream commit's date (scripts/runtime-info.py)

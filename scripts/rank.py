@@ -27,7 +27,8 @@ OURS=dict(cta=P(10),amdbetter=W(),altracing=P(5.9,0,.25,.55),nvhybrid=P(31.9),**
  foxhound=P(18.5),sm86=P(28.5),slaktarn=P(22),
  kitty6=P(20.5,0,.25,.25),
  apexvi=P(7,0,.25,.55),nvidiart=P(21.9),pilotebox=P(21),victorious=P(30,0,.25,.55),danzi=P(11,.1,.25,.55),hydra=P(19),el1xr=P(24.4,0,.25,.55),
- victoryrtx=P(16,0,.25,.55),mergedamd=P(23,.25,.25,.55),megafork=P(21,0,.25,.55),victorylite=P(6.9,0,.25,0),sandbar=P(23.5,0,.25,0),clancy=P(29,0,.25,0),victoryx=P(38.4,0,.25,0),afkvi=P(20,0,.25,.55),mandy=P(17,.25,.25,.25),mandybeta=P(17,0,.25,.25),neutrino=P(17,0,.25,.25),cnflarp=P(0,0,.25,0))
+ victoryrtx=P(16,0,.25,.55),mergedamd=P(23,.25,.25,.55),megafork=P(21,0,.25,.55),victorylite=P(6.9,0,.25,0),sandbar=P(23.5,0,.25,0),clancy=P(29,0,.25,0),victoryx=P(38.4,0,.25,0),afkvi=P(20,0,.25,.55),mandy=P(17,.25,.25,.25),mandybeta=P(17,0,.25,.25),neutrino=P(17,0,.25,.25),cnflarp=P(0,0,.25,0),
+ gellhorn=P(30.8,.1,.5,.55),longroad=P(21,0,.5,.55),turing=P(14,0,.25,.55),lowend=P(9,0,.25,.55),bogdy=P(24,0,.25,.55),sixmoon=P(22,0,.25,.25),nvlite=P(32,0,.25,.25),gimzzylarp=P(0,0,.25,0),larpgtx=P(17,0,.25,.25),minixs=P(0,0,.25,0),revictoryrdna3=P(41,0,.25,.55),deviant=P(10.5,0,.25,.55),rx580=P(11.5,0,.25,.25),intelarc=P(13,.1,.25,.55),justcity=P(22.5,0,.25,0),larp=P(23.4,0,.25,0),larpamd=P(0,0,.25,0),darner=P(28,0,.25,.55),larparc=P(10,0,.25,.55))
 rows=[]
 for f in glob.glob('vendor/*/I95.toml'):
     n=f.replace('\\','/').split('/')[-2]; t=open(f,encoding='utf-8').read()

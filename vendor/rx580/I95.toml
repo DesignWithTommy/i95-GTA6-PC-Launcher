@@ -1,0 +1,95 @@
+# i95 launcher spec for vendor/rx580: bymsec's victory-rx580 ("Old Wolf"), RX 580 settings, skip lists and a mod menu on Simo's (@Nharzallah) fork of VIctory, for old cards without mesh shaders.
+# Build is README.md:155 (+--locked); run and env are its rx580/run_rx580.ps1 (README.md:155; rx580/NOTES.md:44-52) with that script's defaults: Series S, 1920x1080 output with the title's own upscaler at 2/3,
+# sun shadows, sound decoding and many quality settings off (in-memory byte patches of the title, VICTORY_PATCH, :48-99; the file on disk is not changed, :48-49).
+# The build compiles shaders/replace/*.hlsl with dxc.exe (apps/victory/build.rs:12, 55-60: DXC, a Windows SDK's, or PATH; it stops without one) into target\shader-replace, found two folders up from the exe (crates/victory-gpu/src/shader_replace.rs:134-149).
+# Not done: its mod menu (rx580/modmenu, a .NET 8 program run_rx580.ps1 starts beside the game, :112-115; it edits the skip file below live); its memory watchdog (closes the game above 27 GB private or under 1.5 GB free, :117-127);
+# its Old Wolf launcher (README.md:31-58, 89-102: the release's OldWolf.exe, whose source is not in the tree; its Basic/Advanced settings are not here); the release zip itself (prebuilt, not used).
+name = "rx580"
+fork = "VIctory"   # via Simo's (@Nharzallah) SimLauncher fork (README.md:5; rx580/NOTES.md:3), with ports from VIctory-reloaded, VIctory-Hydra, deVIant, victory-4gb and VIctory-LITE (README.md:140-147; FPS_WAVE_LOG.md:11, 30-42)
+gpu = "AMD RX 580 8 GB"   # its one test card (README.md:23; rx580/NOTES.md:5; the picker's filter)
+rank = 49   # i95 rank: score 59.5 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "victory-rx580 533901a (GPL-3.0-or-later): Old Wolf, RX 580 settings on Simo's VIctory fork, on an RX 580 8 GB + i5-9600K + 32 GB at Series S: 10-13 fps at 1080p output with the title's 2/3 render scale in daylight with its tested set, about 10-18 overall; about 3 fps for the first 10-20 minutes while pipelines are made; GPU hangs (driver reset) seen 5-39 minutes in, and the New Game prison scene freezes; 20-23 GB of RAM in use (author); not yet run here"
+upstream = "https://github.com/bymsec/victory-rx580"
+updated = "2026-12-09 18:27"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 272   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # README.md:155 (+--locked); needs dxc.exe for shaders/replace (apps/victory/build.rs:55-60)
+exe = "target/release/victory.exe"   # rx580/run_rx580.ps1:11
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # Cargo.toml:77-83
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # the tree's root (victory.example.toml is copied to victory.toml there)
+run = ["run", "--execute", "--console", "series-s", "{game_exe}"]   # rx580/run_rx580.ps1:128-129
+prewarm = ["shaders", "{game}", "--jobs", "{jobs}"]   # its launcher's Prepare (README.md:54-56; SimLauncher.ps1.ref:1098; apps/victory/src/main.rs:112-117 Shaders)
+watch = ["apps", "crates", "xtask", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members (+ shaders/replace, compiled by apps/victory/build.rs:12-26)
+game_env = "VICTORY_GAME_DIR"   # victory.example.toml:7
+cache_env = "VICTORY_CACHE_DIR"   # victory.example.toml:13 (its launcher: %LOCALAPPDATA%\OldWolf\cache-simo, README.md:131)
+agility = false   # apps/victory/src/agility.rs:17-18: D3D12SDKVersion 620 (1.620.2), always exported (apps/victory/build.rs:7-10), not i95's 1.614.1: the agility setup step puts it ("D3D12Core.dll has to be in a D3D12 folder next to victory.exe", run_rx580.ps1:8)
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside victory.exe (agility.rs:14-16, 27-29; its xtask has no agility command, xtask/src/main.rs:20-31);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx, used only by the FidelityFX upscaler preset below (VICTORY_UPSCALER=7, crates/victory-loader/src/resolution.rs:38-39, 118-132;
+# crates/victory-hle/src/modules/fidelityfx.rs:1-3, 33: amd_fidelityfx_upscaler_dx12.dll; it asks for an FSR 4.1.2 provider, :297, 347, which v2.4.0 may not have: not checked; not shipped: AMD licence);
+# the skip file run_rx580.ps1:101-110 writes on a first run (its tested set: six groups of rx580/skip left out, each with a %0 line), into %LOCALAPPDATA%\i95\rx580\skip.txt, kept once there.
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "skiplist: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\rx580'; $f=Join-Path $d 'skip.txt'; if (-not (Test-Path $f)) { New-Item -ItemType Directory -Force $d | Out-Null; $l=foreach ($k in 'bvhskin','sptrace','sprays','spfilter','spinject','killfx') { '%0'; Get-Content (Join-Path 'rx580\\skip' ('skip_'+$k+'.txt')) }; Set-Content $f $l }\"",
+]
+
+# run_rx580.ps1's switches (:9-22) and its README's launcher settings (README.md:91-102)
+preset_720p = ["VICTORY_OUTPUT=1280x720"]   # -Output 1280x720 (:5; its launcher's default output, README.md:98)
+preset_936p = ["VICTORY_OUTPUT=1664x936"]   # README.md:98
+preset_fsr = ["VICTORY_UPSCALER=7", "VICTORY_OUTPUT=1920x1080"]   # README.md:101 (FSR Quality, 1920x1080 only, "much slower on an RX 580"; README.md:117: a crash while loading with it), resolution.rs:118-132
+preset_sun_shadows = ["VICTORY_PATCH=0x28d0d60=31c0c3:ffc9f7c1f7ffffff0f94c0c3,0x1c9bea0=31c085c9b980000000c605c48b8b0601909090c4e279f7c9890582578b0683c007890d61578b0689055f578b06c3:31c085c9b980000000c605c48b8b06010f9fc0c4e279f7c9890582578b0683c007890d61578b0689055f578b06c3,0x224360a=b8cdcccc3d8905ebabf107c5f96ec090:c5fa1086d4000000c5fa1105e6abf107,0x2243651=c705f161600400006040909090909090:c5fa10860c010000c5fa1105eb616004,0x2243720=c70526d1d9060000c03f909090:c5fa108684010000e813bcca03,0x1df504d=c5f81105af913608:c5f81105ab913608,0x22436ff=31c990909090:8b8e78010000,0x2243715=31c990909090:8b8e78010000,0x22436e9=31c990909090:8a8e7c010000,0x224370a=31c990909090:8b8e80010000,0x2243738=31c931d29090909090909090:8b8e800000008b96b8000000,0x224375c=31c990909090:8b8e6c010000,0x2243751=31c990909090:8b8ea8000000,0x22436c7=31c990909090:8b8e94010000,0x22436d5=31c990909090:8b8e90010000,0x2243602=31c990:8b4e74,0x5702764=39c09090:83797400,0x5b830cf=b80001000090894604b89000000090894608:8b87a00100008946048b87a4010000894608,0x5b83101=31c990909090:8b8fbc010000,0x2243767=31c931d29090909090:8b4e608b96d0000000,0x224361f=31c931d29090909090:8b4e708b9628010000,0x2243639=31c090909090:8b86b0000000,0x1a66060=41b90100000090:448b8f8c010000,0x45f48b=9090909090909090:c5fa5f05457ab605"]   # -SunShadow (:15, 82-97 left out)
+preset_keep_quality = ["VICTORY_PATCH=0x28d0d60=31c0c3:ffc9f7c1f7ffffff0f94c0c3"]   # -KeepQuality (:16, 51-98 left out: no LOD, shadow or effect cuts)
+preset_sound = ["VICTORY_AUDIO="]   # -Sound (:14, 44: audio decoding is off by default)
+preset_no_skips = ["VICTORY_SKIP_FILE="]   # without the skip file (rx580/NOTES.md:7: the killfx group is the one left out against GPU hangs)
+preset_igpu_fg = ["VICTORY_IGPU_FG=2"]   # -Fg 2 (:17, 45; frame generation on a second GPU, an Intel iGPU, experimental, tears at low fps: NOTES.md:65)
+
+[env]   # rx580/run_rx580.ps1:28-46, 99, 110
+VICTORY_OUTPUT = "1920x1080"   # :12, 30
+VICTORY_UPSCALER = "6"   # :30 (6: the title's own, resolution.rs:38-39, 118; README.md:99: 2/3 size)
+VICTORY_PANEL = "1"
+VICTORY_AMBIENT = "1"
+VICTORY_AMBIENT_FLOOR = "0.15"
+VICTORY_SKIP_CLEAR = "1"
+VICTORY_SKIP_MOVIES = "1"
+VICTORY_PROCESS_PRIORITY = "normal"
+VICTORY_RESIDENCY = "1"   # :31-35, 8 GB card
+VICTORY_RESIDENCY_LIMITED = "1"
+VICTORY_LEVELS_ON_DEMAND = "0"
+VICTORY_TEXTURE_POOL = "1"
+VICTORY_POOL_BLOCK_MB = "16"
+VICTORY_POOL_SPARE_BLOCKS = "4"
+VICTORY_POOL_STAGING_BLOCKS = "2"
+VICTORY_RIPE_BLOCKS = "2"
+VICTORY_TEXTURE_KEEP = "2"
+VICTORY_TEXTURE_OVERFLOW_L0 = "1"
+VICTORY_L0_MAX_MB = "4096"
+VICTORY_CARD_ROOM_FOR_TARGETS_MB = "384"
+VICTORY_CARD_ROOM_FOR_BUFFERS = "0"
+VICTORY_CARD_BUFFERS_MIN_MB = "1"
+VICTORY_BAKE_TEXTURES_MS = "8000"
+VICTORY_TEXTURE_NO_WAIT = "1"
+VICTORY_RELAY = "1"   # :36-39, submission (rx580/NOTES.md:14-26: RELAY=1 against stretched meshes near NPCs)
+VICTORY_CARD_STEPS = "2"
+VICTORY_FILL_TITLE = "1"
+VICTORY_WIDE_BACK = "1"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_INDIRECT_WINDOW = "1"
+VICTORY_RELAY_COPY = "1"
+VICTORY_PLACED_ORDER = "1"
+VICTORY_INDIRECT_BATCH = "2"
+VICTORY_MESH_BATCH = "8"
+VICTORY_MESH_SLOT_MB = "32"   # NOTES.md:32 (models and objects that appeared and vanished)
+VICTORY_JOIN_PARTS = "16"
+VICTORY_CARD_AWAKE = "0"
+VICTORY_MAP_THREADS = "1"   # :40-41, 6-core CPU
+VICTORY_TITLE_HIGHEST = "-1"   # NOTES.md:33 (stalls of 2-17 s)
+VICTORY_THIN = "1"
+VICTORY_THIN_THREADS = "4"
+VICTORY_LAND_THREADS = "2"
+VICTORY_PIPELINE_BOOK = "1"
+VICTORY_AUDIO = "off"   # :44 (no -Sound)
+VICTORY_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # :46 (-FidelityFxDir, empty by default; victory.example.toml:10-11); i95: where the setup step puts AMD's DLLs, read only with preset_fsr
+VICTORY_PATCH = "0x28d0d60=31c0c3:ffc9f7c1f7ffffff0f94c0c3,0x1c9bea0=31c085c9b980000000c605c48b8b0601909090c4e279f7c9890582578b0683c007890d61578b0689055f578b06c3:31c085c9b980000000c605c48b8b06010f9fc0c4e279f7c9890582578b0683c007890d61578b0689055f578b06c3,0x224360a=b8cdcccc3d8905ebabf107c5f96ec090:c5fa1086d4000000c5fa1105e6abf107,0x2243651=c705f161600400006040909090909090:c5fa10860c010000c5fa1105eb616004,0x2243720=c70526d1d9060000c03f909090:c5fa108684010000e813bcca03,0x1df504d=c5f81105af913608:c5f81105ab913608,0x22436ff=31c990909090:8b8e78010000,0x2243715=31c990909090:8b8e78010000,0x22436e9=31c990909090:8a8e7c010000,0x224370a=31c990909090:8b8e80010000,0x2243738=31c931d29090909090909090:8b8e800000008b96b8000000,0x224375c=31c990909090:8b8e6c010000,0x2243751=31c990909090:8b8ea8000000,0x22436c7=31c990909090:8b8e94010000,0x22436d5=31c990909090:8b8e90010000,0x2243602=31c990:8b4e74,0x5702764=39c09090:83797400,0x5b830cf=b80001000090894604b89000000090894608:8b87a00100008946048b87a4010000894608,0x5b83101=31c990909090:8b8fbc010000,0x2243767=31c931d29090909090:8b4e608b96d0000000,0x224361f=31c931d29090909090:8b4e708b9628010000,0x2243639=31c090909090:8b86b0000000,0x1a66060=41b90100000090:448b8f8c010000,0x45f48b=9090909090909090:c5fa5f05457ab605,0x5705b63=c705cb72dd0200000000:c705cb72dd0204000000,0x97dc50=b90000000083f800:b90400000083f804,0xcc146b=c70000004842:c7003d8d3043,0x1ce8bb7=be0002000083fa03eb0d:be0004000083fa03770d,0x5ad0b19=31c090909090:8b805c010000,0x22436f4=31c990909090:8b8e54010000,0x5ad0a73=31c990909090:8a8e50010000,0x5ad0a87=31c090909090:8a8659010000,0x5ad0a66=c5f857c090909090:c5fa1086bc000000,0x5ad09fd=c5f857c090909090:c5fa1086c4010000,0xcc1a8c=31c990:8b4868,0x2243775=31c99090909090:837e68030f9dc1"   # :50-99 (quality cuts from ToLIManl/VIctory-Hydra's engine.rs, :52-53, and sun shadows off; each applied only where the expected bytes are found, :48-49)
+VICTORY_SKIP_FILE = "%LOCALAPPDATA%\\i95\\rx580\\skip.txt"   # :103-110 (its own: %LOCALAPPDATA%\victory-rx580\skip.txt); i95: where the skiplist setup step writes it; a missing file leaves nothing out (crates/victory-gpu/src/pipeline.rs:590-621)

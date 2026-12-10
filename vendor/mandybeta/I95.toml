@@ -7,7 +7,7 @@
 name = "mandybeta"
 fork = "VIctory"   # via trustno1-coder/VIctory-NVIDIA (README.md:32-33; scripts/play-d3d12.ps1:1)
 gpu = "NVIDIA RTX 4060 Ti 16 GB"   # the measured card of the README it carries (README.md:56)
-rank = 20   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 33   # i95 rank: score 61.3 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "Callimann8's copy of Mandy's beta branch, 175d933 (GPL-3.0-or-later), Mandy's December 4 beta (#3400-#3465 under test, BETA.md) with #3478 put back: its README is Mandy's of then, 16-18 fps rendered at Series X 2560x1440 output with dynamic resolution on an RTX 4060 Ti 16 GB and 14-16 walking on an RX 6800 (Mandy's maintainer, README.md:56-58); no measurement of the beta's own; story and session length not measured (README.md:61); not yet run here"
 upstream = "https://clearfieldswimming.com/Callimann8/mandy-fork"
 branch = "beta"

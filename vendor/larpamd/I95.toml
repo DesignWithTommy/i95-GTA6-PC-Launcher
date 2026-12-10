@@ -1,0 +1,49 @@
+# i95 launcher spec for vendor/larpamd: larp-amd, larp for AMD Radeon RX 6000, 7000 and 9000 cards (README.md:3), built on larp and the gamingwithhomie/larp fork (README.md:78-80; CHANGELOG.md:3).
+# Build and run are README.md:66-72 from the tree's root; rust-toolchain.toml (1.98.1) and .cargo/config.toml (TRACY_CLIENT_SYS_CXXFLAGS) sit at that root, so cargo reads them itself: no build_env.
+# The replacement shaders are compiled by the build into target\shader-replace (apps/larp/build.rs:134), but the layer looks for shader-replace beside the exe or two folders up
+# (crates/larp-gpu/src/shader_replace.rs:4-8, 204-212), which from target\release is the tree's root: LARP_SHADER_REPLACE names the build's folder (docs/setup-and-quickstart.md:144).
+# Not done: its release package's launcher.cmd and options.ini (README.md:42; not in the source), which default to Intel XeSS frame generation: Intel's DLLs are not fetched here (LARP_XESS_PATH, docs/environment-variables.md:92-93).
+name = "larpamd"
+fork = "larp"   # README.md:78-80 (larp, gamingwithhomie/larp, VIctory, Darner, MrEikka/jaxe); GitHub fork of larpcity/larp
+gpu = "AMD"   # README.md:3 (RX 6000/7000/9000; RX 5000, Vega and GTX 10 are not supported, README.md:50-56)
+rank = 54   # i95 rank: score 53.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "larp-amd 6b5c936 (GPL-3.0-or-later): larp tuned for AMD Radeon RX 6000-9000 cards, with FSR upscaling and FSR or XeSS frame generation and Anti-Lag 2; 12 GB+ cards run Series X, 8-10 GB Series S with textures one level down (README.md:22-25); tested on an RX 7800 XT with ray tracing on, no frame rate reported (CHANGELOG.md:109, 127; author); not yet run here"
+upstream = "https://github.com/iceboerg00/larp-amd"
+updated = "2026-12-08 04:21"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 2931   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "larp"]   # README.md:66-69 (+--locked)
+exe = "target/release/larp.exe"   # README.md:72
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "larp", "--features", "diagnostics"]   # Cargo.toml:72-75
+diag_exe = "target/diag/larp.exe"
+cwd = "."   # LARP_SHADER_REPLACE below is relative to the tree's root
+run = ["run", "{game_exe}", "--execute"]   # docs/environment-variables.md:9 (Series X, the default: apps/larp/src/main.rs:116-118)
+# no prewarm: its commands (main.rs) have no shader warm-up; pipelines are compiled at the menu on first runs
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/larp/build.rs
+game_env = "LARP_GAME_DIR"   # crates/larp-core/src/config.rs:12, 29
+cache_env = "LARP_CACHE_DIR"   # config.rs:14, 27 (saves go to LARP_DATA_DIR)
+agility = false   # apps/larp/src/agility.rs:17: D3D12SDKVersion 620 (1.620.2) from .\D3D12\, always exported (build.rs:32-33), not i95's 1.614.1: the agility setup step puts it
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside larp.exe (agility.rs:17);
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR upscaling and frame generation (crates/larp-gpu/src/ffx.rs:334-348: only from LARP_FSR_PATH).
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\release\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\release\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# Its F10 menu's options, each fixed by a variable (crates/larp-game/src/settings.rs:263-428; docs/environment-variables.md), and run's switches (main.rs:116-124)
+preset_series_s = ["--console=series-s", "LARP_TEXTURE_DETAIL=1"]   # README.md:22-25 (8-10 GB cards: Series S, textures one level down)
+preset_fsr = ["LARP_UPSCALER=fsr", "LARP_UPSCALER_SCALE=quality"]   # settings.rs:286, 302
+preset_fsr_fg = ["LARP_UPSCALER=fsr", "LARP_FRAME_GENERATOR=fsr", "LARP_FRAME_GENERATION=2x"]   # settings.rs:368, 378; README.md:42 (FSR 2x, one pick from the launcher's default)
+preset_no_upscaler = ["LARP_UPSCALER=off"]   # settings.rs:286
+preset_antilag2 = ["LARP_ANTILAG2=1"]   # settings.rs:398; docs/environment-variables.md:118 (off while frame generation runs)
+preset_1080p = ["LARP_RESOLUTION=1080p"]   # settings.rs:263; docs/environment-variables.md:83
+preset_1440p = ["LARP_RESOLUTION=1440p"]
+preset_30fps = ["LARP_FRAME_RATE=30"]   # settings.rs:276
+preset_60fps = ["LARP_FRAME_RATE=60"]
+preset_low_vram = ["LARP_TEXTURE_DETAIL=1"]   # settings.rs:408
+preset_smooth_driving = ["LARP_PIPELINE_WAIT_MS=8"]   # README.md:50-56 (troubleshooting: Pipeline wait 8 ms); docs/environment-variables.md:57
+preset_skip_intro = ["LARP_SKIP_INTRO=1"]   # docs/environment-variables.md:84
+
+[env]
+LARP_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:204-212 (relative to cwd, the tree's root; build.rs:134 writes there); docs/environment-variables.md:121
+LARP_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # ffx.rs:334-348; i95: where the setup step puts AMD's DLLs; missing there = no FSR

@@ -1,0 +1,118 @@
+# i95 launcher spec for vendor/sixmoon: srmoon's sixmoon 1.3.11, a layer built on foxhound and VIctory (README.md:300) for NVIDIA RTX cards only (README.md:118, 128), measured on an RTX 5090.
+# Build is README.md:286; run and env are `sixmoon play`'s (apps/sixmoon/src/play.rs:1-4: "What scripts\play-foxhound.ps1 does, built in") with its defaults:
+# its SETTINGS (:45-174) and settings() (:776-842) for Series X, 2560x1440 output and scene, DLSS Quality, no frame generation, no cap (:240-268), as `run` with the variables set.
+# Not done: memory saving, which play picks from the PC's RAM and card at each start (:745-757, 873-903: none at 46 GB of RAM or more): presets lean_low / lean_high below;
+# what its F1 menu saves (%LOCALAPPDATA%\sixmoon\sixmoon-settings.txt, :776-860, read by `play` only); its launcher, installer, updater, cheats data, MFG Unlocker (:20-25, someone else's mod) and the RTX ray tracing (SIXMOON_DXR, being tested, off in every mode, README.md:117, 265);
+# the shipped bindings.ini (`play` writes it beside the settings on first use, :216-217).
+name = "sixmoon"
+fork = "foxhound"   # README.md:300 ("built on foxhound, VIctory and the projects they are based on"); docs/README-foxhound.md
+gpu = "NVIDIA RTX 5090"   # srmoon's PC (README.md:262; the picker's filter); AMD and Intel cards are refused at the start (README.md:118, 128)
+rank = 21   # i95 rank: score 63.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "sixmoon 716a1b9 (GPL-3.0-or-later): srmoon's foxhound/VIctory-based layer for NVIDIA RTX with DLSS, DLSS frame generation, an F1 menu, achievements and cheats, on an RTX 5090 + Ryzen 9 9950X3D + 64 GB: about 20 to 30 fps rendered by mode and place, 2x to 4x shown with frame generation; 25 fps median on its fixed bench (1.3.0), 22.8 (1% low 14.3) in its Portwatch test mode (Series X, 4K from 1440p, DLSS Quality, no frame generation); indoor particle light, on by default again, cost about 25% on that bench (author); not yet run here"
+upstream = "https://github.com/srmooon/sixmoon"
+updated = "2026-12-06 18:07"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 85   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "sixmoon"]   # README.md:286 (Visual Studio Build Tools and the Windows SDK, :283)
+exe = "target/release/sixmoon.exe"   # README.md:286
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "sixmoon", "--features", "diagnostics"]   # Cargo.toml:90-94; apps/sixmoon/Cargo.toml:36 (scripts/play.ps1:144: "the build all measurements are of")
+diag_exe = "target/diag/sixmoon.exe"
+cwd = "."   # scripts/play.ps1:184 (sixmoon.toml is looked for in the tree's root)
+run = ["run", "{game_exe}", "--console", "series-x", "--execute"]   # apps/sixmoon/src/main.rs:578-596; play.rs:1709 (Series X unless --series-s, :239-241)
+prewarm = ["preload", "{game}", "--jobs", "{jobs}"]   # main.rs:460-481, 802-816 (README.md:140: about 15 to 20 minutes, once, and again after an update)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "SIXMOON_GAME_DIR"   # crates/sixmoon-core/src/config.rs:128; sixmoon.example.toml:8
+cache_env = "SIXMOON_CACHE_DIR"   # config.rs:107 (default %LOCALAPPDATA%\sixmoon\cache, README.md:276)
+agility = true   # main.rs:30-55: D3D12SDKVersion 614 (1.614), and the version of a D3D12Core.dll it finds there (a 1.618 or 1.620 there made Windows refuse D3D12); i95's 1.614.1 is what its scripts/get-d3d12.ps1:10 fetches
+
+# NVIDIA Streamline v2.14.16 with DLSS, DLSS frame generation and Reflex (scripts/get-nvidia-sdks.ps1:7, 20, 124: from github.com/NVIDIA-RTX/Streamline, "NVIDIA's own GitHub")
+# into %LOCALAPPDATA%\i95\streamline (crates/sixmoon-gpu/src/streamline.rs:20-25: SIXMOON_STREAMLINE_DIR; missing = the title's own upscaling and a warning; not shipped: NVIDIA licence).
+setup = [
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+]
+
+# Its launcher's modes (README.md:145-155) and `sixmoon play`'s options (play.rs:239-268), as settings() turns them into variables (:776-842)
+preset_quality = ["SIXMOON_NATIVE_1440P=", "SIXMOON_DLSS_MODE=dlaa"]   # README.md:150: 4K output with DLAA, Series X (res 4k: no NATIVE_1440P, :812-816)
+preset_performance = ["--console=series-s", "SIXMOON_NATIVE_1440P=", "SIXMOON_DLSS_MODE=performance", "SIXMOON_FRAMEGEN=1", "SIXMOON_FRAMEGEN_X=2", "SIXMOON_TEXTURE_ROOM_PERCENT=70", "SIXMOON_FRAMEGEN_ROOM_RESERVE=1"]   # README.md:152: Series S at 540 lines, DLSS Performance, frame generation (S_SIZES, :232; :829-839; 4x on an RTX 50: SIXMOON_FRAMEGEN_X=4)
+preset_portwatch = ["SIXMOON_NATIVE_1440P=", "SIXMOON_DLSS_MODE=quality"]   # README.md:153: Series X, 4K output with DLSS Quality (1440p inside), no frame generation (play.rs:168-172: 22.8 fps, RTX 5090)
+preset_framegen = ["SIXMOON_FRAMEGEN=1", "SIXMOON_FRAMEGEN_X=2", "SIXMOON_TEXTURE_ROOM_PERCENT=70", "SIXMOON_FRAMEGEN_ROOM_RESERVE=1"]   # --framegen 2 (:249-253, 829-839; RTX 40 or newer, README.md:128)
+preset_framegen_4x = ["SIXMOON_FRAMEGEN=1", "SIXMOON_FRAMEGEN_X=4", "SIXMOON_TEXTURE_ROOM_PERCENT=70", "SIXMOON_FRAMEGEN_ROOM_RESERVE=1"]   # --framegen 4 (more than 2x needs an RTX 50, README.md:128)
+preset_1080_to_1440 = ["SIXMOON_NATIVE_1440P=", "SIXMOON_RENDER_1080P=1"]   # --res 1080to1440 (:243-245, 814)
+preset_series_s = ["--console=series-s", "SIXMOON_NATIVE_1440P="]   # --series-s (:239-241; 1280x720 inside, DLSS Quality, S_SIZES :232)
+preset_no_dlss = ["SIXMOON_DLSS=", "SIXMOON_DLSS_MODE="]   # --dlss off (:246-248): the title's own upscaling
+preset_60fps = ["SIXMOON_FRAME_INTERVAL_US=16667"]   # --fps 60 (:266-268, 842)
+preset_30fps = ["SIXMOON_FRAME_INTERVAL_US=33333"]   # --fps 30: the title's own rate
+preset_lean_low = ["SIXMOON_ALLOCATOR_TRIM=1", "SIXMOON_WINDOW_KB=1024", "SIXMOON_KEEP_FREED=0"]   # :873-895, what play picks under 46 GB of RAM with a card under 10 GB (:745-757)
+preset_lean_high = ["SIXMOON_ALLOCATOR_TRIM=1", "SIXMOON_WINDOW_KB=1024", "SIXMOON_KEEP_FREED=0", "SIXMOON_WINDOWS_BAR_MB=65536", "SIXMOON_CARD_ROOM_HIGH=1", "SIXMOON_TEXTURE_ROOM_PERCENT=88"]   # :873-901, under 46 GB of RAM with a card of 10 GB or more
+preset_particle_light_off = ["SIXMOON_AMBIENT_ALPHA="]   # play.rs:104-108; README.md:66 (about 25% of the fps: 25 to 17.3 on its bench)
+preset_face_fix = ["SIXMOON_LEAVE_OUT=731a39171b568298"]   # PLAY_FACES_FIX.cmd:3, 9; scripts/play-framegen.ps1:24-26, 159-160 (-FaceMeshFix: the face-relocation pass kept, the heat haze still left out; play.rs:119-121)
+
+[env]   # play.rs:45-174 SETTINGS, then settings()'s defaults (:813, 820-842)
+SIXMOON_THIN = "1"
+SIXMOON_JOIN_PARTS = "8"
+SIXMOON_RELAY = "2"
+SIXMOON_RELAY_COPY = "1"
+SIXMOON_WIDE_BACK = "1"
+SIXMOON_CARD_REHASH_RUNS = "1"
+SIXMOON_JOIN_COPIES = "1"
+SIXMOON_CARD_STEPS = "2"
+SIXMOON_CARD_BUFFERS_MIN_KB = "64"
+SIXMOON_INDIRECT_WINDOW = "1"
+SIXMOON_INDIRECT_BATCH = "2"
+SIXMOON_UPLOAD_AHEAD = "0"
+SIXMOON_SHOW_AFTER = "1"
+SIXMOON_MAP_THREADS = "1"
+SIXMOON_TEXSPK_PASS_MS = "8"
+SIXMOON_PASSES_HOT = "1"
+SIXMOON_HELPER_PRIORITY = "1"
+SIXMOON_WC_NO_BACK = "1"
+SIXMOON_WC_NO_BACK_MIN_KB = "1024"
+SIXMOON_SOFT_VIEWS = "copies"
+SIXMOON_TEXTURE_POOL = "1"
+SIXMOON_RIPE_BLOCKS = "0"
+SIXMOON_TEXTURE_NO_WAIT = "1"
+SIXMOON_TEXTURE_CATCHUP = "1"
+SIXMOON_TEXTURE_STAGE_MS = "24"
+SIXMOON_LEVELS_ON_DEMAND = "0"
+SIXMOON_PRELUDE_UPLOADS = "1"
+SIXMOON_SHOW_NEW_LATER = "1"
+SIXMOON_POOL_SMALL = "1"
+SIXMOON_TABLED_REREAD = "1"
+SIXMOON_QUEUE_HOST_TEXTURES = "0"
+SIXMOON_HEAP_SYNC_FIRST = "1"
+SIXMOON_SYNC_IN_PLACE = "1"
+SIXMOON_SPANS_QUICK = "1"
+SIXMOON_SYNC_FINE = "1"
+SIXMOON_HEAP_SYNC_AT_SUBMIT = "1"
+SIXMOON_AMBIENT = "0.8"
+SIXMOON_AMBIENT_AIR = "1"
+SIXMOON_AMBIENT_ALPHA = "1"
+SIXMOON_BVH_MISS = "1"
+SIXMOON_NAN_SCRUB = "1"
+SIXMOON_EARLY_DEPTH = "1"
+SIXMOON_LEAVE_OUT = "02384a60fda6f2d0,731a39171b568298"
+SIXMOON_PIPELINE_BOOK = "1"
+SIXMOON_PLAYTEST = "1"
+SIXMOON_SLOT_EVICT = "1"
+SIXMOON_SAMPLED_MARKS = "1"
+SIXMOON_ALLOCATOR_TRIM = "1"
+SIXMOON_BUDGET_PACK = "1"
+SIXMOON_SAMPLED_EVICT = "1"
+SIXMOON_WINDOWS_BAR_MB = "4096"
+SIXMOON_CARD_WINDOWS_MB = "0"
+SIXMOON_UPLOAD_LOW = "0"
+SIXMOON_TEXTURE_TURN_SPREAD = "1"
+SIXMOON_TEXTURE_SOFT_MB = "5120"
+SIXMOON_WAIT_RESIDENT = "textures"
+SIXMOON_TEXBACK_SAME = "1"
+SIXMOON_PORT_GUARD = "1"
+SIXMOON_STORE_BESIDE = "1"
+SIXMOON_SUBMIT_SPLIT = "1"
+SIXMOON_FRONT_SIFT = "1"
+SIXMOON_ASK_FIRST = "1"
+SIXMOON_ASK_EARLY = "2"
+SIXMOON_WINDOW_GROW = "1"
+SIXMOON_NATIVE_1440P = "1"   # :813 (--res 1440, the default, :243-245)
+SIXMOON_DLSS = "1"   # :820-825 (--dlss quality, the default, :246-248)
+SIXMOON_DLSS_MODE = "quality"
+SIXMOON_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # :825 (play: the folder it found, :695-702); i95: where the setup step puts Streamline; missing there = no DLSS
+SIXMOON_FRAME_INTERVAL_US = "1000"   # :842 (--fps 1000, the default: no cap, :266-268)

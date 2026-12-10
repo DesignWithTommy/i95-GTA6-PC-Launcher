@@ -4,7 +4,7 @@
 name = "mergedamd"
 fork = "VIctory-7900XTX"
 gpu = "AMD RX 9070 XT"   # the card it is tuned for (README.md:9, 33, 97; the picker's filter)
-rank = 1   # i95 rank: score 70.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+rank = 2   # i95 rank: score 70.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
 about = "victory-merged-amd 2e7ff0e (GPL-3.0): a VIctory-7900XTX based fork for AMD with Belobug's RX 9070 XT fixes, ray tracing on RDNA4 and a SteamVR mod, on an RX 9070 XT 16 GB + Ryzen 7 9850X3D, 32 GB, at Series X 4K with the world at 1080p, no frame generation: 23.0 fps median over a 7-minute run, 26 in the first playable scene, 13-17 in the second mission's town, 14-15 with ray tracing on, no device loss; 32 GB of RAM needed (author); not yet run here"
 upstream = "https://github.com/maxawer/victory-merged-amd"
 updated = "2026-11-28 23:33"   # the pinned upstream commit's date (scripts/runtime-info.py)

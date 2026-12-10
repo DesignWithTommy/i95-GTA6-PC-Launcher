@@ -1,0 +1,57 @@
+# i95 launcher spec for vendor/darner: Darner, a layer for GeForce RTX cards (README.md:149-150) that moved onto a new GPL-3.0-or-later base on 2026-11-26 for about twice the frame rate (README.md:2400-2406),
+# a modified version of earlier GPL work (THIRD-PARTY-NOTICES.md:8-12) with ports from larp forks (:148, :161); git.gtahub.st/TrustNo1/Darner.
+# Build is README.md:339 from the tree's root; rust-toolchain.toml (1.98.1) and .cargo/config.toml sit at that root, so cargo reads them itself: no build_env.
+# Run is `darner play` (README.md:751, 2274), which puts its own play defaults (apps/darner/src/play.rs:67-287 SETTINGS), darner-settings.txt's F1 picks and its switches into the environment
+# and starts the title; it drops every other DARNER_ variable set before it (play.rs:368-400 keeps only those listed, 3157-3162), so a preset here is one of play's switches (play.rs:642-667).
+# The replacement shaders are compiled into target\shader-replace (apps/darner/build.rs:284-288), but the layer looks for shader-replace beside the exe or two folders up
+# (crates/darner-gpu/src/shader_replace.rs:247-259), which from target\release is the tree's root: run names the build's folder with play's --set, and [env] for preload.
+# Not done: its first-start questions (auto-detect's picks, FSR's download) are asked only on a console (play.rs:418-420) and skipped otherwise.
+name = "darner"
+fork = "VIctory"   # DARNER_ variables and a VIctory-style layer; its README names no fork: "a modified version of earlier GPL work" (THIRD-PARTY-NOTICES.md:8-12)
+gpu = "NVIDIA"   # README.md:149-150, 2454-2456 (GeForce RTX; tested on an RTX 5070 12 GB)
+rank = 5   # i95 rank: score 68.0 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "Darner 35006bc (GPL-3.0-or-later): a layer for GeForce RTX cards with DLSS, DLSS or FSR frame generation 2x-6x and an F1 menu; RTX 5070 12 GB, Ryzen 7 9800X3D, Series X at 2560x1440 with DLSS Quality: mostly 26-30 fps rendered in the opening rooms (33-38 ms), no device losses or crashes in the measured runs, 15-17 fps before its new base; no ray tracing yet (README.md:2419-2431; author); not yet run here"
+upstream = "https://git.gtahub.st/TrustNo1/Darner"
+updated = "2026-12-09 00:19"   # the pinned upstream commit's date (git.gtahub.st API, local time)
+stars = 198   # git.gtahub.st stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "darner"]   # README.md:339 (the build for frame rates and performance reports)
+exe = "target/release/darner.exe"   # README.md:339
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "darner", "--features", "diagnostics"]   # Cargo.toml:88-93; scripts/build-darner.ps1:477-479
+diag_exe = "target/diag/darner.exe"
+cwd = "."   # scripts/build-darner.ps1:611, 654 start it from the tree's root; the shader folder below is relative to it
+run = ["play", "{game_exe}", "--set", "DARNER_SHADER_REPLACE=target\\shader-replace"]   # play.rs:642-667 (Series X, 1440 output, DLSS Quality, no frame generation, uncapped: its defaults)
+prewarm = ["preload", "{game}", "--jobs", "{jobs}"]   # apps/darner/src/main.rs:476-484, 874-876 (with play's defaults, as a start looks for them); README.md:105; scripts/build-darner.ps1:634
+watch = ["apps", "crates", "shaders", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/darner/build.rs
+game_env = "DARNER_GAME_DIR"   # crates/darner-core/src/config.rs:134; kept by play (play.rs:378)
+cache_env = "DARNER_CACHE_DIR"   # config.rs:113; kept by play (play.rs:379) (saves go to DARNER_DATA_DIR, config.rs:116; default %LOCALAPPDATA%\darner)
+agility = true   # apps/darner/src/agility.rs:24, 36-50 takes whichever D3D12Core.dll D3D12\ holds (its own scripts/get-d3d12.ps1:10 fetches 1.614.1, as i95 ships); Windows 11 needs none (README.md:121-136)
+
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR frame generation (scripts/get-amd-fsr.ps1:8-19 pins v2.4.0; README.md:66-75: DARNER_FIDELITYFX_DIR);
+# NVIDIA Streamline v2.14.16 (scripts/get-nvidia-sdks.ps1:7, 19: its bin\x64 with nvngx_dlss and nvngx_dlssg) into %LOCALAPPDATA%\i95\streamline for DLSS and DLSS frame generation
+# (crates/darner-gpu/src/streamline.rs:1-30, 70: anything missing falls back to the title's own picture). The game starts without them.
+setup = [
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+  "streamline: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\streamline'; if (-not (Test-Path (Join-Path $d 'sl.interposer.dll'))) { $t=Join-Path $env:TEMP 'streamline-sdk-v2.14.16.zip'; Invoke-WebRequest -UseBasicParsing https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip -OutFile $t; $x=Join-Path $env:TEMP 'streamline-sdk-v2.14.16'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; $b=(Get-ChildItem $x -Recurse -Directory -Filter x64 | Where-Object { $_.Parent.Name -eq 'bin' } | Select-Object -First 1).FullName; Copy-Item (Join-Path $b '*') $d -Recurse -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+]
+
+# play's switches (play.rs:642-667, 608-630; README.md:2494-2508); its F1 menu keeps the rest (ray tracing, memory windows) in darner-settings.txt
+preset_series_s = ["--series-s"]   # play.rs:646 (Play-Darner.cmd:44 starts Series S)
+preset_1080to1440 = ["--res=1080to1440"]   # play.rs:628, 648 (1080p rendered, shown at 1440)
+preset_4k = ["--res=4k"]
+preset_dlaa = ["--dlss=dlaa"]   # play.rs:629, 650
+preset_dlss_balanced = ["--dlss=balanced"]
+preset_dlss_performance = ["--dlss=performance"]
+preset_no_dlss = ["--dlss=off"]
+preset_framegen = ["--framegen=2"]   # play.rs:652 (DLSS frame generation 2x; 2-6)
+preset_framegen_4x = ["--framegen=4"]
+preset_fsr_fg = ["--framegen=2", "--fg-type=fsr"]   # play.rs:608, 658 (FSR 3 frame generation)
+preset_reflex = ["--reflex=on"]   # play.rs:630, 660
+preset_reflex_boost = ["--reflex=boost"]
+preset_30fps = ["--fps=30"]   # play.rs:662 (default 1000: uncapped)
+preset_60fps = ["--fps=60"]
+
+[env]
+DARNER_FIDELITYFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # README.md:75, 1704; kept by play (play.rs:382); i95: where the setup step puts AMD's DLLs
+DARNER_STREAMLINE_DIR = "%LOCALAPPDATA%\\i95\\streamline"   # README.md:1708, 2487; kept by play (play.rs:381); i95: where the setup step puts Streamline
+DARNER_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:251-253: for preload (play drops it, so run passes it with --set)
+DARNER_UPDATE_CHECK = "0"   # play.rs:1935-1945: no request to git.gtahub.st for its newest release at each start (read before play drops it, play.rs:2925-2926)

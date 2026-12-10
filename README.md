@@ -38,9 +38,9 @@ The first start of each project takes a while (it builds the project and prepare
 
 ## Which project should I try?
 
-Start at the top of the standings. On NVIDIA: victory-tapin, El1xr, Victory NVIDIA Megafork or VIctory-Neo. On AMD: victory-merged-amd, AFK-VI or mavis-9070xt.
+Start at the top of the standings. On NVIDIA: longroad, Darner, victory-tapin or El1xr. On AMD: Port Gellhorn, victory-merged-amd or ReVictory-RDNA3. On Intel Arc: VIctory-Intel-Arc.
 
-All 34 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. Another 400+ runtimes are watched in [WATCHLIST.md](WATCHLIST.md), refreshed every update; repos that ship prebuilt exes or dlls, look like malware lures or re-upload taken-down code are left out ([WATCH-EXCLUDED.txt](WATCH-EXCLUDED.txt)). What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
+All 54 runtimes are ranked on the **[website](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/#standings)** and in [STANDINGS.md](STANDINGS.md), with each author's own results. Another 400+ runtimes are watched in [WATCHLIST.md](WATCHLIST.md), refreshed every update; repos that ship prebuilt exes or dlls, look like malware lures or re-upload taken-down code are left out ([WATCH-EXCLUDED.txt](WATCH-EXCLUDED.txt)). What changed lately is on the [News](https://designwithtommy.github.io/i95-GTA6-PC-Launcher/news.html) page.
 
 ## Questions
 

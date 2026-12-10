@@ -1,0 +1,73 @@
+# i95 launcher spec for vendor/bogdy: ByBogdy's VIctory Bogdy (BY BOGDY 6 PC EDITION) V1.7, a renamed larp (amd-test, v1.1.0-amd) with larp-amd and foxhound fixes (NOTICE.md:8-21), tuned on an RX 9060 XT.
+# Pinned to its engine/v1 branch (main's README.md:113: "The current engine is on the engine/v1 branch; main holds this README and an older runtime snapshot"); the fps below are main's README and release notes.
+# Build is scripts/BUILD_AMD.ps1:20-37 (profile amd: fat LTO, one code unit; target-cpu x86-64-v3, its default, :7) without its path remapping, artifact folder and build-info.json;
+# run and env are scripts/PLAY_AMD.ps1:50-129 (the launcher's script); the F1 settings it writes on a first start (scripts/default-settings.ini, PLAY_AMD.ps1:41-48) are the author preset below.
+# The replacement shaders are compiled by the build (apps/bogdy/build.rs:13-16, 197: Windows SDK dxc.exe, or DXC) into target\shader-replace, but the layer looks beside the exe
+# or two folders up (crates/bogdy-gpu/src/shader_replace.rs:201-216), which from target\amd is the tree's root, and `run` stops without it: BOGDY_SHADER_REPLACE names the build's folder.
+# Not done: the title argument -skipToIIS PLAY_AMD.ps1:128-129 passes after `--` (i95 appends preset flags at the end: preset_skip_intro below instead); the stream budget it picks by VRAM (:102-127: presets below);
+# its data folder %LOCALAPPDATA%\VIctoryBogdy\data (:38, 56; the engine's default %LOCALAPPDATA%\bogdy\data is used, crates/bogdy-core/src/config.rs:50-57); Intel XeSS frame generation (NOTICE.md:54-57: Intel's DLLs, not a source i95 fetches);
+# SDL3.dll (PlayStation pads, README.md:22-23); the committed BCPack table (crates/bogdy-formats/src/bcpack-tables.bin) is built in as upstream has it.
+name = "bogdy"
+fork = "larp"   # NOTICE.md:8-13 ("starts from larp's amd-test branch at commit f0d4e50 (v1.1.0-amd)"); VIctory through larp (:14-16)
+gpu = "AMD RX 9060 XT 16 GB"   # its one test PC (main's docs/TEST_PC.md:5-14; the picker's filter); needs RX 6000 (RDNA 2) or newer (main's README.md:23)
+rank = 8   # i95 rank: score 66.6 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory Bogdy 9346710 (GPL-3.0-or-later): BY BOGDY 6 PC EDITION V1.7, a larp-based layer for AMD, on an RX 9060 XT 16 GB + Ryzen 5 3600X + 64 GB at 1440p, FSR 4, FSR frame generation, max quality: rendered 48.4 fps under 2,500 objects a frame, 27.8 at 2,500-4,500, 24.7 at 4,500-6,000, 22.6 at 6,000-8,000, 18.9 over 8,000 (3-4 min sessions); V1.3: 24.1 median over about 7 min; 30 fps and long-session stability still open goals (author); not yet run here"
+upstream = "https://github.com/ByBogdy/victory-bogdy"
+branch = "engine/v1"   # the current engine (main is docs and an old snapshot; README.md:113 on main)
+updated = "2026-12-09 08:14"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 113   # GitHub stars when last checked
+build = ["cargo", "build", "--profile", "amd", "--locked", "-p", "bogdy"]   # BUILD_AMD.ps1:31; Cargo.toml:72-79 (profile amd); needs dxc, MSVC and the Windows SDK (main's README.md:121)
+build_env = ["CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS=-C target-cpu=x86-64-v3"]   # BUILD_AMD.ps1:7, 20 (its default; every Ryzen and Intel since Haswell, :5-6)
+exe = "target/amd/bogdy.exe"   # BUILD_AMD.ps1:37 (copied out as victory-amd.exe, :38-39)
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "bogdy", "--features", "diagnostics"]   # Cargo.toml:81-85; apps/bogdy/Cargo.toml:29
+diag_exe = "target/diag/bogdy.exe"
+cwd = "."   # PLAY_AMD.ps1:133 (-WorkingDirectory $root, the package's root)
+run = ["run", "{game_exe}", "--execute", "--console", "series-x"]   # PLAY_AMD.ps1:9, 126 (Series X unless the F1 picture mode says Series S, :74-94)
+prewarm = ["prepare"]   # PREPARE_AMD.ps1:44; apps/bogdy/src/main.rs:139-143: makes every pipeline earlier starts listed (<cache>\pipelines), so only after a first start (PREPARE_AMD.ps1:21-22)
+watch = ["apps", "crates", "shaders", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members; shaders/replace compiled by apps/bogdy/build.rs
+game_env = "BOGDY_GAME_DIR"   # crates/bogdy-core/src/config.rs:12, 28
+cache_env = "BOGDY_CACHE_DIR"   # config.rs:14, 27 (PLAY_AMD.ps1:35, 55: %LOCALAPPDATA%\VIctoryBogdy\bogdy-cache)
+agility = false   # apps/bogdy/src/agility.rs:11-20: D3D12SDKVersion 620 (1.620.2) from .\D3D12\, always exported (build.rs:108-110), not i95's 1.614.1: the agility setup step puts it
+
+# Microsoft.Direct3D.D3D12 1.620.2 from nuget.org into D3D12\ beside bogdy.exe (agility.rs:11-14: without it "the loader makes no device");
+# AMD FidelityFX SDK v2.4.0 from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for FSR 3.1 / FSR 4 and FSR frame generation (crates/bogdy-gpu/src/ffx.rs:1-4, 345-349: BOGDY_FSR_PATH;
+# its package ships them in fsr\, PLAY_AMD.ps1:57; not shipped here: AMD licence). The NVIDIA DLSS folder is left out: V1.7's menu is AMD-only (main's README.md:57).
+setup = [
+  "agility: powershell -NoProfile -Command \"if (-not (Test-Path 'target\\amd\\D3D12\\D3D12Core.dll')) { $t=Join-Path $env:TEMP 'd3d12-1.620.2.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.D3D12/1.620.2 -OutFile $t; $x=Join-Path $env:TEMP 'd3d12-1.620.2'; Expand-Archive -Force $t $x; foreach ($o in 'target\\amd\\D3D12','target\\diag\\D3D12') { New-Item -ItemType Directory -Force $o | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\D3D12Core.dll'),(Join-Path $x 'build\\native\\bin\\x64\\d3d12SDKLayers.dll') $o -Force }; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# The F1 options, each fixed by its variable while set (scripts/default-settings.ini:1-9; crates/bogdy-game/src/settings.rs:485-760), and PLAY_AMD.ps1's switches
+default_preset = "author"
+preset_author = ["BOGDY_RESOLUTION=2560x1440", "BOGDY_DISPLAY_MODE=fullscreen", "BOGDY_FRAME_RATE=60", "BOGDY_UPSCALER=fsr", "BOGDY_FSR_VERSION=4", "BOGDY_UPSCALER_SCALE=0.667", "BOGDY_SHARPENING=1", "BOGDY_FRAME_GENERATION=4x", "BOGDY_FRAME_GENERATOR=fsr"]   # default-settings.ini:23-59, what PLAY_AMD.ps1:41-48 writes on a first start (quality = 2/3: the variable takes the scale, crates/bogdy-hle/src/settings.rs:296-300)
+preset_measured = ["VICTORY_PICTURE_MODE=series-s-fsr", "--console=series-s", "BOGDY_FSR_VERSION=4", "BOGDY_FRAME_GENERATION=2x", "BOGDY_FRAME_GENERATOR=fsr"]   # main's docs/TEST_PC.md:37-39: Series S + AMD FSR (Quality) + 2x frame generation, its figures' settings
+preset_series_s_fsr = ["VICTORY_PICTURE_MODE=series-s-fsr", "--console=series-s"]   # crates/bogdy-game/src/settings.rs:219-224; PLAY_AMD.ps1:86-94 (the mode decides the console)
+preset_series_s = ["VICTORY_PICTURE_MODE=series-s", "--console=series-s"]   # settings.rs:226-235 (the title's own upscaler)
+preset_1080p_fsr = ["VICTORY_PICTURE_MODE=1080p-fsr"]   # settings.rs:248-258 (Series X, 1080p upscaled to 1440p by FSR)
+preset_native_1440p = ["VICTORY_PICTURE_MODE=native-1440p"]   # settings.rs:259-269 (the most GPU)
+preset_rt_lite = ["VICTORY_RT_PRESET=lite"]   # settings.rs:295-330; docs/environment-variables.md:163
+preset_rt_off = ["VICTORY_RT_PRESET=off"]
+preset_fg_off = ["BOGDY_FRAME_GENERATION=off"]   # settings.rs:670-678
+preset_30fps = ["BOGDY_FRAME_RATE=30"]   # settings.rs:571-580 (30, 40, 60, 120, unlimited)
+preset_unlimited = ["BOGDY_FRAME_RATE=unlimited"]
+preset_8gb = ["--stream-budget=2500"]   # PLAY_AMD.ps1:102-127: 8 GB or less (v1.0.1: 6-8 GB cards ran out of card memory)
+preset_6gb = ["--stream-budget=2000"]   # PLAY_AMD.ps1:122 (6 GB or less)
+preset_skip_intro = ["VICTORY_SKIP_INTRO=on"]   # default-settings.ini:74-87 (PLAY_AMD.ps1:129 passes -skipToIIS instead unless -Intro)
+preset_wave64 = ["BOGDY_HOST_MAX_WAVE="]   # PLAY_AMD.ps1:69-71 -Experiment wave64 (comparison runs only)
+
+[env]   # PLAY_AMD.ps1:55-68
+BOGDY_SHADER_REPLACE = "target\\shader-replace"   # shader_replace.rs:204-206 (relative to cwd, the tree's root; build.rs:197 writes there)
+BOGDY_FSR_PATH = "%LOCALAPPDATA%\\i95\\fidelityfx"   # :57 (%ROOT%\fsr); i95: where the setup step puts AMD's DLLs; missing there = no FSR (ffx.rs:345-348)
+BOGDY_DS_TRIGGERS = "1"   # :59
+BOGDY_PROMPTS = "auto"   # :60
+BOGDY_PRELOAD_THREADS = "max"   # :61-63 (every logical processor makes pipelines)
+BOGDY_HOST_MAX_WAVE = "32"   # :64 (32-lane waves on AMD: half the driver's compile time on an RX 9060 XT)
+BOGDY_SKIP_EMPTY_LISTS = "1"   # :65-67 (V1.3's CPU savings, off in the engine by default)
+BOGDY_TEX_PRERESERVE = "1"
+BOGDY_TEX_SIZE_ONCE = "1"
+BOGDY_HEAP_PASS_FAST = "1"
+BOGDY_TEXTURE_AT_CACHE = "1"
+BOGDY_OPT_VIEW_MIRROR = "1"
+BOGDY_OPT_COPY_BATCH = "1"
+BOGDY_OPT_RELEASE_HELD = "1"
+BOGDY_WAIT_SPIN_US = "50"   # :68

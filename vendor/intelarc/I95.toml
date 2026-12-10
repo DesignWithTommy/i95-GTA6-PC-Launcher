@@ -1,0 +1,162 @@
+# i95 launcher spec for vendor/intelarc: MRSEEO's VIctory-Intel-Arc, a KLBF Lab based VIctory ported to Intel Arc (Xe-HPG) on Windows 10, measured on an Arc A580 8 GB.
+# Build is README.md:76 / docs/GUIDE.md:46 (with its XeSS support); run and env are launch_arc_a580.cmd (README.md:84-89; GUIDE.md:76) with that script's defaults: Series S, intros skipped, 8 GB VRAM profile.
+# Two changes from the script, both from what i95 may fetch: Intel's XeSS 2 / XeLL DLLs (GUIDE.md:64, from Intel's GitHub) are not fetched, so VICTORY_XESS and VICTORY_XELL are 0 and the title's
+# FidelityFX calls go to AMD's PC FidelityFX instead (GUIDE.md:65, 112, 144; crates/victory-gpu/src/ffx.rs:139-148); preset_xess restores the author's measured XeSS Performance once Intel's files are placed by hand.
+# DXC 1.8/1.9 (dxil.dll + dxcompiler.dll; the Windows 10 SDK's 1.7 is rejected, README.md:80; GUIDE.md:63, 142) is Microsoft's NuGet package, tested version 1.9.2609.5.
+# Not done: its prebuild's IGC-hang retries (launch_arc_a580.cmd:357-372: exit code 3 resumes, up to 10 times, and its 4-shard scripts/prebuild_shards.ps1, :344-355; prewarm below is one plain pass);
+# its log file tee (VICTORY_LOG_DIR, :251-285); d3dcompiler_47.dll for X3506 errors (GUIDE.md:146, from a Windows SDK, by hand).
+name = "intelarc"
+fork = "VIctory"   # via PastiiJay's KLBF Lab, "our direct base repository" (README.md:124-126), with fxceless/victory-fork and myokex/victory-amd ports (:126-127)
+gpu = "Intel Arc A580 8 GB"   # its one test card (README.md:17, 40, 96; the picker's filter)
+rank = 14   # i95 rank: score 64.7 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "VIctory-Intel-Arc da943cf (GPL-3.0-or-later): a KLBF Lab based VIctory for Intel Arc on Windows 10, on an Arc A580 8 GB (ReBAR on) at Series S 720p with XeSS Performance to 1080p: 19.65 fps median (20.70 peak) in cutscenes, 14.10-14.60 on the port and boat, 11.65-14.10 in the open world, with 0 TDRs, crashes or visual artifacts over that session; interiors are dark with ray tracing off (author); not yet run here"
+upstream = "https://github.com/MRSEEO/VIctory-Intel-Arc"
+updated = "2026-12-06 11:39"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 79   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory", "--features", "xess"]   # README.md:76; GUIDE.md:46 (+--locked; the xess feature also turns on VICTORY_FFX_SCALE / VICTORY_UPSCALER, apps/victory/Cargo.toml:37-42)
+exe = "target/release/victory.exe"   # GUIDE.md:52; launch_arc_a580.cmd:63-65
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics,xess"]   # Cargo.toml:77-79; apps/victory/Cargo.toml:31-42
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # launch_arc_a580.cmd:18-19 (cd to its own folder, the tree's root)
+run = ["run", "--console", "series-s", "{game_exe}", "--execute"]   # launch_arc_a580.cmd:61, 285
+prewarm = ["translate", "--cache", "--pipelines", "--jobs", "{jobs}", "--early-only", "{game}/shaders.rpf"]   # launch_arc_a580.cmd:358 (--prebuild-fast, :38-44, README.md:82-85: the early pipelines; its single-shard form)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # launch_arc_a580.cmd:53
+cache_env = "VICTORY_CACHE_DIR"   # docs/GUIDE.md:16, 147 (default %LOCALAPPDATA%\victory\cache)
+agility = true   # crates/victory-gpu/src/agility.rs:1-9, 24-27, 47-56: no exe export; it loads any 1.614+ D3D12Core.dll it finds itself through CreateDeviceFactory, <exe dir>\D3D12 among the places (GUIDE.md:62, 68): i95's 1.614.1 there (tested: 1.620.2, README.md:40)
+
+# DirectX Shader Compiler 1.9.2609.5 (its tested version, README.md:40; GUIDE.md:63) from Microsoft's Microsoft.Direct3D.DXC package on nuget.org, dxil.dll and dxcompiler.dll into %LOCALAPPDATA%\i95\dxc-1.9.2609.5 (+ its licences);
+# AMD FidelityFX SDK v2.4.0 (GUIDE.md:65) from AMD's GPUOpen GitHub into %LOCALAPPDATA%\i95\fidelityfx for the title's FSR calls with XeSS off (ffx.rs:197-205: amd_fidelityfx_loader_dx12.dll; not shipped: AMD licence).
+# Intel XeSS 2 SDK (libxess.dll, libxell.dll; GUIDE.md:64) is Intel's and not fetched here: put it in %LOCALAPPDATA%\i95\xess by hand for preset_xess.
+setup = [
+  "dxc: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\dxc-1.9.2609.5'; if (-not (Test-Path (Join-Path $d 'dxcompiler.dll'))) { $t=Join-Path $env:TEMP 'dxc-1.9.2609.5.zip'; Invoke-WebRequest -UseBasicParsing https://www.nuget.org/api/v2/package/Microsoft.Direct3D.DXC/1.9.2609.5 -OutFile $t; $x=Join-Path $env:TEMP 'dxc-1.9.2609.5'; Expand-Archive -Force $t $x; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item (Join-Path $x 'build\\native\\bin\\x64\\dxil.dll'),(Join-Path $x 'build\\native\\bin\\x64\\dxcompiler.dll'),(Join-Path $x 'LICENSE-MS.txt'),(Join-Path $x 'LICENSE-LLVM.txt'),(Join-Path $x 'LICENCE-MIT.txt') $d -Force; Remove-Item -Recurse -Force $t,$x }\" [asks first: download]",
+  "fidelityfx: powershell -NoProfile -Command \"$d=Join-Path $env:LOCALAPPDATA 'i95\\fidelityfx'; if (-not (Test-Path (Join-Path $d 'amd_fidelityfx_loader_dx12.dll'))) { New-Item -ItemType Directory -Force $d | Out-Null; $u='https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0'; foreach ($f in 'amd_fidelityfx_loader_dx12.dll','amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_framegeneration_dx12.dll','amd_fidelityfx_denoiser_dx12.dll') { Invoke-WebRequest -UseBasicParsing ($u+'/Kits/FidelityFX/signedbin/'+$f) -OutFile (Join-Path $d $f) }; Invoke-WebRequest -UseBasicParsing ($u+'/docs/license.md') -OutFile (Join-Path $d 'LICENSE-AMD-FidelityFX.md') }\" [asks first: download]",
+]
+
+# launch_arc_a580.cmd's switches (:7-11, 26-51) and the guide's A/B overrides (GUIDE.md:104-115, 119-134)
+preset_xess = ["VICTORY_XESS=1", "VICTORY_XELL=1", "VICTORY_XESS_DIR=%LOCALAPPDATA%\\i95\\xess"]   # the author's measured setup (launch_arc_a580.cmd:76, 93-96; README.md:52: 960x540 to 1920x1080); needs Intel's libxess.dll and libxell.dll there, placed by hand
+preset_xess_balanced = ["VICTORY_XESS=1", "VICTORY_XELL=1", "VICTORY_XESS_DIR=%LOCALAPPDATA%\\i95\\xess", "VICTORY_XESS_QUALITY=balanced"]   # GUIDE.md:112
+preset_simple_upscale = ["VICTORY_FFX_SIMPLE=1"]   # GUIDE.md:112, 144 (bilinear, no FSR, no XeSS; ffx.rs:175-182)
+preset_with_intros = ["VICTORY_SKIP_INTRO=0"]   # the script skips up to three startup videos (launch_arc_a580.cmd:139; GUIDE.md:115)
+preset_tdr_debug = ["VICTORY_LATE_WAIT=0", "VICTORY_D3D12_DRED=1", "VICTORY_DRED_MARKERS=1"]   # GUIDE.md:148 (a device removed after about a minute)
+preset_dark_interiors = ["VICTORY_AMBIENT=constant:0.35"]   # GUIDE.md:111
+preset_amd_klbf = ["VICTORY_SHADER_OPT=0", "VICTORY_LATE_WAIT=1", "VICTORY_WIDE_BACK=1", "VICTORY_PIPELINE_WAIT_MS=24", "VICTORY_RELAY_COPY_QUEUE=0"]   # GUIDE.md:119-133, KLBF Lab's AMD settings (without its skip list, docs/klbf/skip-amd.txt)
+preset_series_x = ["--console=series-x"]   # VICTORY_CONSOLE (launch_arc_a580.cmd:61; untested on its A580)
+
+[env]   # launch_arc_a580.cmd:74-213 (the paths at :74-76 are i95's below; VICTORY_D3D12_SDK_PATH is left to the exe's D3D12\ folder)
+VICTORY_DXC_DIR = "%LOCALAPPDATA%\\i95\\dxc-1.9.2609.5"   # :75 (%ROOT%); i95: where the dxc setup step puts Microsoft's DLLs (GUIDE.md:69)
+VICTORY_FFX_DIR = "%LOCALAPPDATA%\\i95\\fidelityfx"   # GUIDE.md:65, 130; i95: where the setup step puts AMD's DLLs
+VICTORY_XESS = "0"   # :93 has 1; i95 fetches no Intel files (above), preset_xess
+VICTORY_XELL = "0"   # :96 has 1 (XeLL is Intel's libxell.dll too)
+VICTORY_XESS_QUALITY = "performance"   # :94
+VICTORY_XESS_SANITIZE = "1"
+VICTORY_XESS_FG = "0"
+VICTORY_GPU_PROF = "auto"
+VICTORY_INTEL_CACHED_BLOB = "auto"   # :78-85, igdext64.dll
+VICTORY_INTEL_BLOB_STAGE2 = "async"
+VICTORY_D3D12_BACKGROUND = "0"
+VICTORY_INTEL_THROTTLE = "0"
+VICTORY_WORLD_SINGLE_SUBMIT = "auto"
+VICTORY_WORLD_WARM_COOLDOWN_MS = "1500"
+VICTORY_WORLD_ENTRY_FRAMES = "5"
+VICTORY_D3D12_DRED = "0"   # :87-90
+VICTORY_DRED_MARKERS = "0"
+VICTORY_INTEL_BREADCRUMBS = "0"
+VICTORY_VIEW_LIMIT = "1000000"   # :100-117, the A580 base profile
+VICTORY_EMPTY_CONSTANTS = "null"
+VICTORY_WAVE_SIZE_MODE = "auto"
+VICTORY_WAVE_WIDE = "5dc3b25986622949,6f225b641c5b0708,369cbe906ea72764,2cc4c197ee29e291,1f1fbd86759b3da2"
+VICTORY_SKIP_TILED_SHADOWS = "0"
+VICTORY_TEXTURE_BACK = "1"
+VICTORY_GROUP_SYNC = "2"
+VICTORY_HELPER_OWN = "1"
+VICTORY_STRIDE_CBV = "1"
+VICTORY_SHADER_OPT = "63"
+VICTORY_INDIRECT_COMPACT = "1"
+VICTORY_INDIRECT_BATCH = "2"
+VICTORY_TEXTURE_DROP_MIPS = "2"
+VICTORY_TEXTURE_MAX_DIM = "1024"
+VICTORY_DEPTH_DROP_STENCIL = "auto"
+VICTORY_ULC_OPT = "1"
+VICTORY_RENDER_PASS = "0"
+VICTORY_CARD_BUFFERS_MB = "768"   # :118-158, 8 GB VRAM and streaming
+VICTORY_CARD_BUFFERS_MIN_KB = "64"
+VICTORY_CARD_WINDOWS_MB = "256"
+VICTORY_CARD_REHASH_RUNS = "1"
+VICTORY_LEVELS_ON_DEMAND = "1"
+VICTORY_LEVELS_MIN_KB = "256"
+VICTORY_TEXTURE_BUDGET_MB = "3200"
+VICTORY_TEXTURE_STAGE_MS = "8"
+VICTORY_RESIDENCY_HIGH = "1"
+VICTORY_STAGING_BLOCK_MB = "8"
+VICTORY_POOL_GATE = "1"
+VICTORY_STAGING_KEPT = "8"
+VICTORY_SHADOW_IDLE_POOL_MB = "64"
+VICTORY_MAX_PRELUDES = "384"
+VICTORY_DSTORAGE_STAGING_MB = "256"
+VICTORY_LATE_WAIT = "3"
+VICTORY_LATE_RECYCLE = "2"
+VICTORY_LATE_WAIT_LISTS = "384"
+VICTORY_WATCH_VIEW_SKIP = "1"
+VICTORY_SKIP_INTRO = "3"   # :139
+VICTORY_WIDE_BACK = "1"
+VICTORY_WIDE_REFRESH = "1"
+VICTORY_JOIN_COPIES = "1"
+VICTORY_HEAP_FULL_EVERY = "256"
+VICTORY_RELAY_COPY_QUEUE = "0"
+VICTORY_PIPELINE_WAIT_MS = "0"
+VICTORY_LIBRARY_STORE_LATER = "1"
+VICTORY_LOG = "info"   # :147
+VICTORY_CPU_VISIBLE_VRAM_MB = "0"   # :148 (README.md:66: 128 corrupted textures)
+KLBF_8GB_SAFE = "0"
+VICTORY_TEXTURE_MIP_DROP = "1"
+VICTORY_TEXTURE_FORCE_MIP_DROP = "1"
+VICTORY_TEXTURE_ADAPTIVE_MIP = "1"
+VICTORY_FAST_COPY = "1"
+VICTORY_DSTORAGE_IO = "handles"   # :156-158
+VICTORY_DSTORAGE_SORT = "1"
+VICTORY_DSTORAGE_PRIORITY = "-1"
+VICTORY_WC_NO_BACK = "1"   # :159-169, CPU hot path
+VICTORY_WC_STATS = "1"
+VICTORY_REAPER = "1"
+KLBF_LIST_LAZY = "1"
+KLBF_REFRESH_COALESCE = "1"
+KLBF_SHRINK_KEPT = "1"
+KLBF_PRIORITY = "1"
+VICTORY_AMBIENT = "0.5"   # README.md:63 (the stand-in for ray-traced light, off on Intel)
+VICTORY_AMBIENT_AIR = "1.0"
+VICTORY_AMBIENT_MOST = "0"
+KLBF_TEX_FIFO = "0"   # :171-178
+KLBF_HEAP_SKIP = "1"
+VICTORY_TABLE_MEMO = "1"
+KLBF_TREE_FIX = "1"
+VICTORY_MULTI_WAVE_QUAD = "1"   # :180-202, phases 1-3
+VICTORY_SINGLE_WRITER = "1"
+VICTORY_SHADER_LICM = "1"
+VICTORY_WAVE_UNPIN = "1"
+VICTORY_GUARD_SIMP = "1"
+VICTORY_WATER_LICM = "0"
+VICTORY_TEX_UNJAM = "1"
+VICTORY_INDIRECT_COALESCE = "1"
+VICTORY_FILL_CLOSE = "1"
+VICTORY_SUBMIT_FAST = "1"
+VICTORY_SHARED_ALLOCATORS = "1"
+VICTORY_READONLY_REFRESH = "1"
+VICTORY_SEND_OWN_REUSE = "0"
+VICTORY_ALIAS_POOL_OWNED = "1"
+VICTORY_SHARED_PRELUDES = "1"
+VICTORY_POOL_HEAP = "0"   # :196-197 (+1.15 fps)
+VICTORY_WATER_PATCH = "1"
+VICTORY_MADE_SCALARS = "1"
+VICTORY_COUNTED_LOOPS = "1"
+VICTORY_FORMAT_VIEWS = "1"
+VICTORY_LANE_PAIRS = "0"
+VICTORY_SUBRENDER_WORKERS = "8"   # :204-213, wave 6
+VICTORY_CORES = "fast"
+VICTORY_HEAPFEED = "1"
+VICTORY_HOOK_CBV_ALIGN = "1"
+VICTORY_HOOK_VIEW_FREE = "1"
+VICTORY_HOOK_STREAM_FINAL = "1"
+VICTORY_HOOK_WCHEAP = "1"
+VICTORY_HOOK_GLOBAL_TABLES = "1"
+VICTORY_BARRIER_TEX = "1"

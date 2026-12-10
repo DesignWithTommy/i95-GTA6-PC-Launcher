@@ -7,8 +7,9 @@ import json, re, subprocess, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 QUERIES = ["victory gta", "gta6 pc", "gta vi pc port", "xbox series title", "series x runtime pc", "leonida pc",
            "victory fork", "gta6 port", "VIctory", "gta 6 xbox pc", "xbox series title linux", "gta vi d3d12",
-           "victory nvidia", "victory amd", "victory linux", "cool_fox", "foxhound victory", "vice-tay", "xbox series compatibility layer"]
-WANT = re.compile(r"victory|vlctory|xbox series|series [xs]|gta ?(6|vi)\b|leonida|scarlett|cool.?fox|foxhound|vice-tay|vktory", re.I)
+           "victory nvidia", "victory amd", "victory linux", "cool_fox", "foxhound victory", "vice-tay", "xbox series compatibility layer",
+           "larp gta", "larp fork", "darner", "revictory"]
+WANT = re.compile(r"victory|vlctory|xbox series|series [xs]|gta ?(6|vi)\b|leonida|scarlett|cool.?fox|foxhound|vice-tay|vktory|larp|darner|revictory", re.I)
 SKIP = re.compile(r"tracker|menu de mod|portwatch|launcher|discord|rich presence|meme|release.?checker|mod menu|modmenu|script ?hook|testbench|"
                   r"pc.?check|crack|feedback|re-?upload|backup|source.?archive|-archive|mirror|snapshot of|agility.?patcher|waiting room|overlay|trmnl|widget|field report|\.github$", re.I)
 SKIP_NAMES = {"designwithtommy/i95-gta6-pc-launcher", "designwithtommy/claudetheftauto", "codingrule/sixm"}  # sixm: listed by hand (EXTRA)
@@ -48,7 +49,7 @@ def lineage(n, d):
     for k, g in [("vktory", "Vulkan"), ("vulkan", "Vulkan"), ("vice-tay", "Vice-Tay"), ("foxhound", "foxhound"),
                  ("cool_fox", "cool_fox"), ("cool-fox", "cool_fox"), ("cgbj", "cool_fox"), ("victory-nvidia", "VIctory-NVIDIA"),
                  ("trustno1", "VIctory-NVIDIA"), ("victory-fork", "fxceless victory-fork"), ("fxceless", "fxceless victory-fork"),
-                 ("ztrx", "ztrx"), ("klbf", "KLBF"), ("anyxboxx", "AnyXboxX"), ("leonida", "Leonida"), ("victory", "VIctory")]:
+                 ("darner", "Darner"), ("larp", "larp"), ("ztrx", "ztrx"), ("klbf", "KLBF"), ("anyxboxx", "AnyXboxX"), ("leonida", "Leonida"), ("victory", "VIctory")]:
         if k in n or k in d:
             return g
     return "Own / unknown"
@@ -97,8 +98,41 @@ EXTRA = [
     ("Off GitHub", "| Repo | Branch | Author's description |", [
         "| [BasGame1/gta2pc](https://gitlab.com/BasGame1/gta2pc) (GitLab) | `main` | Fork of Leonida (by NotRexed) to bring GTA VI and other Xbox games to Windows. |"]),
 ]
+# Gitea forges i95 can build from (fetch.rs GITEA_HOSTS, minus clearfieldswimming.com, which holds forks of one project):
+# every repo there that is its own (not a fork, mirror or read-only copy), looks like a runtime and commits no .exe/.dll.
+import urllib.request
+def gitea(host, path):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(f"https://{host}/api/v1/{path}", headers={"User-Agent": "curl/8"}), timeout=60) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return None
+vend = {l.lower() for d in (root / "vendor").glob("*/I95.toml") for l in re.findall(r'^upstream = "https://([^"]+)"', d.read_text(encoding="utf-8"), re.M)}
+for host in ["git.gtahub.st"]:
+    rs, page = [], 1
+    while page < 60:
+        d = gitea(host, f"repos/search?limit=50&page={page}&sort=updated")
+        if not d or not d.get("data"):
+            break
+        rs += d["data"]; page += 1
+    lines, seen = [], set()
+    for r in sorted(rs, key=lambda r: -r["stars_count"]):
+        n, desc = r["full_name"], (r["description"] or "").replace("|", "/").replace("\n", " ").strip()
+        if n in seen or not r["size"] or re.search(r"trainer|\bmods?\b|nude|translation|unlock|roadmap|\bsdk\b", n + " " + desc, re.I):
+            continue
+        seen.add(n)
+        if r["fork"] or r["mirror"] or n.split("/")[0].lower() in ("github", "gtahub") or f"{host}/{n}".lower() in vend:
+            continue
+        if not WANT.search(n + " " + desc) or SKIP.search(n + " " + desc) or "read-only copy" in desc.lower() or "taken from" in desc.lower() and n.lower() != "recklessfish/cnf-larp":
+            continue
+        tr = gitea(host, f"repos/{n}/git/trees/{r['default_branch']}?recursive=true&per_page=10000") or {}
+        if any(re.search(r"\.(exe|dll)$", x["path"], re.I) for x in tr.get("tree", [])):
+            continue
+        lines.append(f"| [{n}](https://{host}/{n}) | {r['stars_count']} | {r['updated_at'][:10]} | {desc[:160]} |")
+    if lines:
+        EXTRA.append((f"On {host}", "| Repo | Stars | Updated | Author's description |", lines))
 for g, head, lines in EXTRA:
-    out += [f"## {g} ({len(lines)})", "", head, "|---|---|---|", *lines, ""]
+    out += [f"## {g} ({len(lines)})", "", head, "|" + "---|" * head.count(" | ") + "---|", *lines, ""]
 wl.write_text("\n".join(out), encoding="utf-8", newline="\n")
 new = sorted(set(found) - before)
 print(f"watched: {len(found)}; new runtimes: {len(new)}" + (f" ({', '.join(new[:15])}{', ...' if len(new) > 15 else ''})" if new else ""))

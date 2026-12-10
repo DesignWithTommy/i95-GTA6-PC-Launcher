@@ -29,7 +29,7 @@ for k, v in new.items():
     rows.append(f'| {r} | {s:g} | {v}')
 out = []
 for l in rows:
-    m = re.search(r'\]\(https://github\.com/([^)]+?)/?\)', l)
+    m = re.search(r'\]\(https://(?:github\.com/)?([^)]+?)/?\)', l)
     k = m.group(1).lower() if m else None
     if k in byrepo:
         r, s = byrepo[k]

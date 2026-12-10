@@ -1,0 +1,39 @@
+# i95 launcher spec for vendor/deviant: DanShag's deVIant, a VIctory fork with a portable mesh-shader fallback for cards without mesh shaders, measured on a GTX 1070 8 GB (Pascal).
+# Build and run are README.md:121, 136 (the direct victory.exe start the README prefers for GTX 1070 runs, :139-141, 162, 175): Series S, hardware D3D12 (VICTORY_D3D12_WARP=0, :134), runtime defaults.
+# Its measurements are of `diag` builds (README.md:30, 118): diag_build below is that build; the plain release build is what i95 starts.
+# Not done: its deVIant Launcher (apps/deviant-launcher, an early egui front end, README.md:160-171); its persistent data folder (VICTORY_DATA_DIR, README.md:133; the runtime's default %LOCALAPPDATA%\victory\data is used);
+# the inherited Play-VIctory.cmd pareto-residency and scripts/play.ps1, RTX-oriented overrides the README says not to use on a GTX 1070 (README.md:173-175).
+name = "deviant"
+fork = "VIctory"   # README.md:7 ("An experimental fork of VIctory"); README.md:290-300 credits fxceless/victory-fork, VIctory-7900XTX, cool_fox, DexNom, Belobug and CNF Larp
+gpu = "NVIDIA GTX 1070 8 GB"   # its primary test card (README.md:11, 17-26; the picker's filter)
+rank = 27   # i95 rank: score 62.1 by PortWatch VI's formula (i95's assessment from its author's report; scripts/rank.py)
+about = "deVIant 47c2737 (GPL-3.0-or-later): a VIctory fork that emulates mesh shaders on cards without them, on a GTX 1070 8 GB + Ryzen 7 5700X + 32 GB at Series S, 1280x720 scene upscaled to 1920x1080 by its own TAAU + RCAS, no frame generation, diag build: 12.4 fps median in an interior, 10.2-11.3 on the exterior porch and deck (warm cache); 8.8-9.0 on an exterior street before its 8 GB tuning; occasional access violations or device failures remain (author); not yet run here"
+upstream = "https://github.com/DanShag/deVIant"
+updated = "2026-12-06 18:16"   # the pinned upstream commit's date (scripts/runtime-info.py)
+stars = 63   # GitHub stars when last checked
+build = ["cargo", "build", "--release", "--locked", "-p", "victory"]   # README.md:121 (needs the MSVC Build Tools and a Windows SDK, :107-108)
+exe = "target/release/victory.exe"   # README.md:124
+diag_build = ["cargo", "build", "--locked", "--profile", "diag", "-p", "victory", "--features", "diagnostics"]   # README.md:118 (the build its benchmarks are of, :30); Cargo.toml:75-79
+diag_exe = "target/diag/victory.exe"
+cwd = "."   # README.md:136 runs .\target\...\victory.exe from the repository root (an untracked victory.toml is read there, :145)
+run = ["run", "{game_exe}", "--console", "series-s", "--execute"]   # README.md:136, 141 (run's default is Series X: always Series S for its results)
+prewarm = ["shaders", "{game}", "--jobs", "{jobs}"]   # README.md:191, 199 (apps/victory/src/main.rs:103-108 Shaders; its launcher's Prepare step, docs/deviant-launcher.md:39-41)
+watch = ["apps", "crates", "xtask", "Cargo.toml", "Cargo.lock"]   # Cargo.toml:3 members
+game_env = "VICTORY_GAME_DIR"   # README.md:131, 211
+cache_env = "VICTORY_CACHE_DIR"   # README.md:132, 212
+agility = false   # no D3D12SDKVersion export anywhere in apps/ or crates/ (no agility.rs, no build.rs in apps/victory): the system's D3D12 is used
+
+# no setup: nothing is fetched; FSR is not integrated (README.md:26, 83: its own TAAU + RCAS chain upscales), and no Agility SDK is loaded (above)
+
+# Its launcher's presets (apps/deviant-launcher/src/storage.rs:52-93; each is Series S and clears the overrides) and the README's opt-in switches (README.md:205-237)
+preset_performance = ["VICTORY_RDNA_FLOAT=7"]   # storage.rs:87-92 ("Verified Pascal shader settings: WIDE loads and NVIDIA float mask", apps/deviant-launcher/src/settings.rs:281-285)
+preset_async_submit = ["VICTORY_ASYNC_SUBMIT=1", "VICTORY_JOIN_PARTS=8"]   # README.md:40, 54, 231-232 (9.01 fps against 8.35 in the prologue interior; slower on the exterior street)
+preset_pipeline_book = ["VICTORY_PIPELINE_BOOK=1"]   # README.md:203, 234 (records the pipelines a run uses, for `victory warm --used`)
+preset_window_720p = ["VICTORY_WINDOW_MAX=1280x720"]   # its launcher's window cap (apps/deviant-launcher/src/runtime.rs:19-20, 62-70; render targets keep their size)
+preset_window_1080p = ["VICTORY_WINDOW_MAX=1920x1080"]
+preset_no_guard_br = ["VICTORY_SHADER_OPT=127"]   # runtime.rs:89-97 (127 turns GUARD_BR off, 63 WIDE loads too)
+preset_keep_point_mip = ["VICTORY_KEEP_POINT_MIP=1"]   # README.md:219 (the LUT banding A/B)
+preset_series_x = ["--console=series-x"]   # README.md:141 (untested on its GTX 1070)
+
+[env]   # README.md:131-136
+VICTORY_D3D12_WARP = "0"   # README.md:134, 216 (hardware adapter; its launcher sets it too, apps/deviant-launcher/src/runtime.rs:255)
